@@ -35,3 +35,19 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
 - **Forms:** `/brief/?f=<form>&c=<code>`; one file per form in `static/brief/forms/`, edited in Sveltia › Forms. `brief.json` is the client brief (default). A form can have a Next step link shown after Send.
 - **Funnels:** campaign pages at `/go/<name>/` (`content/go/<name>/index.md`, Sveltia › Funnels), modular: the page (text, photos, palette colour), then optionally a form (opened with the campaign name as its code), then optionally a booking link (after the form, or straight from the button). Kept out of search engines and the sitemap. `example` + `forms/example-intake.json` are the template to duplicate.
 - **Not built yet:** follow-up emails (Brevo, needs a worker) and answers saved into Dropbox (inbox worker). Answers currently download as a .md file on the visitor's side.
+
+## Next: client projects in Dropbox (agreed 3 Dec 2026, not built yet)
+Dropbox is the system; the site is a window onto it. Enrico keeps working in Dropbox as usual.
+
+- **Project number** (also used on the invoice): `PRO-<CLIENT>-<NAME>_<MON><YY>_<NN>`, e.g. `PRO-3B1-MCWILLIAMS_JUN26_01`.
+  Client code = the client's Dropbox folder; NAME = given by Enrico; month and year = when the project starts;
+  NN = running number within that client and month. (Enrico's earlier invoices: `PRO-3B103`.)
+- **Dropbox:** `Clients/<CLIENT>/` is created by Enrico when he takes a client on (the folder is the invitation).
+  Each project: `Clients/<CLIENT>/<project number>/` with `brief.md`, `deliverables/` (what the client gets) and
+  `working/` (never shown).
+- **Flow:** brief sent → a small worker (own Dropbox app, write access) saves `brief.md` into the client's folder,
+  to be filed under a project once Enrico names it. Enrico finishes files into `deliverables/`.
+- **Client page:** `cardopoli.com/c/<client>` lists their projects (number, name, brief, deliverables gallery,
+  downloads), read live from Dropbox. Access: Dropbox email-specific sharing of each `deliverables/` folder;
+  the page links through Dropbox. To check before building: whether gallery previews need a separate link.
+- **Enrico's one-off set-up:** a Dropbox app with write access (walk-through next session).
