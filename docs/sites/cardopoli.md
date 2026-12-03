@@ -51,3 +51,5 @@ Dropbox is the system; the site is a window onto it. Enrico keeps working in Dro
   downloads), read live from Dropbox. Access: Dropbox email-specific sharing of each `deliverables/` folder;
   the page links through Dropbox. To check before building: whether gallery previews need a separate link.
 - **Enrico's one-off set-up:** a Dropbox app with write access (walk-through next session).
+- **Login (agreed):** client pages behind an email code (Cloudflare Access, one-time PIN), once the domain is on
+  Cloudflare; files also shared by email in Dropbox. Full plan: hugo-site-kit docs/client-projects.md.
