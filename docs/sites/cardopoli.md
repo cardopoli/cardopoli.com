@@ -66,7 +66,7 @@ Dropbox is the system; the site is a window onto it. Enrico keeps working in Dro
 Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at the top level).
 - `/studio/<client>/<project>/brief` - the brief. Enrico names the project by typing the link. On Send, the worker
   makes `/04_CLIENTS/<CLIENT>/PRO-<CLIENT>-<PROJECT>_<MON><YY>_<NN>/` with `brief.md`, `deliverables/`, `working/`
-  (NN counts that client's projects started that month). A later brief for the same project joins it as
+  (NN counts that client's projects started that month; CLIENT = folder name without spaces or hyphens). A later brief for the same project joins it as
   `brief-<date-time>.md`. The client folder must exist. Test: `/04_CLIENTS/TEST/PRO-TEST-COLOURS_DEC26_01/`.
 - Next: `/studio/<client>/<project>` = that project's deliverables page; `/studio/<client>` = the client's projects.
   Login by email code once the domain is on Cloudflare. Invoices section: later.
@@ -93,3 +93,5 @@ Two levels, kept simple: taste lives with the client, job details with the proje
 Every saved form sends an email to `ALERT_TO` (info@cardopoli.com): who, business, what they need, their email
 (reply goes straight to them), where it's saved and a Dropbox link. Brevo transactional API from `src/inbox.js`.
 Needs the secret `BREVO_API_KEY` on the cardopoli worker and `ALERT_FROM` verified as a sender in Brevo.
+- Client folders may have spaces: a hyphen in the link matches a space (`/studio/rosamond-martin/...` finds
+  `/04_CLIENTS/ROSAMOND MARTIN`); the number then reads `PRO-ROSAMONDMARTIN-<PROJECT>_<MON><YY>_<NN>`.

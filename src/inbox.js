@@ -100,8 +100,13 @@ export async function inbox(request, env) {
   // doesn't exist, goes to LEADS/_inbox instead, so nothing is lost and nothing new is created outside LEADS.
   let m = null;
   if (code) {
-    const meta = await api('files/get_metadata', { path: folder });
-    if (meta.ok) { const j = await meta.json(); if (j['.tag'] === 'folder') m = j; }
+    // a hyphen in the link also matches a space in the folder name: rosamond-martin finds "ROSAMOND MARTIN"
+    const tries = [folder];
+    if (code.includes('-')) tries.push(`${root}/${code.replace(/-/g, ' ')}`);
+    for (const p of tries) {
+      const meta = await api('files/get_metadata', { path: p });
+      if (meta.ok) { const j = await meta.json(); if (j['.tag'] === 'folder') { m = j; break; } }
+    }
   }
   if (!m) {
     const leads = `${root}/LEADS`;
@@ -134,7 +139,8 @@ export async function inbox(request, env) {
     }
     path = cur;
   } else if (project) {
-    const CLIENT = code.toUpperCase(), NAME = project.toUpperCase();
+    // the client part of the number is the folder's name without spaces or hyphens: ROSAMOND MARTIN -> ROSAMONDMARTIN
+    const CLIENT = String(m.name || code).toUpperCase().replace(/[^A-Z0-9]/g, ''), NAME = project.toUpperCase();
     const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][now.getUTCMonth()];
     const YY = String(now.getUTCFullYear()).slice(2);
     // the client's existing project folders
