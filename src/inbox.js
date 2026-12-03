@@ -112,11 +112,17 @@ export async function inbox(request, env) {
     const leads = `${root}/LEADS`;
     await api('files/create_folder_v2', { path: leads, autorename: false });   // already there: harmless 409
     const stampL = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
-    const pathL = `${leads}/_inbox/${form}-${code ? code.toLowerCase() + '-' : ''}${stampL}.md`;
+    // named after the person: "2026-12-03 20-46 Ana Smith (Minor Figures) - hello.md"
+    const fm = k => ((text.match(new RegExp('^' + k + ': "(.*)"$', 'm')) || [])[1] || '');
+    const tidy = v => v.replace(/[\\/:*?"<>|#%{}~&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const who = tidy(fm('name')), biz = tidy(fm('business'));
+    const label = [who || (code ? code.toLowerCase() : 'someone'), biz && biz !== who ? `(${biz})` : ''].filter(Boolean).join(' ');
+    const pathL = `${leads}/_inbox/${stampL.slice(0, 10)} ${stampL.slice(11)} ${label} - ${form}.md`;
     const upL = await fetch('https://content.dropboxapi.com/2/files/upload', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + t, 'content-type': 'application/octet-stream',
-        'dropbox-api-arg': JSON.stringify({ path: pathL, mode: 'add', autorename: true, mute: false }) },
+        'dropbox-api-arg': JSON.stringify({ path: pathL, mode: 'add', autorename: true, mute: false })
+          .replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) },
       body: new TextEncoder().encode(text),
     });
     if (!upL.ok) return answer(502, { error: 'could not save' }, origin);

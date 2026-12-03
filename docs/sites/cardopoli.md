@@ -95,3 +95,4 @@ Every saved form sends an email to `ALERT_TO` (info@cardopoli.com): who, busines
 Needs the secret `BREVO_API_KEY` on the cardopoli worker and `ALERT_FROM` verified as a sender in Brevo.
 - Client folders may have spaces: a hyphen in the link matches a space (`/studio/rosamond-martin/...` finds
   `/04_CLIENTS/ROSAMOND MARTIN`); the number then reads `PRO-ROSAMONDMARTIN-<PROJECT>_<MON><YY>_<NN>`.
+- Lead files are named after the person: `LEADS/_inbox/<date> <time> <Name> (<Business>) - <form>.md`.
