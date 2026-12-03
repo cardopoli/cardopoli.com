@@ -4,6 +4,8 @@
 // With a project (address /studio/<client>/<project>/brief) the answers start or join a project folder:
 //   <CLIENTS_ROOT>/<CLIENT>/PRO-<CLIENT>-<PROJECT>_<MON><YY>_<NN>/brief.md  + deliverables/ + working/
 //   (NN counts that client's projects started that month; a project with the same name gets later briefs added)
+// With profile: true (address /studio/<client>/profile) the answers become <CLIENT>/profile.md; an earlier
+// profile is renamed profile-<date>.md, so nothing is lost.
 // Without a project the answers are saved as
 //   <CLIENTS_ROOT>/<CODE>/_inbox/<form>-<date>-<time>.md
 // only if <CLIENTS_ROOT>/<CODE>/ already exists: Enrico makes that folder when he takes a client on, so the folder
@@ -71,7 +73,17 @@ export async function inbox(request, env) {
   const stamp = now.toISOString().replace(/[:T]/g, '-').slice(0, 16);   // 2026-12-03-19-30
   let path = `${m.path_display}/_inbox/${form}-${stamp}.md`;
 
-  if (project) {
+  if (job.profile === true) {
+    // the client's profile: profile.md at the top of their folder; an earlier one is kept with its date
+    const cur = `${m.path_display}/profile.md`;
+    const had = await api('files/get_metadata', { path: cur });
+    if (had.ok) {
+      const old = await had.json();
+      const day = String(old.server_modified || now.toISOString()).slice(0, 10);
+      await api('files/move_v2', { from_path: cur, to_path: `${m.path_display}/profile-${day}.md`, autorename: true });
+    }
+    path = cur;
+  } else if (project) {
     const CLIENT = code.toUpperCase(), NAME = project.toUpperCase();
     const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][now.getUTCMonth()];
     const YY = String(now.getUTCFullYear()).slice(2);

@@ -1,97 +1,347 @@
 {
-  "title": "Brief",
-  "intro": "A few questions so the work starts from what you like. About ten minutes; your answers are kept as you go.",
-  "thanks": "Thank you - that's everything I need to get started.",
+  "title": "Project brief",
+  "intro": "One per project: what this job is. Short - your taste is already in your profile.",
+  "thanks": "Thank you - I'll be in touch about next steps.",
   "background": "#ff6b1a",
   "ink": "#111111",
   "upload_link": "",
+  "next_url": "",
+  "next_label": "",
+  "selector": "needs",
   "sections": [
     {
-      "heading": "Basics",
+      "heading": "What do you need?",
       "questions": [
-        { "id": "name", "type": "text", "label": "Your name", "required": true },
-        { "id": "business", "type": "text", "label": "Business or project name" },
-        { "id": "email", "type": "email", "label": "Email", "required": true },
-        { "id": "deadline", "type": "date", "label": "When do you need it by?" },
-        { "id": "budget", "type": "one", "label": "Rough budget", "options": ["Under £1,000", "£1,000 - £3,000", "£3,000 - £10,000", "Over £10,000", "Not sure yet"] },
-        { "id": "sign_off", "type": "text", "label": "Who signs off the work?" }
+        {
+          "id": "needs",
+          "type": "many",
+          "label": "Pick everything that applies",
+          "required": true,
+          "options": [
+            "Photos",
+            "Video",
+            "Art direction",
+            "Website design",
+            "Website management",
+            "Graphic design",
+            "Marketing strategy",
+            "Digital marketing",
+            "Consultation"
+          ]
+        }
       ]
     },
     {
       "heading": "The project",
       "questions": [
-        { "id": "what", "type": "long", "label": "What's the project?" },
-        { "id": "where", "type": "many", "label": "Where will it live?", "options": ["Instagram", "TikTok", "Website", "Print", "Packaging", "Press", "Events"], "other": true },
-        { "id": "who_for", "type": "long", "label": "Who is it for?" }
-      ]
-    },
-    {
-      "heading": "Tone",
-      "questions": [
-        { "id": "tone", "type": "many", "label": "Pick three words, or add your own", "max": 3, "options": ["Calm", "Playful", "Bold", "Warm", "Clean", "Raw", "Luxurious", "Witty", "Serious", "Strange"], "other": true }
-      ]
-    },
-    {
-      "heading": "Colours",
-      "questions": [
-        { "id": "colours", "type": "colours", "label": "Colours you like (up to five)", "max": 5 },
-        { "id": "colours_avoid", "type": "colours", "label": "Colours to avoid", "max": 5 }
-      ]
-    },
-    {
-      "heading": "Type",
-      "questions": [
         {
-          "id": "fonts",
-          "type": "rate",
-          "label": "How do these feel?",
-          "sample": "Hello, this is us.",
-          "items": [
-            { "name": "Gilda Display", "font": "Gilda Display" },
-            { "name": "Gloock", "font": "Gloock" },
-            { "name": "Basteleur", "font": "Basteleur" },
-            { "name": "Fraunces", "font": "Fraunces" },
-            { "name": "EB Garamond", "font": "EB Garamond" },
-            { "name": "Newsreader", "font": "Newsreader" },
-            { "name": "Space Mono", "font": "Space Mono" },
-            { "name": "Syne", "font": "Syne" },
-            { "name": "Instrument Sans", "font": "Instrument Sans" },
-            { "name": "Space Grotesk", "font": "Space Grotesk" }
+          "id": "name",
+          "type": "text",
+          "label": "Your name",
+          "required": true
+        },
+        {
+          "id": "what",
+          "type": "long",
+          "label": "What's the project?",
+          "required": true
+        },
+        {
+          "id": "who_for",
+          "type": "long",
+          "label": "Who is it for?"
+        },
+        {
+          "id": "where",
+          "type": "many",
+          "label": "Where will it live?",
+          "options": [
+            "Instagram",
+            "TikTok",
+            "Website",
+            "Print",
+            "Packaging",
+            "Press",
+            "Events"
+          ],
+          "other": true
+        },
+        {
+          "id": "deadline",
+          "type": "date",
+          "label": "When do you need it by?"
+        },
+        {
+          "id": "budget",
+          "type": "one",
+          "label": "Rough budget",
+          "options": [
+            "Under £1,000",
+            "£1,000 - £3,000",
+            "£3,000 - £10,000",
+            "Over £10,000",
+            "Not sure yet"
           ]
         }
       ]
     },
     {
-      "heading": "Visual styles",
+      "heading": "Photos",
+      "when": [
+        "Photos"
+      ],
       "questions": [
         {
-          "id": "styles",
-          "type": "rate",
-          "label": "How do these feel?",
-          "hint": "Shown once pictures are added in the editor (your own photos only).",
-          "items": [
-            { "name": "Style 1", "image": "" },
-            { "name": "Style 2", "image": "" },
-            { "name": "Style 3", "image": "" },
-            { "name": "Style 4", "image": "" }
+          "id": "photo_subject",
+          "type": "many",
+          "label": "What are we photographing?",
+          "options": [
+            "People",
+            "Products",
+            "Food and drink",
+            "Events",
+            "Places and interiors",
+            "Art and objects"
+          ],
+          "other": true
+        },
+        {
+          "id": "photo_count",
+          "type": "one",
+          "label": "Roughly how many final images?",
+          "options": [
+            "Up to 10",
+            "10 - 30",
+            "30 - 100",
+            "More",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "photo_where",
+          "type": "one",
+          "label": "Studio or on location?",
+          "options": [
+            "Studio",
+            "On location",
+            "Both",
+            "Not sure"
           ]
         }
       ]
     },
     {
-      "heading": "References",
+      "heading": "Video",
+      "when": [
+        "Video"
+      ],
       "questions": [
-        { "id": "references", "type": "links", "label": "Links you like, and why" },
-        { "id": "dislikes", "type": "long", "label": "Anything you don't want?" }
+        {
+          "id": "video_length",
+          "type": "one",
+          "label": "How long?",
+          "options": [
+            "Under 30 seconds",
+            "30 seconds - 2 minutes",
+            "Longer",
+            "A series of short clips"
+          ]
+        },
+        {
+          "id": "video_format",
+          "type": "many",
+          "label": "Which shape?",
+          "options": [
+            "Vertical (stories, reels)",
+            "Horizontal (web, YouTube)",
+            "Square"
+          ]
+        }
       ]
     },
     {
-      "heading": "Practical",
+      "heading": "Art direction",
+      "when": [
+        "Art direction"
+      ],
       "questions": [
-        { "id": "assets", "type": "long", "label": "What do you already have? Logo, photos, fonts..." },
-        { "id": "formats", "type": "many", "label": "What do you need?", "options": ["Photos", "Video", "Social posts", "Print", "Web"], "other": true },
-        { "id": "off_limits", "type": "long", "label": "Anything off-limits?" },
-        { "id": "files", "type": "upload", "label": "Send files" }
+        {
+          "id": "ad_what",
+          "type": "long",
+          "label": "What needs a look or a direction?"
+        }
+      ]
+    },
+    {
+      "heading": "Website",
+      "when": [
+        "Website design"
+      ],
+      "questions": [
+        {
+          "id": "web_now",
+          "type": "one",
+          "label": "Is there a website already?",
+          "options": [
+            "No, starting fresh",
+            "Yes, rebuild it",
+            "Yes, improve it"
+          ]
+        },
+        {
+          "id": "web_size",
+          "type": "one",
+          "label": "Roughly how many pages?",
+          "options": [
+            "One page",
+            "2 - 5",
+            "6 - 15",
+            "More"
+          ]
+        },
+        {
+          "id": "web_does",
+          "type": "many",
+          "label": "What must it do?",
+          "options": [
+            "Show work",
+            "Shop",
+            "Bookings",
+            "Newsletter",
+            "Blog or news",
+            "Forms"
+          ],
+          "other": true
+        }
+      ]
+    },
+    {
+      "heading": "Looking after a website",
+      "when": [
+        "Website management"
+      ],
+      "questions": [
+        {
+          "id": "care_site",
+          "type": "text",
+          "label": "The website's address"
+        },
+        {
+          "id": "care_what",
+          "type": "many",
+          "label": "What needs looking after?",
+          "options": [
+            "Updates and new content",
+            "Hosting and domain",
+            "Backups and security",
+            "Speed and fixes"
+          ],
+          "other": true
+        }
+      ]
+    },
+    {
+      "heading": "Graphic design",
+      "when": [
+        "Graphic design"
+      ],
+      "questions": [
+        {
+          "id": "gd_items",
+          "type": "many",
+          "label": "Which pieces?",
+          "options": [
+            "Logo",
+            "Visual identity",
+            "Print",
+            "Packaging",
+            "Social templates",
+            "Presentations"
+          ],
+          "other": true
+        }
+      ]
+    },
+    {
+      "heading": "Marketing",
+      "when": [
+        "Marketing strategy",
+        "Digital marketing"
+      ],
+      "questions": [
+        {
+          "id": "mk_goal",
+          "type": "long",
+          "label": "What should it achieve?"
+        },
+        {
+          "id": "mk_channels",
+          "type": "many",
+          "label": "Which channels?",
+          "options": [
+            "Instagram",
+            "TikTok",
+            "LinkedIn",
+            "Email",
+            "Paid ads",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "mk_ads",
+          "type": "one",
+          "label": "Monthly budget for ads, if any",
+          "options": [
+            "None",
+            "Under £300",
+            "£300 - £1,000",
+            "Over £1,000",
+            "Not sure"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Consultation",
+      "when": [
+        "Consultation"
+      ],
+      "questions": [
+        {
+          "id": "cons_topic",
+          "type": "long",
+          "label": "What would you like to talk through?"
+        },
+        {
+          "id": "cons_how",
+          "type": "one",
+          "label": "How would you like to meet?",
+          "options": [
+            "Video call",
+            "Phone",
+            "In person (London)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "For this project",
+      "questions": [
+        {
+          "id": "references",
+          "type": "links",
+          "label": "References for this job only, and why"
+        },
+        {
+          "id": "notes",
+          "type": "long",
+          "label": "Anything else I should know?"
+        },
+        {
+          "id": "files",
+          "type": "upload",
+          "label": "Send files"
+        }
       ]
     }
   ]

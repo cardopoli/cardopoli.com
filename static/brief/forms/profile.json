@@ -1,0 +1,202 @@
+{
+  "title": "About you",
+  "intro": "Once per client: who you are and what you like, so every project starts from your taste. About ten minutes; your answers are kept as you go. You can come back and update it any time.",
+  "thanks": "Thank you - that's saved. If your taste changes, come back to this page and send it again.",
+  "background": "#c4bad8",
+  "ink": "#111111",
+  "upload_link": "",
+  "next_url": "",
+  "next_label": "",
+  "sections": [
+    {
+      "heading": "You",
+      "questions": [
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Your name",
+          "required": true
+        },
+        {
+          "id": "business",
+          "type": "text",
+          "label": "Business or project name"
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "id": "website",
+          "type": "text",
+          "label": "Website or Instagram"
+        },
+        {
+          "id": "sign_off",
+          "type": "text",
+          "label": "Who signs off the work?"
+        },
+        {
+          "id": "about",
+          "type": "long",
+          "label": "In a few lines: what you do and who it's for"
+        }
+      ]
+    },
+    {
+      "heading": "Tone",
+      "questions": [
+        {
+          "id": "tone",
+          "type": "many",
+          "label": "Pick three words, or add your own",
+          "max": 3,
+          "options": [
+            "Calm",
+            "Playful",
+            "Bold",
+            "Warm",
+            "Clean",
+            "Raw",
+            "Luxurious",
+            "Witty",
+            "Serious",
+            "Strange"
+          ],
+          "other": true
+        }
+      ]
+    },
+    {
+      "heading": "Colours",
+      "questions": [
+        {
+          "id": "colours",
+          "type": "colours",
+          "label": "Colours you like (up to five)",
+          "max": 5
+        },
+        {
+          "id": "colours_avoid",
+          "type": "colours",
+          "label": "Colours to avoid",
+          "max": 5
+        }
+      ]
+    },
+    {
+      "heading": "Type",
+      "questions": [
+        {
+          "id": "fonts",
+          "type": "rate",
+          "label": "How do these feel?",
+          "sample": "Hello, this is us.",
+          "items": [
+            {
+              "name": "Gilda Display",
+              "font": "Gilda Display"
+            },
+            {
+              "name": "Gloock",
+              "font": "Gloock"
+            },
+            {
+              "name": "Basteleur",
+              "font": "Basteleur"
+            },
+            {
+              "name": "Fraunces",
+              "font": "Fraunces"
+            },
+            {
+              "name": "EB Garamond",
+              "font": "EB Garamond"
+            },
+            {
+              "name": "Newsreader",
+              "font": "Newsreader"
+            },
+            {
+              "name": "Space Mono",
+              "font": "Space Mono"
+            },
+            {
+              "name": "Syne",
+              "font": "Syne"
+            },
+            {
+              "name": "Instrument Sans",
+              "font": "Instrument Sans"
+            },
+            {
+              "name": "Space Grotesk",
+              "font": "Space Grotesk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Visual styles",
+      "questions": [
+        {
+          "id": "styles",
+          "type": "rate",
+          "label": "How do these feel?",
+          "hint": "Shown once pictures are added in the editor (your own photos only).",
+          "items": [
+            {
+              "name": "Style 1",
+              "image": ""
+            },
+            {
+              "name": "Style 2",
+              "image": ""
+            },
+            {
+              "name": "Style 3",
+              "image": ""
+            },
+            {
+              "name": "Style 4",
+              "image": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "References",
+      "questions": [
+        {
+          "id": "references",
+          "type": "links",
+          "label": "Links you like, and why"
+        },
+        {
+          "id": "dislikes",
+          "type": "long",
+          "label": "Anything you don't want?"
+        }
+      ]
+    },
+    {
+      "heading": "What you already have",
+      "questions": [
+        {
+          "id": "assets",
+          "type": "long",
+          "label": "Logo, photos, fonts, accounts, guidelines..."
+        },
+        {
+          "id": "files",
+          "type": "upload",
+          "label": "Send files"
+        }
+      ]
+    }
+  ]
+}

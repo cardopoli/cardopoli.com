@@ -14,7 +14,7 @@
 //                                      Dropbox link, /files/ or another link) is looked up in /_pdf-map.json,
 //                                      which visitors can't open, so the Dropbox address never reaches the browser.
 //   /inbox (POST)                    - files a sent form into the client's Dropbox folder (src/inbox.js).
-//   /studio/<client>/<project>/brief - the brief page for that client and project.
+//   /studio/<client>/profile, /studio/<client>/<project>/brief - the client's profile and project briefs.
 
 import { inbox } from './inbox.js';
 
@@ -132,7 +132,7 @@ export default {
     try {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
-      if (/^\/studio\/[^/]+\/[^/]+\/brief\/?$/i.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/brief/', url), request));
+      if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/brief/', url), request));
       if (url.pathname === '/dropbox-api') {
         if (request.method !== 'POST') return new Response('POST only', { status: 405 });
         return await dropboxApi(request, env);

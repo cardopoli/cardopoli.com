@@ -7,13 +7,17 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  // the address names client and project: /studio/<client>/<project>/brief  (older: /brief/?c=<client>)
+  // the address names client and project:
+  //   /studio/<client>/profile           the client's profile (form 'profile', saved as <client>/profile.md)
+  //   /studio/<client>/<project>/brief   a project brief (form 'brief', saved in the numbered project folder)
+  //   older: /brief/?c=<client>&f=<form>
   var parts = location.pathname.split('/').filter(Boolean);
-  var fromPath = parts[0] === 'studio' && parts.length >= 3;
   var clean = function (v) { return (v || '').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 40); };
+  var isProfile = parts[0] === 'studio' && parts.length === 3 && parts[2] === 'profile';
+  var fromPath = parts[0] === 'studio' && (isProfile || parts.length >= 4);
   var code = clean(fromPath ? decodeURIComponent(parts[1]) : params.get('c'));
-  var project = clean(fromPath ? decodeURIComponent(parts[2]) : params.get('p'));
-  var formName = (params.get('f') || 'brief').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'brief';
+  var project = isProfile ? '' : clean(fromPath ? decodeURIComponent(parts[2]) : params.get('p'));
+  var formName = isProfile ? 'profile' : ((params.get('f') || 'brief').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'brief');
   var draftKey = 'brief-draft:' + formName + ':' + (code || 'none') + ':' + (project || '');
   
   var config = null;
@@ -364,7 +368,7 @@
       window.scrollTo(0, 0);
     };
     if (!code) return finish(false);
-    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, markdown: md }) })
+    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, profile: isProfile, markdown: md }) })
       .then(function (r) { finish(r.ok); })
       .catch(function () { finish(false); });
   }
