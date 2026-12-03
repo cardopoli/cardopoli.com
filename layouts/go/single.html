@@ -1,15 +1,28 @@
 {{ define "main" }}
 {{- /* A campaign page (/go/<name>/): the offer, photos, then the next step.
-     Steps are modular: `form` (a form from Forms, opened with this campaign as its code),
-     `booking_url` (a link to book), or both (the form first; the booking link waits on its thank-you page). */ -}}
+     Steps are modular: `form` (a form from Forms), `booking_url` (a link to book), or both (the form first;
+     the booking link waits on its thank-you page). `client` = the Dropbox client folder the answers go to
+     (default: the campaign name). `picks: true` shows the form's selector options as buttons that open the
+     form with that choice already ticked. */ -}}
+{{- $client := .Params.client | default .File.ContentBaseName -}}
+{{- $base := "" -}}{{- $label := .Params.button | default "Start" -}}
+{{- with .Params.form -}}
+  {{- $base = printf "%sbrief/?f=%s&c=%s" ("/" | relURL) (urlquery .) (urlquery $client) -}}
+  {{- with $.Params.booking_url }}{{ $base = printf "%s&next=%s" $base (urlquery .) }}{{ with $.Params.booking_label }}{{ $base = printf "%s&nextlabel=%s" $base (urlquery .) }}{{ end }}{{ end -}}
+{{- end -}}
 <article class="cp-post cp-go">
   <header class="cp-post-head"><h1>{{ .Title }}</h1>{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}</header>
   <div class="cp-body">{{ .Content }}</div>
-  {{- $next := "" -}}{{- $label := .Params.button | default "Start" -}}
-  {{- with .Params.form -}}
-    {{- $next = printf "%sbrief/?f=%s&c=%s" ("/" | relURL) (urlquery .) (urlquery $.File.ContentBaseName) -}}
-    {{- with $.Params.booking_url }}{{ $next = printf "%s&next=%s" $next (urlquery .) }}{{ with $.Params.booking_label }}{{ $next = printf "%s&nextlabel=%s" $next (urlquery .) }}{{ end }}{{ end -}}
-  {{- else -}}{{ with .Params.booking_url }}{{ $next = . }}{{ $label = $.Params.booking_label | default $label }}{{ end }}{{- end -}}
+  {{- if and .Params.picks .Params.form -}}
+    {{- $path := printf "static/brief/forms/%s.json" .Params.form -}}
+    {{- if fileExists $path -}}
+      {{- $f := os.ReadFile $path | transform.Unmarshal -}}
+      {{- $opts := slice -}}
+      {{- range $f.sections }}{{ range .questions }}{{ if eq .id $f.selector }}{{ $opts = .options }}{{ end }}{{ end }}{{ end -}}
+      {{ with $opts }}<nav class="cp-picks" aria-label="What do you need?">{{ range . }}<a href="{{ $base }}&pick={{ urlquery (replaceRE `[^a-z0-9]` "" (lower .)) }}">{{ . }}</a>{{ end }}</nav>{{ end }}
+    {{- end -}}
+  {{- end -}}
+  {{- $next := $base -}}{{- if not $next }}{{ with .Params.booking_url }}{{ $next = . }}{{ $label = $.Params.booking_label | default $label }}{{ end }}{{ end -}}
   {{ with $next }}<p class="cp-go-cta"><a href="{{ . }}">{{ $label }} →</a></p>{{ end }}
 </article>
 {{ end }}

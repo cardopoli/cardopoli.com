@@ -156,28 +156,56 @@
     document.title = config.title;
     document.getElementById('title').textContent = config.title;
     document.getElementById('intro').textContent = config.intro || '';
-    config.sections.forEach(function (s) {
-      form.appendChild(el('h2', { text: s.heading }));
+    config.sections.forEach(function (s, i) {
+      var sec = el('div', { class: 'sec', 'data-sec': i });
+      sec.appendChild(el('h2', { text: s.heading }));
       s.questions.forEach(function (q) {
         var make = builders[q.type];
         if (!make) return;
         var box = el(['one', 'many', 'colours', 'rate', 'links', 'upload'].indexOf(q.type) > -1 ? 'fieldset' : 'div', { class: 'q', 'data-q': q.id }, make(q));
-        form.appendChild(box);
+        sec.appendChild(box);
       });
+      form.appendChild(sec);
     });
+    form.addEventListener('change', showSections);
     form.appendChild(el('div', { class: 'actions' }, [
       el('button', { type: 'submit', class: 'primary', text: 'Send' }),
       el('span', { id: 'error', role: 'alert' })
     ]));
   }
 
+  // ---- Sections that depend on a choice --------------------------------------
+  // A form can name a `selector` question (pick several, e.g. "What do you need?"). A section with `when`
+  // (a list of that question's options) only shows when at least one of them is picked.
+  function picked() {
+    if (!config.selector) return null;
+    return [].map.call(form.querySelectorAll('[data-q="' + config.selector + '"] input[type=checkbox]:checked, [data-q="' + config.selector + '"] input[type=radio]:checked'), function (i) { return i.value; });
+  }
+  function active(s) {
+    var p = picked();
+    if (!s.when || !s.when.length || p === null) return true;
+    return s.when.some(function (w) { return p.indexOf(w) > -1; });
+  }
+  function showSections() {
+    config.sections.forEach(function (s, i) { var d = form.querySelector('[data-sec="' + i + '"]'); if (d) d.hidden = !active(s); });
+  }
+  // ?pick=photos,video preselects options of the selector question (matched ignoring case and spaces)
+  function preselect() {
+    var want = (params.get('pick') || '').toLowerCase().split(',').map(function (x) { return x.replace(/[^a-z0-9]/g, ''); }).filter(Boolean);
+    if (!want.length || !config.selector) return;
+    form.querySelectorAll('[data-q="' + config.selector + '"] input').forEach(function (i) {
+      if (want.indexOf(i.value.toLowerCase().replace(/[^a-z0-9]/g, '')) > -1) i.checked = true;
+    });
+  }
+
   // ---- Reading answers -----------------------------------------------------
 
-  function questions() { return config.sections.reduce(function (a, s) { return a.concat(s.questions); }, []); }
+  function allQuestions() { return config.sections.reduce(function (a, s) { return a.concat(s.questions); }, []); }
+  function questions() { return config.sections.filter(active).reduce(function (a, s) { return a.concat(s.questions); }, []); }
 
   function read() {
     var a = {};
-    questions().forEach(function (q) {
+    allQuestions().forEach(function (q) {
       var box = form.querySelector('[data-q="' + q.id + '"]');
       if (!box) return;
       if (q.type === 'many') {
@@ -210,7 +238,7 @@
   }
 
   function restore(a) {
-    questions().forEach(function (q) {
+    allQuestions().forEach(function (q) {
       var v = a[q.id], box = form.querySelector('[data-q="' + q.id + '"]');
       if (v == null || !box) return;
       if (q.type === 'many') {
@@ -265,12 +293,13 @@
       'fonts_love: ' + y(rated('fonts', 'love')),
       'fonts_no: ' + y(rated('fonts', 'no')),
       'styles_love: ' + y(rated('styles', 'love')),
+      'needs: ' + y(picked() || []),
       'tags: ' + y([formName]),
       '---',
       ''
     ];
     var body = ['# ' + (config.title || 'Brief') + (a.business ? ': ' + a.business : a.name ? ': ' + a.name : ''), ''];
-    config.sections.forEach(function (s) {
+    config.sections.filter(active).forEach(function (s) {
       body.push('## ' + s.heading, '');
       s.questions.forEach(function (q) {
         if (q.type === 'upload') return;
@@ -346,6 +375,8 @@
       config = c;
       build();
       restore(store(true));
+      preselect();
+      showSections();
       form.addEventListener('input', save);
       form.addEventListener('change', save);
       form.addEventListener('submit', submit);

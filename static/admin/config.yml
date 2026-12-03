@@ -73,6 +73,8 @@ collections:
       - { name: ink, label: Text colour, widget: select, options: [{ label: "Black", value: "#111111" }, { label: "White", value: "#ffffff" }], default: "#111111" }
       - { name: body, label: The offer (text and photos), widget: markdown, modes: [rich_text, raw], required: false }
       - { name: form, label: "Step 2: form (its name in Forms, e.g. example-intake)", widget: string, required: false, hint: "Leave empty to skip the form." }
+      - { name: client, label: Dropbox client folder for the answers, widget: string, required: false, hint: "A folder in 04_CLIENTS, e.g. leads. Blank = the campaign name." }
+      - { name: picks, label: Show the form's choices as buttons, widget: boolean, default: false, required: false, hint: "Needs a form with a steering choice." }
       - { name: button, label: Button text, widget: string, required: false, hint: "Blank = Start" }
       - { name: booking_url, label: "Step 3: booking link (optional)", widget: string, required: false, hint: "With a form, it shows after the form is sent; without one, the button goes straight there." }
       - { name: booking_label, label: Booking button text, widget: string, required: false }
@@ -100,12 +102,14 @@ collections:
       - { name: upload_link, label: Dropbox file request link (optional), widget: string, required: false, hint: "Leave empty to hide the upload question." }
       - { name: next_url, label: Next step link after Send (optional), widget: string, required: false, hint: "e.g. a booking page. A campaign's booking link takes over when the form is opened from it." }
       - { name: next_label, label: Next step button text, widget: string, required: false }
+      - { name: selector, label: "Choice that steers the form (optional)", widget: string, required: false, hint: "Short name of a 'pick several' question, e.g. needs. Sections can then show only for some of its answers." }
       - name: sections
         label: Sections
         widget: list
         summary: "{{fields.heading}}"
         fields:
           - { name: heading, label: Heading, widget: string }
+          - { name: when, label: "Show only when one of these is picked (optional)", widget: list, required: false, field: { name: choice, label: Choice, widget: string }, hint: "Exactly as written in the steering question. Leave empty to always show." }
           - name: questions
             label: Questions
             widget: list
