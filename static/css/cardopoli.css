@@ -92,3 +92,9 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-cursor { color: var(--cp-accent); margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cp-cursor { animation: none; } }
+
+/* campaign pages (/go/<name>/): a post with one clear button at the end */
+.cp-go-cta { margin: 48px 0 0; }
+.cp-go-cta a { display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--cp-ink); color: var(--cp-paper) !important;
+  font-weight: 500; transition: transform .3s var(--cp-ease); }
+.cp-go-cta a:hover { transform: translateY(-2px); }

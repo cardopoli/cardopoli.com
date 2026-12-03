@@ -310,6 +310,12 @@
     download(toMarkdown(a), name);
     form.hidden = true;
     document.getElementById('thanks').textContent = config.thanks || '';
+    // optional next step (e.g. booking): from the campaign link (?next=) or the form's own next_url
+    var nextUrl = params.get('next') || config.next_url || '';
+    if (/^https?:\/\//.test(nextUrl)) {
+      var a = el('a', { href: nextUrl, class: 'next-step', text: (params.get('nextlabel') || config.next_label || 'Next step') + ' →' });
+      document.getElementById('done').appendChild(el('p', null, [a]));
+    }
     document.getElementById('filename').textContent = name;
     document.getElementById('done').hidden = false;
     window.scrollTo(0, 0);

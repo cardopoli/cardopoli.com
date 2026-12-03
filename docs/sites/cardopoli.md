@@ -30,3 +30,8 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
 - Any page or post can pick a **Page colour** and **Text colour** in the editor, from the cardopoli palette (White, Orange, Rust, Lavender, Lilac, Violet, Rose; text Black or White). The list is in `static/admin/config.yml`, mirrored in `data/palette.yml`.
 - Info and Links use `layout: page` on Orange with black text. The orange cursor after the name takes the text colour on coloured pages.
 - The old Tumblr theme is kept for reference only, in `docs/tumblr-theme/`.
+
+## Forms and funnels (3 Dec 2026)
+- **Forms:** `/brief/?f=<form>&c=<code>`; one file per form in `static/brief/forms/`, edited in Sveltia › Forms. `brief.json` is the client brief (default). A form can have a Next step link shown after Send.
+- **Funnels:** campaign pages at `/go/<name>/` (`content/go/<name>/index.md`, Sveltia › Funnels), modular: the page (text, photos, palette colour), then optionally a form (opened with the campaign name as its code), then optionally a booking link (after the form, or straight from the button). Kept out of search engines and the sitemap. `example` + `forms/example-intake.json` are the template to duplicate.
+- **Not built yet:** follow-up emails (Brevo, needs a worker) and answers saved into Dropbox (inbox worker). Answers currently download as a .md file on the visitor's side.

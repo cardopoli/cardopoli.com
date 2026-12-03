@@ -1,0 +1,21 @@
+{
+  "title": "[Form title]",
+  "intro": "[One line: what this form is for.]",
+  "thanks": "[Thank-you line.]",
+  "background": "#c4bad8",
+  "ink": "#111111",
+  "upload_link": "",
+  "next_url": "",
+  "next_label": "",
+  "sections": [
+    {
+      "heading": "[Section]",
+      "questions": [
+        { "id": "name", "type": "text", "label": "[Name]", "required": true },
+        { "id": "email", "type": "email", "label": "[Email]", "required": true },
+        { "id": "choice", "type": "one", "label": "[Which one suits you?]", "options": ["[Option 1]", "[Option 2]", "[Option 3]"] },
+        { "id": "notes", "type": "long", "label": "[Anything we should know?]" }
+      ]
+    }
+  ]
+}
