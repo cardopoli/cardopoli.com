@@ -14,6 +14,10 @@
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true },
+  // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
+  "vars": { "CLIENTS_ROOT": "/04_CLIENTS" },
+  // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
+  "keep_vars": true,
   // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.
   // Files you upload to it appear at /files/<name>. See docs/storage.md.
   // "r2_buckets": [{ "binding": "FILES", "bucket_name": "cardopoli-files" }]
