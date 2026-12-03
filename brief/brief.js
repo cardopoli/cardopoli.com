@@ -1,0 +1,315 @@
+/* Brief page: builds the form from questions.json and turns the answers into brief.md.
+   Step 1: "Send" saves brief.md to the client's computer. Step 2 will post it to the inbox worker. */
+(function () {
+  'use strict';
+
+  var params = new URLSearchParams(location.search);
+  var code = (params.get('c') || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+  var draftKey = 'brief-draft:' + (code || 'none');
+  var config = null;
+  var form = document.getElementById('form');
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function store(get, value) {
+    try {
+      if (get) return JSON.parse(localStorage.getItem(draftKey) || '{}');
+      localStorage.setItem(draftKey, JSON.stringify(value));
+    } catch (e) { return {}; }
+  }
+
+  // ---- Building the form ----------------------------------------------------
+
+  function labelFor(q, tag) {
+    var l = el(tag || 'label', { text: q.label, class: q.required ? 'req' : '' });
+    if (tag !== 'legend') l.setAttribute('for', 'q-' + q.id);
+    return l;
+  }
+  function hint(q) { return q.hint ? el('p', { class: 'hint', text: q.hint }) : null; }
+
+  function choices(q, multiple, name) {
+    var wrap = el('div', { class: 'choices' });
+    (q.options || []).forEach(function (opt) {
+      wrap.appendChild(el('label', null, [
+        el('input', { type: multiple ? 'checkbox' : 'radio', name: name || q.id, value: opt }),
+        el('span', { text: opt })
+      ]));
+    });
+    return wrap;
+  }
+
+  var builders = {
+    text: function (q) { return [labelFor(q), hint(q), el('input', { type: q.type === 'email' ? 'email' : 'text', id: 'q-' + q.id, name: q.id, required: !!q.required, autocomplete: q.id === 'name' ? 'name' : q.id === 'email' ? 'email' : 'off' })]; },
+    date: function (q) { return [labelFor(q), hint(q), el('input', { type: 'date', id: 'q-' + q.id, name: q.id, required: !!q.required })]; },
+    long: function (q) { return [labelFor(q), hint(q), el('textarea', { id: 'q-' + q.id, name: q.id, required: !!q.required })]; },
+    one: function (q) { return [labelFor(q, 'legend'), hint(q), choices(q, false)]; },
+    many: function (q) {
+      var c = choices(q, true);
+      var parts = [labelFor(q, 'legend'), hint(q), c];
+      if (q.other) parts.push(el('input', { type: 'text', class: 'other', name: q.id + '__other', placeholder: 'Other', 'aria-label': 'Other' }));
+      if (q.max) c.addEventListener('change', function () {
+        var boxes = c.querySelectorAll('input');
+        var n = c.querySelectorAll('input:checked').length;
+        boxes.forEach(function (b) { b.disabled = !b.checked && n >= q.max; });
+      });
+      return parts;
+    },
+    colours: function (q) {
+      var list = el('div', { class: 'swatches', 'data-colours': q.id });
+      var picker = el('input', { type: 'color', value: '#888888', 'aria-label': 'Add a colour' });
+      var add = el('label', { class: 'addcolour', title: 'Add a colour' }, [document.createTextNode('+'), picker]);
+      list.appendChild(add);
+      picker.addEventListener('change', function () { addSwatch(list, picker.value, q.max || 5); save(); });
+      return [labelFor(q, 'legend'), hint(q), list];
+    },
+    rate: function (q) {
+      var grid = el('div', { class: 'rate' });
+      (q.items || []).forEach(function (item, i) {
+        var show;
+        if (item.font) {
+          show = el('div', { class: 'specimen' }, [document.createTextNode(q.sample || item.name), el('small', { text: item.name })]);
+          show.style.fontFamily = '"' + item.font + '", serif';
+        } else if (item.image) {
+          show = el('div', null, [el('img', { src: item.image, alt: item.name, loading: 'lazy' }), el('small', { class: 'hint', text: item.name })]);
+        } else {
+          show = el('div', null, [el('div', { class: 'noimg', text: 'no image yet' }), el('small', { class: 'hint', text: item.name })]);
+        }
+        var c = choices({ options: ['love', 'fine', 'no'] }, false, q.id + '__' + i);
+        c.querySelectorAll('input').forEach(function (r) { r.setAttribute('aria-label', item.name + ': ' + r.value); });
+        grid.appendChild(el('div', { class: 'row' }, [show, c]));
+      });
+      return [labelFor(q, 'legend'), hint(q), grid];
+    },
+    links: function (q) {
+      var rows = el('div', { 'data-links': q.id });
+      var more = el('button', { type: 'button', text: 'Add another link' });
+      more.addEventListener('click', function () { addLinkRow(rows); });
+      addLinkRow(rows);
+      return [labelFor(q, 'legend'), hint(q), rows, more];
+    },
+    upload: function (q) {
+      if (!config.upload_link) return [labelFor(q, 'legend'), el('p', { class: 'hint', text: 'Upload link not set yet.' })];
+      var a = el('a', { href: config.upload_link, target: '_blank', rel: 'noopener', text: 'Open the upload page' });
+      return [labelFor(q, 'legend'), hint(q), a];
+    }
+  };
+  builders.email = builders.text;
+
+  function addSwatch(list, hex, max) {
+    if (list.querySelectorAll('.swatch').length >= max) return;
+    hex = hex.toLowerCase();
+    if (list.querySelector('[data-hex="' + hex + '"]')) return;
+    var x = el('button', { type: 'button', 'aria-label': 'Remove ' + hex, text: '×' });
+    var s = el('div', { class: 'swatch', 'data-hex': hex }, [el('i'), document.createTextNode(hex), x]);
+    s.querySelector('i').style.background = hex;
+    x.addEventListener('click', function () { s.remove(); toggleAdd(list, max); save(); });
+    list.insertBefore(s, list.querySelector('.addcolour'));
+    toggleAdd(list, max);
+  }
+  function toggleAdd(list, max) { list.querySelector('.addcolour').hidden = list.querySelectorAll('.swatch').length >= max; }
+
+  function addLinkRow(rows, url, why) {
+    var x = el('button', { type: 'button', 'aria-label': 'Remove link', text: '×' });
+    var row = el('div', { class: 'linkrow' }, [
+      el('input', { type: 'url', placeholder: 'https://', 'aria-label': 'Link', value: url || '' }),
+      el('input', { type: 'text', placeholder: 'Why', 'aria-label': 'Why', value: why || '' }),
+      x
+    ]);
+    x.addEventListener('click', function () { if (rows.children.length > 1) row.remove(); else row.querySelectorAll('input').forEach(function (i) { i.value = ''; }); save(); });
+    rows.appendChild(row);
+  }
+
+  function build() {
+    document.title = config.title;
+    document.getElementById('title').textContent = config.title;
+    document.getElementById('intro').textContent = config.intro || '';
+    config.sections.forEach(function (s) {
+      form.appendChild(el('h2', { text: s.heading }));
+      s.questions.forEach(function (q) {
+        var make = builders[q.type];
+        if (!make) return;
+        var box = el(['one', 'many', 'colours', 'rate', 'links', 'upload'].indexOf(q.type) > -1 ? 'fieldset' : 'div', { class: 'q', 'data-q': q.id }, make(q));
+        form.appendChild(box);
+      });
+    });
+    form.appendChild(el('div', { class: 'actions' }, [
+      el('button', { type: 'submit', class: 'primary', text: 'Send' }),
+      el('span', { id: 'error', role: 'alert' })
+    ]));
+  }
+
+  // ---- Reading answers -----------------------------------------------------
+
+  function questions() { return config.sections.reduce(function (a, s) { return a.concat(s.questions); }, []); }
+
+  function read() {
+    var a = {};
+    questions().forEach(function (q) {
+      var box = form.querySelector('[data-q="' + q.id + '"]');
+      if (!box) return;
+      if (q.type === 'many') {
+        var picked = [].map.call(box.querySelectorAll('input[type=checkbox]:checked'), function (i) { return i.value; });
+        var other = box.querySelector('.other');
+        if (other && other.value.trim()) picked.push(other.value.trim());
+        a[q.id] = picked;
+      } else if (q.type === 'one') {
+        var on = box.querySelector('input:checked');
+        a[q.id] = on ? on.value : '';
+      } else if (q.type === 'colours') {
+        a[q.id] = [].map.call(box.querySelectorAll('.swatch'), function (s) { return s.dataset.hex; });
+      } else if (q.type === 'rate') {
+        a[q.id] = {};
+        (q.items || []).forEach(function (item, i) {
+          var on = box.querySelector('input[name="' + q.id + '__' + i + '"]:checked');
+          if (on) a[q.id][item.name] = on.value;
+        });
+      } else if (q.type === 'links') {
+        a[q.id] = [].map.call(box.querySelectorAll('.linkrow'), function (r) {
+          var i = r.querySelectorAll('input');
+          return { url: i[0].value.trim(), why: i[1].value.trim() };
+        }).filter(function (l) { return l.url; });
+      } else if (q.type !== 'upload') {
+        var f = box.querySelector('input, textarea');
+        a[q.id] = f ? f.value.trim() : '';
+      }
+    });
+    return a;
+  }
+
+  function restore(a) {
+    questions().forEach(function (q) {
+      var v = a[q.id], box = form.querySelector('[data-q="' + q.id + '"]');
+      if (v == null || !box) return;
+      if (q.type === 'many') {
+        var known = q.options || [];
+        box.querySelectorAll('input[type=checkbox]').forEach(function (i) { i.checked = v.indexOf(i.value) > -1; });
+        var extra = v.filter(function (x) { return known.indexOf(x) < 0; });
+        if (box.querySelector('.other')) box.querySelector('.other').value = extra.join(', ');
+        var c = box.querySelector('.choices'); c.dispatchEvent(new Event('change'));
+      } else if (q.type === 'one') {
+        box.querySelectorAll('input').forEach(function (i) { i.checked = i.value === v; });
+      } else if (q.type === 'colours') {
+        var list = box.querySelector('.swatches');
+        v.forEach(function (h) { addSwatch(list, h, q.max || 5); });
+      } else if (q.type === 'rate') {
+        (q.items || []).forEach(function (item, i) {
+          var r = box.querySelector('input[name="' + q.id + '__' + i + '"][value="' + v[item.name] + '"]');
+          if (r) r.checked = true;
+        });
+      } else if (q.type === 'links') {
+        var rows = box.querySelector('[data-links]');
+        if (v.length) { rows.innerHTML = ''; v.forEach(function (l) { addLinkRow(rows, l.url, l.why); }); }
+      } else {
+        var f = box.querySelector('input, textarea'); if (f) f.value = v;
+      }
+    });
+  }
+
+  var timer;
+  function save() { clearTimeout(timer); timer = setTimeout(function () { store(false, read()); }, 300); }
+
+  // ---- brief.md ----------------------------------------------------------------
+
+  function y(v) { return JSON.stringify(v); } // JSON strings and lists are valid YAML
+
+  function toMarkdown(a) {
+    var today = new Date().toISOString().slice(0, 10);
+    var rated = function (id, val) { var r = a[id] || {}; return Object.keys(r).filter(function (k) { return r[k] === val; }); };
+    var props = [
+      '---',
+      'client: ' + y(code || ''),
+      'name: ' + y(a.name || ''),
+      'business: ' + y(a.business || ''),
+      'email: ' + y(a.email || ''),
+      'received: ' + today,
+      'deadline: ' + y(a.deadline || ''),
+      'budget: ' + y(a.budget || ''),
+      'tone: ' + y(a.tone || []),
+      'colours: ' + y(a.colours || []),
+      'colours_avoid: ' + y(a.colours_avoid || []),
+      'fonts_love: ' + y(rated('fonts', 'love')),
+      'fonts_no: ' + y(rated('fonts', 'no')),
+      'styles_love: ' + y(rated('styles', 'love')),
+      'tags: ["brief"]',
+      '---',
+      ''
+    ];
+    var body = ['# Brief' + (a.business ? ': ' + a.business : a.name ? ': ' + a.name : ''), ''];
+    config.sections.forEach(function (s) {
+      body.push('## ' + s.heading, '');
+      s.questions.forEach(function (q) {
+        if (q.type === 'upload') return;
+        var v = a[q.id], out;
+        if (q.type === 'many' || q.type === 'colours') out = (v || []).join(', ');
+        else if (q.type === 'rate') out = Object.keys(v || {}).map(function (k) { return '- ' + k + ': ' + v[k]; }).join('\n');
+        else if (q.type === 'links') out = (v || []).map(function (l) { return '- ' + l.url + (l.why ? ' - ' + l.why : ''); }).join('\n');
+        else out = v || '';
+        body.push('**' + q.label + '**', '', out || '_(no answer)_', '');
+      });
+    });
+    return props.join('\n') + body.join('\n');
+  }
+
+  function download(text, name) {
+    var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    var a = el('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function check(a) {
+    var missing = null;
+    form.querySelectorAll('.invalid').forEach(function (b) { b.classList.remove('invalid'); });
+    questions().forEach(function (q) {
+      var v = a[q.id];
+      var empty = v == null || v === '' || (Array.isArray(v) && !v.length);
+      var bad = q.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      if ((q.required && empty) || bad) {
+        var box = form.querySelector('[data-q="' + q.id + '"]');
+        box.classList.add('invalid');
+        if (!missing) missing = box;
+      }
+    });
+    return missing;
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    var a = read();
+    var missing = check(a);
+    var err = document.getElementById('error');
+    if (missing) { err.textContent = 'A couple of answers are still needed.'; missing.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    err.textContent = '';
+    var name = 'brief-' + (code || 'client') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+    download(toMarkdown(a), name);
+    form.hidden = true;
+    document.getElementById('thanks').textContent = config.thanks || '';
+    document.getElementById('filename').textContent = name;
+    document.getElementById('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  fetch('questions.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (c) {
+      config = c;
+      build();
+      restore(store(true));
+      form.addEventListener('input', save);
+      form.addEventListener('change', save);
+      form.addEventListener('submit', submit);
+    })
+    .catch(function () { form.textContent = 'The questions could not be loaded. Please try again later.'; });
+
+  // For testing: window.__brief.markdown() returns the current answers as brief.md
+  window.__brief = { markdown: function () { return toMarkdown(read()); } };
+})();
