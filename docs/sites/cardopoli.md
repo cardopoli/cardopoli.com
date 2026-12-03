@@ -70,3 +70,12 @@ Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at 
   `brief-<date-time>.md`. The client folder must exist. Test: `/04_CLIENTS/TEST/PRO-TEST-COLOURS_DEC26_01/`.
 - Next: `/studio/<client>/<project>` = that project's deliverables page; `/studio/<client>` = the client's projects.
   Login by email code once the domain is on Cloudflare. Invoices section: later.
+
+## Start a project (live 3 Dec 2026)
+- `/go/start/`: Enrico's own funnel. The nine services (Photos, Video, Art direction, Website design, Website
+  management, Graphic design, Marketing strategy, Digital marketing, Consultation) as buttons; each opens the
+  `start` form with that service ticked. The form's sections follow the choice (`selector: needs`, sections with
+  `when`). Answers go to `/04_CLIENTS/LEADS/_inbox/` (funnel setting `client: leads`).
+- Question wording is a stand-in (Claude's, from Enrico's list of services) - Enrico to rewrite in his words.
+- Deliverables stay generic: one `deliverables/` folder per project; Enrico adds subfolders (Photos, Design,
+  Files...) when a job needs them, and the deliverables page will show each as a section.
