@@ -61,3 +61,12 @@ Dropbox is the system; the site is a window onto it. Enrico keeps working in Dro
   Scoped, Full Dropbox; files.metadata.read, files.content.read, files.content.write, sharing.read, sharing.write).
   Optional variable `CLIENTS_ROOT` (`/04_CLIENTS`, set in `wrangler.jsonc`).
 - Without a code, or if the inbox fails, the visitor gets the .md file and is asked to email it to info@cardopoli.com.
+
+## Studio addresses (live 3 Dec 2026, tested)
+Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at the top level).
+- `/studio/<client>/<project>/brief` - the brief. Enrico names the project by typing the link. On Send, the worker
+  makes `/04_CLIENTS/<CLIENT>/PRO-<CLIENT>-<PROJECT>_<MON><YY>_<NN>/` with `brief.md`, `deliverables/`, `working/`
+  (NN counts that client's projects started that month). A later brief for the same project joins it as
+  `brief-<date-time>.md`. The client folder must exist. Test: `/04_CLIENTS/TEST/PRO-TEST-COLOURS_DEC26_01/`.
+- Next: `/studio/<client>/<project>` = that project's deliverables page; `/studio/<client>` = the client's projects.
+  Login by email code once the domain is on Cloudflare. Invoices section: later.
