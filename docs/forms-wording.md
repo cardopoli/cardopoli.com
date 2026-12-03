@@ -183,7 +183,7 @@ Edit in /admin/ › Forms. Short names (in brackets) stay as they are once forms
 
 - Title: Free 20-minute call
 - Intro: A few quick questions so the call is useful from the first minute.
-- Thank-you: Thank you - pick a time below, or I'll email you to find one.
+- Thank-you: Thank you - I'll email you to find a time.
 
 ### About you
 - Your name * (name)
