@@ -51,7 +51,7 @@ async function alert(env, saved, text, form) {
 }
 let token = null, tokenUntil = 0;
 
-async function accessToken(env) {
+export async function accessToken(env) {
   if (token && Date.now() < tokenUntil) return token;
   const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
     method: 'POST',

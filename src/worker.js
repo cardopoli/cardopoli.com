@@ -15,8 +15,10 @@
 //                                      which visitors can't open, so the Dropbox address never reaches the browser.
 //   /inbox (POST)                    - files a sent form into the client's Dropbox folder (src/inbox.js).
 //   /studio/<client>/profile, /studio/<client>/<project>/brief - the client's profile and project briefs.
+//   /studio/<client>, /studio/<client>/<project> - their projects and deliverables, live from Dropbox (src/studio.js).
 
 import { inbox } from './inbox.js';
+import { studio } from './studio.js';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -133,6 +135,8 @@ export default {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
       if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/brief/', url), request));
+      // /studio/<client> and /studio/<client>/<project>: the client's projects and deliverables (src/studio.js)
+      if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) return await studio(request, env, url);
       if (url.pathname === '/dropbox-api') {
         if (request.method !== 'POST') return new Response('POST only', { status: 405 });
         return await dropboxApi(request, env);
