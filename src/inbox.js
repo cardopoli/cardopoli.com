@@ -8,8 +8,8 @@
 // profile is renamed profile-<date>.md, so nothing is lost.
 // Without a project the answers are saved as
 //   <CLIENTS_ROOT>/<CODE>/_inbox/<form>-<date>-<time>.md
-// only if <CLIENTS_ROOT>/<CODE>/ already exists: Enrico makes that folder when he takes a client on, so the folder
-// is the invitation and strangers can't fill his Dropbox. Nothing else is possible through this door.
+// only if <CLIENTS_ROOT>/<CODE>/ already exists (Enrico makes that folder when he takes a client on). Anything else
+// (no code, unknown client) lands in <CLIENTS_ROOT>/LEADS/_inbox/. Nothing else is possible through this door.
 //
 // Needs its own Dropbox app with write access, as three secrets on this worker:
 //   INBOX_APP_KEY, INBOX_APP_SECRET, INBOX_REFRESH_TOKEN   (hugo-site-kit docs/client-projects.md)
@@ -54,7 +54,7 @@ export async function inbox(request, env) {
   if (project && !/^[a-z0-9-]{1,40}$/.test(project)) return answer(400, { error: 'bad project' }, origin);
   const form = String(job.form || 'brief').trim().toLowerCase();
   const text = String(job.markdown || '');
-  if (!/^[A-Za-z0-9-]{2,40}$/.test(code) || !/^[a-z0-9-]{1,40}$/.test(form)) return answer(400, { error: 'bad code' }, origin);
+  if ((code && !/^[A-Za-z0-9-]{1,40}$/.test(code)) || !/^[a-z0-9-]{1,40}$/.test(form)) return answer(400, { error: 'bad code' }, origin);
   if (!text || text.length > MAX_BYTES) return answer(400, { error: 'empty or too long' }, origin);
 
   const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');
@@ -63,11 +63,27 @@ export async function inbox(request, env) {
   const api = (endpoint, body) => fetch('https://api.dropboxapi.com/2/' + endpoint, {
     method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-  // the client's folder must already exist (Dropbox paths ignore letter case)
-  const meta = await api('files/get_metadata', { path: folder });
-  if (!meta.ok) return answer(404, { error: 'unknown client' }, origin);
-  const m = await meta.json();
-  if (m['.tag'] !== 'folder') return answer(404, { error: 'unknown client' }, origin);
+  // the client's folder must already exist (Dropbox paths ignore letter case). No code, or a client folder that
+  // doesn't exist, goes to LEADS/_inbox instead, so nothing is lost and nothing new is created outside LEADS.
+  let m = null;
+  if (code) {
+    const meta = await api('files/get_metadata', { path: folder });
+    if (meta.ok) { const j = await meta.json(); if (j['.tag'] === 'folder') m = j; }
+  }
+  if (!m) {
+    const leads = `${root}/LEADS`;
+    await api('files/create_folder_v2', { path: leads, autorename: false });   // already there: harmless 409
+    const stampL = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+    const pathL = `${leads}/_inbox/${form}-${code ? code.toLowerCase() + '-' : ''}${stampL}.md`;
+    const upL = await fetch('https://content.dropboxapi.com/2/files/upload', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + t, 'content-type': 'application/octet-stream',
+        'dropbox-api-arg': JSON.stringify({ path: pathL, mode: 'add', autorename: true, mute: false }) },
+      body: new TextEncoder().encode(text),
+    });
+    if (!upL.ok) return answer(502, { error: 'could not save' }, origin);
+    return answer(200, { ok: true, saved: 'LEADS/_inbox/' + pathL.split('/').pop() }, origin);
+  }
 
   const now = new Date();
   const stamp = now.toISOString().replace(/[:T]/g, '-').slice(0, 16);   // 2026-12-03-19-30

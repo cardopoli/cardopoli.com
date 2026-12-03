@@ -60,7 +60,7 @@ Dropbox is the system; the site is a window onto it. Enrico keeps working in Dro
 - Secrets on the `cardopoli` worker: `INBOX_APP_KEY`, `INBOX_APP_SECRET`, `INBOX_REFRESH_TOKEN` (own Dropbox app:
   Scoped, Full Dropbox; files.metadata.read, files.content.read, files.content.write, sharing.read, sharing.write).
   Optional variable `CLIENTS_ROOT` (`/04_CLIENTS`, set in `wrangler.jsonc`).
-- Without a code, or if the inbox fails, the visitor gets the .md file and is asked to email it to info@cardopoli.com.
+- No code, or a client folder that does not exist: saved to `/04_CLIENTS/LEADS/_inbox/` instead. Only if Dropbox itself fails does the visitor get the .md to email.
 
 ## Studio addresses (live 3 Dec 2026, tested)
 Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at the top level).

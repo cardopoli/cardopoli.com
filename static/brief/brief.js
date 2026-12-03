@@ -367,7 +367,6 @@
       try { localStorage.removeItem(draftKey); } catch (e) {}
       window.scrollTo(0, 0);
     };
-    if (!code) return finish(false);
     fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, profile: isProfile, markdown: md }) })
       .then(function (r) { finish(r.ok); })
       .catch(function () { finish(false); });
