@@ -19,6 +19,8 @@ media_libraries:
   default:
     config:
       slugify_filename: true
+      # GIFs and big photos: up to 25 MB per file (bigger ones belong in Dropbox)
+      max_file_size: 25000000
       # no automatic WebP conversion: Safari can't make WebP, so uploads from Safari were lost
 
 collections:
