@@ -1,6 +1,6 @@
 /* cardopoli.com - two moods.
    .calm  the photography: white, quiet, photos first (home, Work, posts).
-   .loud  everything else (Info, Links, tools): amber phosphor on near-black, as wild as it likes.
+   colour pages: the same type and sizes on a colour from the palette (Info, Links, or any page that picks one).
    Loaded after the kit's site.css and design settings, so it wins. Old Tumblr theme for reference: docs/tumblr-theme/. */
 
 :root {
@@ -12,9 +12,10 @@
   --cp-edge: clamp(16px, 3vw, 40px);
   --cp-font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --cp-ease: cubic-bezier(.2, .7, .2, 1);
+  --cp-accent: #ff6b1a;
 }
 
-html:has(body.calm) { background: var(--cp-paper); }
+html { background: var(--cp-paper); overscroll-behavior-y: none; }
 body.calm { background: var(--cp-paper); color: var(--cp-ink); font: 400 14px/1.5 var(--cp-font); -webkit-font-smoothing: antialiased; }
 body.calm a { color: inherit; text-decoration: none; }
 
@@ -74,31 +75,20 @@ body.calm a { color: inherit; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) { body.calm * { transition: none !important; } }
 
-/* ── loud pages ───────────────────────────────────────────────── */
-/* black screen, orange phosphor; html too, so pulling the page past its ends never shows white */
-:root { --term-bg: #000; --term-ink: #ff9a1f; --term-glow: rgba(255,154,31,.55); --term-haze: rgba(255,154,31,.22); }
-html:has(body.loud) { background: var(--term-bg); color-scheme: dark; overscroll-behavior: none; }
-body.loud { background: var(--term-bg); color: var(--term-ink); font: 22px/1.35 "VT323", "Courier New", monospace; letter-spacing: .04em;
-  text-shadow: 0 0 2px var(--term-glow), 0 0 7px var(--term-haze); min-height: 100vh; }
-body.loud::after { content: ""; position: fixed; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.025), rgba(255,255,255,.025) 1px, transparent 2px, transparent 4px); }
-body.loud .cp-head { background: transparent; backdrop-filter: none; }
-body.loud .cp-logo, body.loud .cp-nav a { color: var(--term-ink); font-family: inherit; font-size: 20px; }
-body.loud .cp-nav a[aria-current]::before { content: "> "; }
-body.loud a { color: var(--term-ink); text-decoration: none; }
-body.loud a:hover { text-decoration: underline; }
-.term { padding: 24px var(--cp-edge) 96px; max-width: 1100px; }
-.term .cols { column-width: 280px; column-gap: 48px; margin: 0 0 40px; }
-.term .cols > div { break-inside: avoid; margin: 0 0 26px; }
-.term .cols.list a { display: block; }
-.term > p:first-child { margin: 0 0 32px; }
-.term img { display: block; max-width: 520px; width: 60%; height: auto; image-rendering: pixelated; margin: 40px 0 0; }
-.term-cursor { animation: blink 1s steps(1) infinite; margin: 24px 0 0; }
-@keyframes blink { 50% { opacity: 0; } }
-@media (max-width: 740px) { body.loud { font-size: 20px; } .term img { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .term-cursor { animation: none; } }
+/* ── colour pages (Info, Links, any page or post with a Background colour) ──
+   Same type, same sizes as the photo pages; only the colours change. The colours come from the page's
+   own settings (baseof.html sets --cp-paper and --cp-ink); the palette is the list in the editor. */
+.cp-page { max-width: 1040px; padding: 24px var(--cp-edge) 96px; }
+.cp-page > p:first-child { margin: 0 0 32px; }
+.cp-page .cols { column-width: 240px; column-gap: 40px; margin: 0 0 40px; }
+.cp-page .cols > div { break-inside: avoid; margin: 0 0 24px; }
+.cp-page .cols.list a { display: block; }
+.cp-page a { border-bottom: 1px solid color-mix(in srgb, var(--cp-ink) 35%, transparent); }
+.cp-page a:hover { border-color: var(--cp-ink); }
+.cp-page img { display: block; max-width: 480px; width: 60%; height: auto; image-rendering: pixelated; margin: 40px 0 0; border-radius: 4px; }
+@media (max-width: 740px) { .cp-page img { width: 100%; } }
 
-/* the one clever bit on the calm side: an amber cursor after the name, a wink to the loud pages */
-.cp-cursor { color: #ff9a1f; margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
-body.loud .cp-cursor { display: none; }
+/* the one clever bit: a blinking orange cursor after the name (in the text colour on coloured pages) */
+.cp-cursor { color: var(--cp-accent); margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cp-cursor { animation: none; } }

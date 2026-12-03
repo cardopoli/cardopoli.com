@@ -1,0 +1,9 @@
+# The cardopoli palette: the colours a page or post can pick in the editor (Page colour / Text colour).
+# The editor's list lives in static/admin/config.yml; keep the two in step if you add a colour.
+- { name: White,    colour: "#ffffff", text: "#111111" }
+- { name: Orange,   colour: "#ff6b1a", text: "#111111" }
+- { name: Rust,     colour: "#c85028", text: "#ffffff" }
+- { name: Lavender, colour: "#b1b4dc", text: "#111111" }
+- { name: Lilac,    colour: "#c4bad8", text: "#111111" }
+- { name: Violet,   colour: "#c99fe6", text: "#111111" }
+- { name: Rose,     colour: "#d9adc8", text: "#111111" }

@@ -1,7 +1,9 @@
 ---
 title: Info
 description: Enrico Policardo, photographer and art director, London / Europe.
-layout: terminal
+layout: page
+background: "#ff6b1a"
+ink: "#111111"
 ---
 
 <p>Enrico Policardo<br>Photographer &amp; Art Director<br>London / Europe</p>

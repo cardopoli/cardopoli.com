@@ -24,3 +24,9 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
    - If DNSSEC is on at GoDaddy, turn it off first.
    - GoDaddy › the domain › DNS › Nameservers › Change › enter my own nameservers › the two Cloudflare gives. Wait for Cloudflare to say Active.
 5. **Switch.** Worker › Settings › Domains & Routes › Add › Custom domain › `cardopoli.com` (and `www`). Cloudflare replaces the Tumblr record for that name. Keep Tumblr as a backup.
+
+## Look (3 Dec 2026)
+- One style everywhere: Inter Tight, 14px, the same spacing. Photos sit on white by default.
+- Any page or post can pick a **Page colour** and **Text colour** in the editor, from the cardopoli palette (White, Orange, Rust, Lavender, Lilac, Violet, Rose; text Black or White). The list is in `static/admin/config.yml`, mirrored in `data/palette.yml`.
+- Info and Links use `layout: page` on Orange with black text. The orange cursor after the name takes the text colour on coloured pages.
+- The old Tumblr theme is kept for reference only, in `docs/tumblr-theme/`.

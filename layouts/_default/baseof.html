@@ -13,7 +13,9 @@
   <meta property="og:url" content="{{ .Permalink }}">
   {{- with partial "cover.html" (dict "page" . "width" 1200) }}<meta property="og:image" content="{{ .Permalink }}"><meta name="twitter:card" content="summary_large_image">{{ end }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
-  <meta name="theme-color" content="{{ block "themecolour" . }}#ffffff{{ end }}">
+  {{- /* page colours: a page or post can pick a Background and Text colour from the palette in the editor */ -}}
+  {{- $bg := .Params.background | default "#ffffff" -}}{{- $ink := .Params.ink | default "#111111" -}}
+  <meta name="theme-color" content="{{ $bg }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
   {{ partial "design.html" . }}
   <link rel="stylesheet" href="{{ "css/cardopoli.css" | relURL }}?v={{ now.Unix }}">
@@ -23,9 +25,11 @@
   <script src="{{ "JS/gallery.js" | relURL }}"></script>
   <script src="{{ "JS/embeds.js" | relURL }}"></script>
   {{- end }}
-  {{ block "head" . }}{{ end }}
+  {{- if .Params.background }}
+  <style>:root{--cp-paper:{{ $bg | safeCSS }};--cp-ink:{{ $ink | safeCSS }};--cp-dim:color-mix(in srgb,{{ $ink | safeCSS }} 62%,{{ $bg | safeCSS }});--cp-soft:color-mix(in srgb,{{ $ink | safeCSS }} 9%,{{ $bg | safeCSS }});--cp-accent:{{ $ink | safeCSS }}}</style>
+  {{- end }}
 </head>
-<body class="{{ block "bodyclass" . }}calm{{ end }}">
+<body class="calm{{ with .Params.background }} coloured{{ end }}">
   <header class="cp-head">
     <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}<span class="cp-cursor" aria-hidden="true">_</span></a>
     <nav class="cp-nav" aria-label="Main">

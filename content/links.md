@@ -1,7 +1,9 @@
 ---
 title: Links
 description: Books, photo, video and elsewhere.
-layout: terminal
+layout: page
+background: "#ff6b1a"
+ink: "#111111"
 ---
 
 <img src="https://64.media.tumblr.com/40fe96932a9e3d16664a6ffdfd897892/337291527d04ab02-34/s500x750/c00d7952989618921a266d6600fede27ff4fc168.gifv" alt="" style="margin:0 0 32px">
