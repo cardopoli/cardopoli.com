@@ -78,3 +78,5 @@ button.primary { background: var(--ink); color: var(--bg); border-color: var(--i
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .next-step { display: inline-block; margin-top: 16px; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: var(--bg); border: 0; font-weight: 500; }
+
+#thanks { white-space: pre-line; }
