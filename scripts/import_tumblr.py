@@ -23,11 +23,12 @@ RESIZE = int(sys.argv[sys.argv.index('--resize') + 1]) if '--resize' in sys.argv
 if '--only' in sys.argv:
     ONLY = set(open(sys.argv[sys.argv.index('--only') + 1]).read().split())
 POSTS, MEDIA = os.path.join(SRC, 'posts'), os.path.join(SRC, 'media')
+if os.path.isdir(os.path.join(POSTS, 'html')): POSTS = os.path.join(POSTS, 'html')   # Tumblr's zip: posts/html/<id>.html
 OUT = os.path.join(SITE, 'content', 'work')
 
 # Tumblr tags -> project / kind pages (matched ignoring case, spaces and punctuation)
 PROJECTS = {
-    # 'tumblrtag': 'project-slug',  - fill in from cardopoli.com's tags once the export is here
+    # 'tumblrtag': 'project-slug',  - fill in from the blog's own tags
 }
 norm = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
 
@@ -51,7 +52,7 @@ legacy_ids = []
 report = []
 missing = []
 for f in sorted(os.listdir(POSTS)):
-    if not f.endswith('.html'): continue
+    if not f.endswith('.html') or not f[:-5].isdigit(): continue   # skips posts_index.html
     pid = f[:-5]
     if ONLY is not None and pid not in ONLY: continue
     raw = open(os.path.join(POSTS, f), encoding='utf-8').read()
@@ -171,7 +172,7 @@ for f in sorted(os.listdir(POSTS)):
     if subtitle: fm.append(f'subtitle: {q(subtitle)}')
     fm += [f'date: {date:%Y-%m-%dT%H:%M:00}', f'projects: [{", ".join(q(p) for p in projects)}]',
            f'tags: [{", ".join(q(t) for t in tags)}]', f'cover: {q(cover)}',
-           f'tumblr_id: {q(pid)}', f'aliases: [{q("/post/" + pid + "/")}]', '---', '', body, '']
+           f'tumblr_id: {q(pid)}', f'aliases: [{q("/post/" + pid + "/")}]', 'outputs: ["html"]   # no PDF reader page for Tumblr posts', '---', '', body, '']
     open(os.path.join(d, 'index.md'), 'w', encoding='utf-8').write('\n'.join(fm))
     report.append((date, slug, len(images), projects))
     legacy_ids.append((pid, slug))

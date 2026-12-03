@@ -1,0 +1,18 @@
+{{- /* YouTube without YouTube: a plain link that works forever; with JavaScript it becomes the player,
+     loaded from youtube-nocookie only when someone presses play. Used by scripts/import_tumblr.py.
+     {{< youtube-lite id="dQw4w9WgXcQ" title="Film title" >}} */ -}}
+{{- $id := .Get "id" -}}
+<a class="yt" href="https://www.youtube.com/watch?v={{ $id }}" data-yt="{{ $id }}" style="display:flex;gap:.6em;align-items:center;margin:1.2em 0;padding:1em;border:1px solid currentColor;text-decoration:none"><span aria-hidden="true">▶</span><span>{{ .Get "title" | default "Video" }}</span><span style="margin-left:auto;opacity:.6">YouTube ↗</span></a>
+{{- if not (.Page.Store.Get "yt-script") }}{{ .Page.Store.Set "yt-script" true }}
+<script>
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-yt]'); if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.dataset.yt) + '?autoplay=1';
+  f.title = a.textContent.trim(); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border:0;margin:1.2em 0';
+  a.replaceWith(f);
+});
+</script>
+{{- end -}}

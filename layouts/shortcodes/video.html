@@ -1,0 +1,17 @@
+{{- /* A video. Nothing plays until asked. Used by scripts/import_tumblr.py; fine to type by hand too.
+     {{< video src="clip.mp4" poster="still.jpg" >}}  - a file next to the page (uploaded, or from the Dropbox photos folder)
+     {{< video src="https://www.dropbox.com/scl/fi/..." >}}  - a Dropbox file link: plays straight from Dropbox,
+     so big videos never weigh on the site. The poster (optional) can be a file name or a link. */ -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- $url := "" -}}
+{{- if in $src "://" -}}
+  {{- $url = $src -}}
+  {{- if in $url "dropbox.com" }}{{ $url = replace (replace $url "dl=0" "raw=1") "dl=1" "raw=1" }}{{ if not (in $url "raw=1") }}{{ $url = printf "%s%sraw=1" $url (cond (in $url "?") "&" "?") }}{{ end }}{{ end -}}
+{{- else -}}{{ with .Page.Resources.GetMatch $src }}{{ $url = .RelPermalink }}{{ end }}{{ end -}}
+{{- $poster := "" -}}
+{{- with .Get "poster" -}}
+  {{- with partial "photo-res.html" (dict "ref" . "page" $.Page) }}{{ $poster = (.Resize "1400x webp q80").RelPermalink }}{{ else }}{{ $poster = . }}{{ end -}}
+{{- end -}}
+{{- with $url -}}
+<video class="clip" controls playsinline preload="metadata" src="{{ . }}"{{ with $poster }} poster="{{ . }}"{{ end }} style="display:block;width:100%;height:auto;margin:1.2em 0"></video>
+{{- else }}{{ warnf "video missing in %s: %s" .Page.File.Path $src }}{{- end -}}
