@@ -1,11 +1,13 @@
-background: '#ece8df'
-text: '#1c1c1a'
+# cardopoli.com: the look lives in static/css/cardopoli.css (white for photos, amber for the loud pages).
+# These settings still feed the kit's fonts and colours underneath.
+background: '#ffffff'
+text: '#111111'
 title_font: Gilda Display
-title_google: ''
-title_capitals: true
+title_google: 'Inter Tight'
+title_capitals: false
 title_size: Normal
-menu_font: Space Mono
-menu_google: ''
-reading_font: EB Garamond
-reading_google: ''
+menu_font: Instrument Sans
+menu_google: 'Inter Tight'
+reading_font: Newsreader
+reading_google: 'Inter Tight'
 text_size: Normal

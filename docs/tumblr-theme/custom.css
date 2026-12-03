@@ -1,0 +1,34 @@
+.install-theme,.stash-credit, .stash-logo {
+display:none !important;
+opacity:0 !important;
+visibility:hidden !important;
+}
+
+/* 
+   The following CSS code changes the "Keep Reading" text to the title of the post 
+   by hiding the original link text and adding custom content before it. 
+   The font name is set to "Outfit", font size is set to 14px, and font style is set to "normal". 
+*/ 
+
+a.read_more {
+  visibility: hidden;
+  display: block;
+}
+
+/* ── TAGGED PAGE TOP SPACING ── */
+body.tag-page main,
+body.tag-page #posts {
+    padding-top: calc(var(--header-margin) + 50px) !important;
+}
+
+body.tag-page #featured-tags,
+body.tag-page .info {
+    margin-top: var(--outer-margin) !important;
+}
+
+/* FIX: tagged pages need space below fixed header */
+body.tagged-page main {
+    padding-top: calc(var(--header-margin) + 16px);
+}
+
+

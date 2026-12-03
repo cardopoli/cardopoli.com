@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LINKS</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+}
+
+body {
+    font-family: 'VT323', monospace;
+    color: #ffb000; /* phosphor orange */
+    font-size: 22px;
+    line-height: 1.35;
+
+    text-shadow:
+        0 0 3px rgba(51,255,51,0.35),
+        0 0 1px rgba(51,255,51,0.6);
+}
+
+/* PAGE */
+.page {
+    padding: 28px 24px;
+    max-width: 900px;
+}
+
+/* HEADER */
+.header {
+    margin-bottom: 28px;
+}
+
+.header img {
+    width: 350px;
+    height: auto;
+    display: block;
+    margin-bottom: 8px;
+    image-rendering: pixelated;
+}
+
+/* BLINK CURSOR */
+.cursor {
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* TWO-COLUMN TEXT FLOW */
+.columns {
+    column-count: 2;
+    column-gap: 48px;
+    margin-bottom: 48px;
+}
+
+/* SECTIONS */
+.section {
+    break-inside: avoid;
+    margin-bottom: 22px;
+}
+
+/* TITLE */
+.section-title {
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+}
+
+/* LINKS */
+a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    margin-left: 14px;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* SCANLINES */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.02),
+        rgba(255,255,255,0.02) 1px,
+        rgba(0,0,0,0) 2px,
+        rgba(0,0,0,0) 4px
+    );
+}
+
+/* MOBILE: collapse to single column */
+@media (max-width: 740px) {
+    body {
+        font-size: 20px;
+    }
+
+    .header img {
+        width: 140px;
+    }
+
+    .columns {
+        column-count: 1;
+        column-gap: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+      <!-- IMAGE AT THE BOTTOM -->
+    <img
+        src="https://64.media.tumblr.com/40fe96932a9e3d16664a6ffdfd897892/337291527d04ab02-34/s500x750/c00d7952989618921a266d6600fede27ff4fc168.gifv"
+        alt=""
+        style="
+            width: 45%;
+            display: block;
+            image-rendering: pixelated;
+        "
+    />
+
+<br>
+    <!-- TWO-COLUMN TEXT -->
+    <div class="columns">
+
+        <div class="section">
+            <div class="section-title">BOOKS</div>
+            <a href="https://enricopolicardo.com/post/780268136537653248/this-was-tomorrow-3rd-edition-very-limited-run">
+                &gt; THIS WAS TOMORROW - LIMITED EDITION
+            </a>
+            <a href="https://enricopolicardo.com/post/753003080904327168/this-was-tomorrow">
+                &gt; THIS WAS TOMORROW - ORIGINAL EDITION
+            </a>
+        </div>
+
+        <div class="section">
+            <div class="section-title">PHOTO</div>
+            <a href="https://enricopolicardo.com/tagged/brandedtrash">
+                &gt; BRANDED TRASH
+            </a>
+        </div>
+
+        <div class="section">
+            <div class="section-title">VIDEO</div>
+            <a href="https://youtube.com/playlist?list=PL97r1mdSGgfBjtvZc5EOAr8v07HAUZiaG">
+                &gt; SNAP!
+            </a>
+            <a href="https://vimeo.com/policardo/lacenadinana">
+                &gt; LA CENA DI NANA
+            </a>
+        </div>
+
+        <div class="section">
+            <div class="section-title">INFO</div>
+            <a href="https://www.instagram.com/cardopoli/">
+                &gt; INSTAGRAM
+            </a>
+        </div>
+
+    </div>
+
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+{{- /* A page's cover as a resized image: the `cover` field (a file in the post folder, or a path under /static),
+     else the first image in the post folder. Returns nothing when there is none.
+     partial "cover.html" (dict "page" . "width" 800) */ -}}
+{{- $p := .page -}}{{- $w := .width | default 800 -}}
+{{- $img := "" -}}{{- $out := "" -}}
+{{- with $p.Params.cover }}{{ $img = $p.Resources.GetMatch (strings.TrimPrefix "./" .) }}{{ if not $img }}{{ $img = resources.Get (strings.TrimPrefix "/" .) }}{{ end }}{{ end -}}
+{{- if not $img }}{{ with $p.Resources.ByType "image" }}{{ $img = index . 0 }}{{ end }}{{ end -}}
+{{- with $img -}}
+  {{- if eq .MediaType.SubType "gif" }}{{ $out = . }}{{ else }}{{ $out = .Resize (printf "%dx webp q82" (cond (gt .Width $w) $w .Width)) }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

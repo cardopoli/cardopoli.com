@@ -1,0 +1,35 @@
+{{- /* The photo grid: every Work post as its cover, newest first, in calm columns.
+     Featured tags (Settings > Contact > Featured tags) sit above as quiet buttons that filter the grid (?tag=...). */ -}}
+{{- $pages := .pages -}}
+{{- $tags := hugo.Data.site.featured_tags | default slice -}}
+{{ with $tags }}
+<nav class="cp-tags" aria-label="Filter">
+  <a href="?" data-tag="">All</a>
+  {{- range . }}<a href="?tag={{ urlize . }}" data-tag="{{ urlize . }}">{{ . }}</a>{{ end }}
+</nav>
+{{ end }}
+{{ if $pages }}
+<ul class="cp-grid" id="grid">
+  {{- range $pages }}
+  {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
+  <li data-tags=" {{ delimit $t " " }} ">
+    <a href="{{ .RelPermalink }}">
+      {{- with partial "cover.html" (dict "page" . "width" 900) }}
+      <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">
+      {{- else }}<span class="cp-noimg"></span>{{ end }}
+      <span class="cp-cap">{{ .Title }}</span>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+<script>
+  // ?tag=... shows only posts with that tag or project
+  (() => {
+    const tag = new URLSearchParams(location.search).get('tag') || '';
+    document.querySelectorAll('.cp-tags a').forEach(a => { if (a.dataset.tag === tag) a.setAttribute('aria-current', 'true'); });
+    if (tag) document.querySelectorAll('#grid > li').forEach(li => { li.hidden = !li.dataset.tags.includes(' ' + tag + ' '); });
+  })();
+</script>
+{{ else }}
+<p class="cp-empty">Nothing here yet.</p>
+{{ end }}

@@ -11,26 +11,24 @@
   <meta property="og:title" content="{{ .Title }}">
   <meta property="og:description" content="{{ $desc }}">
   <meta property="og:url" content="{{ .Permalink }}">
-  {{- /* link previews: this page's cover, or the newest entry's */ -}}
-  {{- $share := .Params.cover -}}
-  {{- range (where site.RegularPages "Section" "work").ByDate.Reverse }}{{ if and (not $share) .Params.cover }}{{ $share = .Params.cover }}{{ end }}{{ end -}}
-  {{ with $share }}<meta property="og:image" content="{{ . | absURL }}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{ . | absURL }}">{{ end }}
+  {{- with partial "cover.html" (dict "page" . "width" 1200) }}<meta property="og:image" content="{{ .Permalink }}"><meta name="twitter:card" content="summary_large_image">{{ end }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
-  <meta name="theme-color" content="{{ hugo.Data.design.background | default "#5f6b55" }}">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
   {{ partial "design.html" . }}
-  {{- /* galleries, players and playlists from the Studio: only on pages that use them */ -}}
+  <link rel="stylesheet" href="{{ "css/cardopoli.css" | relURL }}">
   {{- $embeds := and .RawContent (findRE `dbx-gallery|audio-playlist|gallery url|twt-|audio-track` .RawContent 1) -}}
   {{- if $embeds }}
   <link rel="stylesheet" href="{{ "css/embeds.css" | relURL }}">
   <script src="{{ "JS/gallery.js" | relURL }}"></script>
   <script src="{{ "JS/embeds.js" | relURL }}"></script>
   {{- end }}
+  {{ block "head" . }}{{ end }}
 </head>
-<body>
-  <header class="site-head">
-    <a class="wordmark" href="{{ "/" | relURL }}">{{ site.Title }}</a>
-    <nav class="site-nav" aria-label="Main">
+<body class="{{ block "bodyclass" . }}calm{{ end }}">
+  <header class="cp-head">
+    <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}<span class="cp-cursor" aria-hidden="true">_</span></a>
+    <nav class="cp-nav" aria-label="Main">
       {{- $here := .RelPermalink }}
       {{- range site.Menus.main }}
       <a href="{{ .URL | relURL }}"{{ if and (ne .URL "/") (hasPrefix $here .URL) }} aria-current="page"{{ end }}>{{ .Name }}</a>
@@ -39,10 +37,5 @@
   </header>
   <main>{{ block "main" . }}{{ end }}</main>
   {{ if $embeds }}{{ partial "lightbox.html" . }}{{ end }}
-  <footer class="site-foot">
-    <span>{{ site.Params.publisher }}</span>
-    <span>{{ with hugo.Data.site.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}</span>
-  </footer>
-  {{ if .Store.Get "covers" }}<script type="module" src="{{ "JS/covers.mjs" | relURL }}"></script>{{ end }}
 </body>
 </html>

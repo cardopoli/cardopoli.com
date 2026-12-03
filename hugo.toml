@@ -27,12 +27,12 @@ disableKinds = ["taxonomy", "term"]
 
 # the menu at the top of every page
 [[menus.main]]
-  name = "Work"
-  url = "/work/"
+  name = "Info"
+  url = "/info/"
   weight = 1
 [[menus.main]]
-  name = "About"
-  url = "/about/"
+  name = "Links"
+  url = "/links/"
   weight = 2
 
 # photos fetched from links are kept between builds, so each is downloaded once (docs/photos-from-dropbox.md)

@@ -1,7 +1,5 @@
 ---
 title: "Cardopoli"
 heading: "Cardopoli"
-description: "Cardopoli."
+description: "Enrico Policardo - photography and art direction, London / Europe."
 ---
-
-One or two lines about what this is. Edit this in /admin/ under Pages > Homepage.
