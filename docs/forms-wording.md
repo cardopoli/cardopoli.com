@@ -2,6 +2,19 @@
 
 Edit in /admin/ › Forms. Short names (in brackets) stay as they are once forms are in use.
 
+## Hello there! - /go/hello/ (quick first contact)
+
+- Title: Hello there!
+- Intro: So it seems like we want to work on something together. Would you like to tell me a bit more about what you've got in mind?
+- Thank-you: Thanks!
+
+### About you
+- Your name * (name)
+- Email * (email)
+- What would you like to talk about? (choice) - choices: A new project, Your website, Photos or video, Marketing, Not sure yet
+- Anything I should know before we talk? (notes)
+- Want to attach something? (files)
+
 ## Start a project - /go/start/
 
 - Title: Start a project
@@ -178,15 +191,3 @@ Edit in /admin/ › Forms. Short names (in brackets) stay as they are once forms
 - References for this job only, and why (references)
 - Send files (files)
 - Anything else I should know? (notes)
-
-## Free 20-minute call - /go/example/
-
-- Title: Free 20-minute call
-- Intro: A few quick questions so the call is useful from the first minute.
-- Thank-you: Thank you - I'll email you to find a time.
-
-### About you
-- Your name * (name)
-- Email * (email)
-- What would you like to talk about? (choice) - choices: A new project, Your website, Photos or video, Marketing, Not sure yet
-- Anything I should know before we talk? (notes)

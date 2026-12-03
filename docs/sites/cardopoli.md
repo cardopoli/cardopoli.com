@@ -33,7 +33,7 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
 
 ## Forms and funnels (3 Dec 2026)
 - **Forms:** `/brief/?f=<form>&c=<code>`; one file per form in `static/brief/forms/`, edited in Sveltia › Forms. `brief.json` is the client brief (default). A form can have a Next step link shown after Send.
-- **Funnels:** campaign pages at `/go/<name>/` (`content/go/<name>/index.md`, Sveltia › Funnels), modular: the page (text, photos, palette colour), then optionally a form (opened with the campaign name as its code), then optionally a booking link (after the form, or straight from the button). Kept out of search engines and the sitemap. `example` + `forms/example-intake.json` are the template to duplicate.
+- **Funnels:** campaign pages at `/go/<name>/` (`content/go/<name>/index.md`, Sveltia › Funnels), modular: the page (text, photos, palette colour), then optionally a form (opened with the campaign name as its code), then optionally a booking link (after the form, or straight from the button). Kept out of search engines and the sitemap. `hello` ("Hello there!", form `hello`, Enrico's own intro) and `start` are the live funnels; duplicate either to make a new one.
 - **Not built yet:** follow-up emails (Brevo, needs a worker) and answers saved into Dropbox (inbox worker). Answers currently download as a .md file on the visitor's side.
 
 ## Next: client projects in Dropbox (agreed 3 Dec 2026, not built yet)

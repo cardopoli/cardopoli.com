@@ -4,42 +4,46 @@
   "thanks": "Thanks!",
   "background": "#d9adc8",
   "ink": "#111111",
-  "upload_link": "Want to attach something ?",
+  "upload_link": "",
   "next_url": "",
   "next_label": "",
-  "selector": "",
   "sections": [
     {
-      "heading": "[Section]",
+      "heading": "About you",
       "questions": [
         {
-          "label": "[Name]",
           "id": "name",
           "type": "text",
+          "label": "Your name",
           "required": true
         },
         {
-          "label": "[Email]",
           "id": "email",
           "type": "email",
+          "label": "Email",
           "required": true
         },
         {
-          "label": "[Which one suits you?]",
           "id": "choice",
           "type": "one",
+          "label": "What would you like to talk about?",
           "options": [
-            "[Option 1]",
-            "[Option 2]",
-            "[Option 3]",
+            "A new project",
+            "Your website",
+            "Photos or video",
             "Marketing",
             "Not sure yet"
           ]
         },
         {
-          "label": "[Anything we should know?]",
           "id": "notes",
-          "type": "long"
+          "type": "long",
+          "label": "Anything I should know before we talk?"
+        },
+        {
+          "id": "files",
+          "type": "upload",
+          "label": "Want to attach something?"
         }
       ]
     }
