@@ -13,7 +13,7 @@
   <meta property="og:url" content="{{ .Permalink }}">
   {{- with partial "cover.html" (dict "page" . "width" 1200) }}<meta property="og:image" content="{{ .Permalink }}"><meta name="twitter:card" content="summary_large_image">{{ end }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="{{ block "themecolour" . }}#ffffff{{ end }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
   {{ partial "design.html" . }}
   <link rel="stylesheet" href="{{ "css/cardopoli.css" | relURL }}">
