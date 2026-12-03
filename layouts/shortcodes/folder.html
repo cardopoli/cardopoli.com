@@ -1,0 +1,21 @@
+{{- /* Every photo in a Dropbox folder, sorted by name, as one strip of sized photos (docs/photos-from-dropbox.md).
+     In page text: {{% folder "https://www.dropbox.com/scl/fo/…" %}}  (the folder's share link; note the % signs)
+     The folder is listed at build time through a Dropbox proxy worker, so the page itself has no script and
+     works on any host. The live alternative, listed in the visitor's browser, is {{< gallery url="…" >}}. */ -}}
+{{- $link := .Get 0 -}}
+{{- $proxy := site.Params.kit.dropbox_proxy -}}
+{{- if not $proxy }}{{ errorf "folder shortcode needs params.kit.dropbox_proxy in hugo.toml (docs/photos-from-dropbox.md)" }}{{ end -}}
+{{- $call := dict "method" "post" "headers" (dict "Content-Type" "application/json") -}}
+{{- $list := dict "endpoint" "files/list_folder" "body" (dict "path" "" "shared_link" (dict "url" $link) "recursive" false) -}}
+{{- with try (resources.GetRemote $proxy (merge $call (dict "body" (jsonify $list) "key" (printf "%s|%d" $link now.Unix)))) -}}
+{{- with .Value -}}
+{{- $files := slice -}}{{- range (.Content | transform.Unmarshal).entries }}{{ if eq (index . ".tag") "file" }}{{ $files = $files | append . }}{{ end }}{{ end -}}
+{{- range sort $files "name" -}}
+{{- $f := . -}}{{- if findRE `(?i)\.(jpe?g|png|gif|webp)$` .name -}}
+{{- $tl := dict "endpoint" "files/get_temporary_link" "body" (dict "path" .path_lower) -}}
+{{- with try (resources.GetRemote $proxy (merge $call (dict "body" (jsonify $tl) "key" (printf "%s|%s|%d" $link .name now.Unix)))) }}{{ with .Value }}{{ with (.Content | transform.Unmarshal).link }}
+![]({{ . }}#k={{ $f.content_hash }}){{ end }}{{ end }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- else -}}{{ warnf "folder link failed: %s" $link }}{{- end -}}
+{{- end }}

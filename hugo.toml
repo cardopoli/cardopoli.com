@@ -1,0 +1,76 @@
+# hugo-site-kit. `npm run setup` fills in the name, address and repo below for you.
+baseURL = "https://cardopoli.com/"
+languageCode = "en-gb"
+title = "Cardopoli"
+disableKinds = ["taxonomy", "term"]
+
+[params]
+  description = "Cardopoli."
+  publisher = "Cardopoli"
+  section_label = "Work"        # what the main section is called in links (Work, Catalogue, Projects...)
+  more_label = "More"           # heading for the related entries under each entry
+
+  # used by the reader, /manage/ and the Studio
+  [params.kit]
+    repo = "cardopoli/cardopoli.com"
+    forge = "github"
+    git_host = "https://github.com"
+    branch = "main"
+    short_title = "CARD"
+    css = "css/site.css"
+    worker = true                 # false when hosting without the Cloudflare worker (docs/github-pages.md)
+    # Dropbox folder lister used at build time by {{% folder %}} (docs/photos-from-dropbox.md).
+    # The shared one already works for any folder in Enrico's Dropbox; your own site worker's /dropbox-api works too.
+    dropbox_proxy = "https://dropbox-proxy.cardopoli.workers.dev"
+    [params.kit.tools]
+      studio = ["Studio", "Embeds, QR codes, ISBN barcodes, colours and type."]
+
+# the menu at the top of every page
+[[menus.main]]
+  name = "Work"
+  url = "/work/"
+  weight = 1
+[[menus.main]]
+  name = "About"
+  url = "/about/"
+  weight = 2
+
+# photos fetched from links are kept between builds, so each is downloaded once (docs/photos-from-dropbox.md)
+[caches.getresource]
+  dir = ":resourceDir/_gen/remote"
+  maxAge = -1
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[permalinks.page]
+  work = "/work/:contentbasename/"
+
+# lets /manage/ show which commit the live site was built from (Cloudflare Pages or GitHub)
+[security.funcs]
+  getenv = ['^HUGO_', '^CI$', '^GITHUB_SHA$', '^CF_PAGES']
+
+# private lookup of PDF sources for the Worker (/_pdf-map.json) - see layouts/index.pdfmap.json
+[outputFormats.pdfmap]
+  mediaType = "application/json"
+  baseName = "_pdf-map"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["html", "rss", "pdfmap"]
+
+# each work entry has its page (/work/<entry>/) and its reader (/work/<entry>/read)
+[outputFormats.reader]
+  mediaType = "text/html"
+  baseName = "read"
+  isHTML = true
+  permalinkable = true
+  noUgly = true
+  notAlternative = true
+
+[[cascade]]
+  outputs = ["html", "reader"]
+  [cascade.target]
+    kind = "page"
+    path = "/work/**"

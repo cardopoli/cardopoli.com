@@ -1,0 +1,12 @@
+{{- /* The address an entry's PDF is served at.
+       On Cloudflare (the default): always /pdf/<entry>.pdf. The real source (an upload, a Dropbox share link,
+       /files/ in Cloudflare storage, or another link) stays out of the page: the Worker looks it up in
+       /_pdf-map.json (built by layouts/index.pdfmap.json) and fetches it.
+       Without the Worker (params.kit.worker = false, e.g. GitHub Pages) and in the preview on your computer
+       (npm run dev): the file's own address. */ -}}
+{{- $u := "" -}}
+{{- with .Params.pdf_url }}{{ if strings.TrimSpace . }}
+  {{- if and (ne site.Params.kit.worker false) hugo.IsProduction }}{{ $u = printf "/pdf/%s.pdf" $.File.ContentBaseName | relURL }}
+  {{- else }}{{ $u = . | relURL }}{{ end }}
+{{- end }}{{ end -}}
+{{- return $u -}}

@@ -1,0 +1,13 @@
+{
+  "name": "cardopoli",
+  "private": true,
+  "description": "Made with hugo-site-kit. Hugo comes from the hugo-extended package so Cloudflare can build it.",
+  "scripts": {
+    "build": "sh scripts/photos.sh && hugo --minify",
+    "dev": "hugo server",
+    "setup": "node scripts/setup.mjs"
+  },
+  "devDependencies": {
+    "hugo-extended": "0.160.1"
+  }
+}

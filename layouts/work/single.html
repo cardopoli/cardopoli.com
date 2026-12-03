@@ -1,0 +1,44 @@
+{{ define "main" }}
+{{- /* A book's own page: cover, notes, details and links; the reader is one step further (/read). */ -}}
+{{- .Store.Set "covers" true -}}
+{{- $pdf := partial "pdf-src.html" . -}}
+{{- $read := "" -}}{{ if $pdf }}{{ with .OutputFormats.Get "reader" }}{{ $read = .RelPermalink }}{{ end }}{{ end -}}
+<div class="wrap">
+  <article class="entry">
+    {{ if $read }}<a class="cover" href="{{ $read }}" data-pdf="{{ $pdf }}" aria-label="Read {{ .Title }}">{{ else }}<div class="cover">{{ end }}
+      {{ with .Params.cover }}<img src="{{ . }}" alt="Cover of {{ $.Title }}">{{ end }}
+    {{ if $read }}</a>{{ else }}</div>{{ end }}
+    <div class="entry-text">
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.subtitle }}<p class="subtitle">{{ . }}</p>{{ end }}
+      {{ with .Params.excerpt }}<p class="excerpt">{{ . }}</p>{{ end }}
+      {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+      <div class="details">
+        {{ partial "details.html" . }}
+        {{ with .Params.genre }}<p>{{ . }}</p>{{ end }}
+        {{ if .Params.sold_out }}<p>Sold out</p>{{ end }}
+      </div>
+      {{ if or $read .Params.buy_url .Params.project_url }}
+      <p class="links">
+        {{- with $read }}<a href="{{ . }}">Read</a>{{ end -}}
+        {{- with .Params.buy_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $.Params.buy_label | default "Buy a copy" }}</a>{{ end -}}
+        {{- if and $pdf (ne .Params.download false) }}<a href="{{ $pdf }}" download>Download PDF</a>{{ end -}}
+        {{- with .Params.project_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $.Params.project_label | default "Project website" }}</a>{{ end -}}
+      </p>
+      {{ end }}
+    </div>
+  </article>
+
+  {{- /* More: same Type first, then the newest; up to three */ -}}
+  {{- $others := where (where site.RegularPages "Section" "work") "File.Path" "ne" .File.Path -}}
+  {{- $same := slice }}{{ $rest := slice -}}
+  {{- range $others.ByDate.Reverse }}{{ if and $.Params.genre (eq (lower (.Params.genre | default "")) (lower $.Params.genre)) }}{{ $same = $same | append . }}{{ else }}{{ $rest = $rest | append . }}{{ end }}{{ end -}}
+  {{- $pick := first 3 ($same | append $rest) -}}
+  {{ with $pick }}
+  <section class="also">
+    <h2 class="also-head">{{ site.Params.more_label | default "More" }}</h2>
+    {{ partial "shelf.html" . }}
+  </section>
+  {{ end }}
+</div>
+{{ end }}

@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{- .Store.Set "covers" true -}}
+{{- $all := (where site.RegularPages "Section" "work").ByDate.Reverse -}}
+<div class="wrap">
+  <section class="statement">
+    <h1>{{ .Params.heading | default site.Title }}</h1>
+    <div class="prose">{{ .Content }}</div>
+  </section>
+  {{ partial "shelf.html" (first 6 $all) }}
+  {{ if gt (len $all) 6 }}<p class="more"><a href="{{ "/work/" | relURL }}">All {{ site.Params.section_label | default "Work" }} ({{ len $all }})</a></p>{{ end }}
+</div>
+{{ end }}

@@ -1,0 +1,12 @@
+{{- /* Used by render-image.html and the folder shortcode (docs/photos-from-dropbox.md). A photo for a page: a file next to the post (from the Dropbox photos folder), or a pasted link
+     (a Dropbox share link or any image address), fetched once at build time. Returns the resource or nothing. */ -}}
+{{- $ref := .ref -}}{{- $r := "" -}}
+{{- if in $ref "://" -}}
+  {{- $u := $ref -}}
+  {{- if in $u "dropbox.com" }}{{ $u = replace (replace $u "dl=0" "dl=1") "raw=1" "dl=1" }}{{ if not (in $u "dl=1") }}{{ $u = printf "%s%sdl=1" $u (cond (in $u "?") "&" "?") }}{{ end }}{{ end -}}
+  {{- $o := dict -}}{{- with findRESubmatch `#k=([0-9a-f]+)$` $u 1 }}{{ $o = dict "key" (index . 0 1) }}{{ $u = replace $u (index . 0 0) "" }}{{ end -}}
+  {{- with try (resources.GetRemote $u $o) }}{{ with .Value }}{{ if eq .MediaType.MainType "image" }}{{ $r = . }}{{ end }}{{ else }}{{ warnf "photo link failed: %s" $ref }}{{ end }}{{ end -}}
+{{- else -}}
+  {{- $r = .page.Resources.GetMatch $ref -}}
+{{- end -}}
+{{- return $r -}}

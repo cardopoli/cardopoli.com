@@ -1,0 +1,9 @@
+# Nested photography collections
+
+## Nested CMS folders and project membership
+
+Sveltia's nested collection sidebar follows repository paths, not taxonomy fields. A post can be assigned to multiple projects but can occupy only one physical bundle directory. Do not move a bundle automatically merely because a secondary project is added. Provide a separate, explicit **Move folder to project** action. It adds the destination membership if needed and retains other memberships. For flat collections (the kit's default publishing catalogue), leave the current schema unchanged.
+
+For a nested photography site, retain the final bundle slug and use stable public permalinks (e.g. /work/:contentbasename/). Move the entire bundle, including tracked resources, by reusing Git blob SHAs, and update any Dropbox restoration manifest destination paths in the same atomic commit. Keep source candidates, sizes and verified blob hashes unchanged. Reject existing destinations, truncated trees and stale paths; use the latest branch head and a non-force update. Check for other path-dependent configuration and absolute references. Rebuild media caches as required, verify the generated project links and media, and refresh the CMS. A successful Git commit does not prove deployment; check the actual production workflow and custom domain. Do not re-enable GitHub Pages to fix a Cloudflare deployment.
+
+Reference implementation: cardopoli/enricopolicardo.com commit 9f65642f4e38406c6b9306d0a28a9a64039f425f, site/static/admin/manage/index.html. The move of three Mitteleuropa bundles from unpublishables to mitteleuropa changed 51 manifest destinations; all 397 original identities were preserved. JavaScript syntax and resulting repository tree were checked; browser interaction and production deployment were not yet verified.

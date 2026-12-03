@@ -1,0 +1,154 @@
+# Sveltia CMS. Open https://cardopoli.com/admin/ once the site is live.
+# Sign-in goes through a small Cloudflare worker (sveltia-cms-auth) - see docs/sign-in.md.
+# cardopoli.com must be in that worker's ALLOWED_DOMAINS (if the variable is set).
+backend:
+  name: github
+  repo: cardopoli/cardopoli.com
+  branch: main
+  base_url: https://sveltia-cms-auth.cardopoli.workers.dev
+
+site_url: https://cardopoli.com
+display_url: https://cardopoli.com
+logo:
+  src: /favicon.svg
+
+media_folder: static/images
+public_folder: /images
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      # no automatic WebP conversion: Safari can't make WebP, so uploads from Safari were lost
+
+collections:
+
+  - name: work
+    label: Work
+    label_singular: Entry
+    folder: content/work
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    preview_path: "/work/{{slug}}/"
+    summary: "{{number}} · {{title}}"
+    sortable_fields: [number, title, date]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: subtitle, label: Subtitle, widget: string, required: false }
+      - { name: author, label: Author(s), widget: string, required: false }
+      - { name: number, label: Number, widget: number, value_type: int, required: false, hint: "1, 2, 3... shown as No. 1" }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "D MMM YYYY", hint: "Sets the order: newest first." }
+      - { name: year, label: Year shown, widget: string, required: false }
+      - { name: excerpt, label: Short description, widget: string, required: false, hint: "One line under the cover on the home page and the Work page. Leave empty for none." }
+      - { name: genre, label: Type, widget: string, required: false, hint: "e.g. Artist's book, Photobook, Essay" }
+      - { name: format, label: Format, widget: string, required: false, hint: "e.g. Folded sheet, A3 folding to A4" }
+      - { name: pages, label: Pages, widget: string, required: false }
+      - { name: edition, label: Edition, widget: string, required: false, hint: "e.g. 50 copies" }
+      - { name: design, label: Design, widget: string, required: false }
+      - { name: printer, label: Printed by, widget: string, required: false }
+      - { name: isbn, label: ISBN, widget: string, required: false, hint: "978-... with hyphens, as Nielsen gives it" }
+      - { name: price, label: Price, widget: string, required: false, hint: "e.g. £12, or Sold out" }
+      - { name: sold_out, label: Sold out, widget: boolean, default: false, required: false, hint: "Shows Sold out instead of the price." }
+      - { name: buy_url, label: Link to buy (optional), widget: string, required: false }
+      - { name: buy_label, label: Buy button text, widget: string, required: false, hint: "Blank = Buy a copy" }
+      - { name: project_url, label: Project website (optional), widget: string, required: false, hint: "Shown as a link on the entry's page" }
+      - { name: project_label, label: Project link text, widget: string, required: false, hint: "Blank = Project website" }
+      - name: pdf_url
+        label: PDF file
+        widget: file
+        required: false
+        hint: "Three ways: upload a PDF (under 25 MB), OR paste a Dropbox share link (any size, shared as anyone with the link), OR paste another direct link. Lowercase file names with hyphens. Even page count = cover and back cover sit alone."
+      - { name: download, label: Allow download, widget: boolean, default: true, required: false, hint: "Off = no Download PDF link (it can still be read online)." }
+      - { name: page_layout, label: Page layout in the reader, widget: select, options: [{ label: "Automatic (scanned spreads shown one at a time)", value: auto }, { label: "Pair pages into spreads", value: spreads }, { label: "One page at a time", value: single }], default: auto, required: false }
+      - { name: cover, label: Cover image (optional), widget: image, required: false, hint: "Leave empty and page 1 of the PDF is used." }
+      - { name: description, label: One line for search and sharing, widget: string, required: false }
+      - { name: body, label: About this entry, widget: markdown, modes: [rich_text, raw], required: false }
+      - { name: draft, label: Hide from the site, widget: boolean, default: false, required: false }
+
+  - name: pages
+    label: Pages
+    files:
+      - name: homepage
+        label: Homepage
+        file: content/_index.md
+        fields:
+          - { name: title, label: Title, widget: hidden }
+          - { name: heading, label: Big heading, widget: string }
+          - { name: description, label: One line for search and sharing, widget: string, required: false }
+          - { name: body, label: Statement, widget: markdown, modes: [rich_text, raw] }
+      - name: about
+        label: About
+        file: content/about.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: description, label: One line for search and sharing, widget: string, required: false }
+          - { name: body, label: Text, widget: markdown, modes: [rich_text, raw] }
+      - name: work_intro
+        label: Work intro
+        file: content/work/_index.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: description, label: One line for search and sharing, widget: string, required: false }
+          - { name: body, label: Intro (optional), widget: markdown, modes: [rich_text, raw], required: false }
+
+  - name: settings
+    label: Settings
+    files:
+      - name: design
+        label: Design
+        file: data/design.yml
+        fields:
+          - { name: background, label: Background colour, widget: color, hint: "Any colour. Text and lines follow it." }
+          - { name: text, label: Text colour, widget: color, hint: "Secondary text and lines follow it automatically. Keep it far from the background so it stays readable." }
+          - { name: title_font, label: Font for the name and titles, widget: select, options: [Gilda Display, Gloock, Mazius Display, Basteleur, Fraunces, Young Serif, Bellefair, Cormorant SC, Marcellus, EB Garamond], default: Gilda Display }
+          - { name: title_google, label: ...or a Google font for titles, widget: string, required: false, hint: "Optional: any font from fonts.google.com - type its name (e.g. Syne) or paste its page link. Overrides the list above. Leave empty to use the list." }
+          - { name: title_capitals, label: Titles in capitals, widget: boolean, default: true }
+          - { name: title_size, label: Title size, widget: select, options: [Smaller, Normal, Larger], default: Normal }
+          - { name: menu_font, label: Font for the menu and details, widget: select, options: [Space Mono, Syne, Instrument Sans, Space Grotesk, EB Garamond], default: Space Mono }
+          - { name: menu_google, label: ...or a Google font for the menu, widget: string, required: false, hint: "Optional: any font from fonts.google.com - type its name (e.g. Syne) or paste its page link. Overrides the list above. Leave empty to use the list." }
+          - { name: reading_font, label: Font for reading (statement and notes), widget: select, options: [EB Garamond, Newsreader, Young Serif, Fraunces], default: EB Garamond }
+          - { name: reading_google, label: ...or a Google font for reading, widget: string, required: false, hint: "Optional: any font from fonts.google.com - type its name (e.g. Syne) or paste its page link. Overrides the list above. Leave empty to use the list." }
+          - { name: text_size, label: Menu and details size, widget: select, options: [Smaller, Normal, Larger], default: Normal }
+      - name: site
+        label: Contact
+        file: data/site.yml
+        fields:
+          - { name: email, label: Public email address, widget: string, required: false, hint: "Shown in the footer on every page." }
+      - name: studio
+        label: Studio
+        file: static/tools/studio.json
+        description: Which tabs the Studio (/tools/studio.html) shows, its name and colours
+        fields:
+          - { name: name, label: Name in the top bar, widget: string }
+          - name: tabs
+            label: Tabs to show
+            widget: select
+            multiple: true
+            options:
+              - { label: "Image embed", value: image }
+              - { label: "Layout (image grids)", value: layout }
+              - { label: "Audio player", value: audio }
+              - { label: "Playlist", value: playlist }
+              - { label: "Video", value: video }
+              - { label: "Gallery", value: gallery }
+              - { label: "iFrame", value: iframe }
+              - { label: "QR codes", value: qr }
+              - { label: "ISBN barcodes", value: isbn }
+              - { label: "Colour", value: colour }
+              - { label: "CSS", value: css }
+              - { label: "Type", value: type }
+              - { label: "Snippets", value: snippets }
+              - { label: "Reference", value: ref }
+          - { name: accent, label: Accent colour, widget: color, required: false }
+          - { name: accent_dark, label: Accent colour in dark mode, widget: color, required: false }
+          - { name: dropbox_proxy, label: Dropbox proxy address, widget: string, required: false, hint: "Only needed for the embed tabs." }
+          - name: palette
+            label: Swatches in the Colour tab
+            widget: list
+            required: false
+            summary: "{{fields.name}} {{fields.colour}}"
+            fields:
+              - { name: colour, label: Colour, widget: color }
+              - { name: name, label: Name, widget: string }

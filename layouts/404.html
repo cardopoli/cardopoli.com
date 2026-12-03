@@ -1,0 +1,27 @@
+{{ define "main" }}
+<div class="wrap">
+  <h1 class="page-title">Not here</h1>
+  <div class="prose" style="padding-bottom:14vh"><p id="nf">This page doesn't exist, or has moved. <a href="{{ "/work/" | relURL }}">See all {{ site.Params.section_label | default "Work" }}</a>.</p></div>
+</div>
+{{- /* Old Tumblr addresses (docs/moving-from-tumblr.md):
+     data/legacy_posts.json  Tumblr post id -> slug   (written by scripts/import_tumblr.py)
+     data/legacy_tags.json   tag, lowercase letters and digits only -> path from the home page, e.g. {"stilllife": "work/still-life/"} */ -}}
+{{- $posts := dict -}}{{- range $id, $slug := hugo.Data.legacy_posts }}{{ $posts = merge $posts (dict $id (printf "%swork/%s/" site.Home.RelPermalink $slug)) }}{{ end -}}
+<script>
+(() => {
+  const home = {{ site.Home.RelPermalink }};
+  // kept as a string: Tumblr post ids are too big for JS numbers
+  const posts = JSON.parse({{ $posts | jsonify }});
+  const tags = JSON.parse({{ hugo.Data.legacy_tags | default dict | jsonify }});
+  let p = decodeURIComponent(location.pathname);
+  if (p.startsWith(home)) p = p.slice(home.length);
+  const seg = p.replace(/^\/+/, '').split('/').filter(Boolean);
+  let to = null;
+  if (seg[0] === 'post' && seg[1]) to = posts[seg[1]] || home + 'work/';
+  else if (seg[0] === 'tagged' && seg[1]) { const t = tags[seg[1].toLowerCase().replace(/[^a-z0-9]/g, '')]; to = t ? home + t : home + 'work/'; }
+  else if (seg[0] === 'page' || seg[0] === 'archive') to = home;
+  else if (seg[0] === 'rss') to = home + 'index.xml';
+  if (to) { document.getElementById('nf').textContent = 'Moved. Taking you there…'; location.replace(to + location.search + location.hash); }
+})();
+</script>
+{{ end }}

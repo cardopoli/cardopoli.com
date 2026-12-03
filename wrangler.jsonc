@@ -1,0 +1,20 @@
+// Cloudflare (Workers with static assets): builds the Hugo site and serves the public/ folder.
+// src/worker.js only handles /dropbox, /dropbox-api, /files/ and /pdf/ (see the top of that file).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cardopoli",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-10",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/dropbox", "/dropbox-api", "/files/*", "/pdf/*", "/_pdf-map.json"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true },
+  // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.
+  // Files you upload to it appear at /files/<name>. See docs/storage.md.
+  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "cardopoli-files" }]
+}

@@ -1,0 +1,13 @@
+{{- /* A photo gallery from a shared Dropbox folder, with a lightbox.
+       {{< gallery url="https://www.dropbox.com/scl/fo/..." >}}
+       Needs the Dropbox connection set up: docs/dropbox.md */ -}}
+{{ $id := printf "gal-%d" .Ordinal }}
+<div class="dbx-gallery" id="{{ $id }}" aria-live="polite">
+  <div class="dbx-skeleton"><div class="dbx-skeleton-item"></div><div class="dbx-skeleton-item"></div><div class="dbx-skeleton-item"></div><div class="dbx-skeleton-item"></div></div>
+</div>
+<script>
+(function(){
+  function run(){ window._twt.buildGallery('{{ "dropbox-api" | absURL }}', '{{ .Get "url" }}', '{{ $id }}'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+</script>

@@ -1,0 +1,21 @@
+{{- /* A playlist from a shared Dropbox folder of audio. Made in the Studio (Playlist tab).
+       {{< audio-playlist url="https://www.dropbox.com/scl/fo/..." >}}
+       Needs the Dropbox connection set up: docs/dropbox.md */ -}}
+{{ $url := .Get "url" }}
+{{ $bg := .Get "bg" | default "#111111" }}
+{{ $fg := .Get "fg" | default "#f7f5f0" }}
+{{ $pad := .Get "pad" | default "14px 18px" }}
+{{ $btnsize := .Get "btnsize" | default "14px" }}
+{{ $timesize := .Get "timesize" | default "11px" }}
+{{ $timer := .Get "timer" | default "1" }}
+{{ $id := printf "pl-%d" .Ordinal }}
+<div class="twt-playlist" id="{{ $id }}" data-twt-bg="{{ $bg }}" data-twt-fg="{{ $fg }}" data-twt-pad="{{ $pad }}"
+  data-twt-btn-size="{{ $btnsize }}" data-twt-time-size="{{ $timesize }}" data-twt-show-timer="{{ $timer }}">
+  <p style="font-family:monospace;font-size:11px;padding:{{ $pad }};color:{{ $fg }};background:{{ $bg }}">Loading playlist&hellip;</p>
+</div>
+<script>
+(function(){
+  function run(){ window._twt.buildAudioPlaylist('{{ "dropbox-api" | absURL }}', '{{ $url }}', '{{ $id }}'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+</script>

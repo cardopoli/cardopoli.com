@@ -1,0 +1,73 @@
+name: Deploy Hugo site to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.160.1
+      PHOTOS_URL: ${{ secrets.PHOTOS_URL }}
+    steps:
+      - name: Install Hugo CLI
+        run: |
+          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
+          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+      
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      
+      # Optional: photos kept in Dropbox, not in the repo (docs/photos-from-dropbox.md).
+      # Skipped unless the PHOTOS_URL secret exists.
+      - name: Photos from Dropbox
+        if: ${{ env.PHOTOS_URL != '' }}
+        run: sh scripts/photos.sh
+
+      # Keeps resized and downloaded photos between builds, so they are only made once.
+      - name: Reuse photos from the last build
+        uses: actions/cache@v4
+        with:
+          path: resources
+          key: hugo-resources-${{ github.run_id }}
+          restore-keys: hugo-resources-
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6.0.0
+      
+      - name: Build with Hugo
+        env:
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+          HUGO_ENVIRONMENT: production
+        run: |
+          hugo --gc --minify
+      
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.0

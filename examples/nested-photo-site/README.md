@@ -1,0 +1,3 @@
+# Optional nested photo Post Manager
+
+Reference implementation from the artist website, not a drop-in replacement for the default flat catalogue. Copy admin/manage/index.html to the site's static/admin/manage/index.html and configure REPO, BRANCH, WORK, ORDER, project tree path, manifestPath and public URL rules for the target layout. Requires GitHub/Sveltia authentication, a projects collection, nested work bundles and compatible front matter. Uses the existing Sveltia token. For root-level sites adapt all site/ paths, including the project tree and manifest. Do not use unchanged for Forgejo. Verify on a test branch, including bundle moves with tracked and Dropbox-restored assets. See ../../docs/nested-collections.md.

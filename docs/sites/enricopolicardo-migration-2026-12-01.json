@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0",
+  "handover_date": "2026-12-01",
+  "purpose": "Transfer the website optimisation, GitHub repository cleanup and native Hugo migration to another AI or developer. This is a structured operational handover, not a verbatim chat transcript.",
+  "owner_preferences": {
+    "language": "British English",
+    "style": "Direct, concise, no emojis, use hyphens instead of em dashes",
+    "working_instruction": "Complete implementation, corrections and verification independently. Interrupt the owner only for a genuine blocker requiring their intervention. Do not repeatedly ask the owner to run workflows or supply logs when the GitHub connector can retrieve them directly.",
+    "design_constraints": "Preserve the artistic website's visual identity, existing content, image quality, galleries, frontend functionality, editorial controls, Dropbox integration and public page URLs. Simplify underlying architecture, not the artistic work. Never delete photographs merely to suppress warnings.",
+    "browser": "Firefox; owner confirmed the newer Sveltia demo works in Firefox. Authenticated production CMS editing still needs verification."
+  },
+  "project": {
+    "name": "enricopolicardo.com",
+    "repository": "cardopoli/enricopolicardo.com",
+    "repository_url": "https://github.com/cardopoli/enricopolicardo.com",
+    "visibility": "private",
+    "account_plan": "GitHub Pro, reported by owner",
+    "production_branch": "main",
+    "public_site": "https://enricopolicardo.com/",
+    "cms": "https://enricopolicardo.com/admin/",
+    "post_manager": "https://enricopolicardo.com/admin/manage/",
+    "actions": "https://github.com/cardopoli/enricopolicardo.com/actions",
+    "stack": {
+      "generator": "Hugo extended 0.170.1",
+      "site_directory": "site/",
+      "hosting": "GitHub Pages through GitHub Actions",
+      "cms": "Sveltia CMS, pinned to 0.249.0",
+      "cms_script": "https://unpkg.com/@sveltia/cms@0.249.0/dist/sveltia-cms.js",
+      "cms_backend": "github",
+      "auth_worker": "https://sveltia-cms-auth.cardopoli.workers.dev",
+      "auth_note": "The site domain must be permitted by the worker's ALLOWED_DOMAINS configuration. No credentials or secret values are included.",
+      "dropbox_proxy": "https://dropbox-proxy.cardopoli.workers.dev",
+      "dropbox_library": "ZZ_Websites/enricopolicardo.com/photos",
+      "dropbox_secret": "PHOTOS_URL",
+      "separate_tools_repository": "cardopoli/tools",
+      "tools_website": "https://cardopoli.github.io/tools/"
+    }
+  },
+  "latest_verified_state": {
+    "main_migration_commit": "5db9664a377fc84b4534c5f87a57d7aed81b4684",
+    "commit_message": "Complete native Hugo migration and remove legacy import machinery",
+    "commit_url": "https://github.com/cardopoli/enricopolicardo.com/commit/5db9664a377fc84b4534c5f87a57d7aed81b4684",
+    "native_migration_run": 46704133305,
+    "native_migration_run_url": "https://github.com/cardopoli/enricopolicardo.com/actions/runs/46704133305",
+    "migration_job_id": 142845443694,
+    "migration_job_conclusion": "success",
+    "deployment_job_id": 142866021756,
+    "deployment_status_at_initial_handover_check": "in_progress",
+    "verified_git_tree": {
+      "truncated": false,
+      "entries_including_directories": 927,
+      "native_media_files": 352,
+      "paths_containing_tumblr": 0,
+      "workflows": [".github/workflows/site.yml"],
+      "site_tools": ["site/tools/fetch_photos.py"]
+    },
+    "last_confirmed_successful_production_build_before_native_migration": {
+      "run_id": 46677516048,
+      "url": "https://github.com/cardopoli/enricopolicardo.com/actions/runs/46677516048",
+      "commit": "22f77f01f277ba7ea6283c4f6e583d0cbca65b9b",
+      "build": "success",
+      "deploy": "success",
+      "missing_media": 0,
+      "dropbox_download": false,
+      "dropbox_cache_restore": false,
+      "public_size_mib": 468,
+      "hugo_build_ms": 44284
+    },
+    "scope_distinction": "397 imported media files is the cumulative original import (377 plus 20 recovered files). The 352 native-renamed files are the subset previously stored under tumblr/ directories. These numbers describe different sets and are not contradictory."
+  },
+  "objectives": [
+    "Avoid downloading the entire Dropbox library on every website build.",
+    "Store existing referenced published media in private GitHub post bundles.",
+    "Keep Dropbox links, folders, large-file workflows and fallback functionality.",
+    "Organise posts into meaningful project folders without changing public post URLs.",
+    "Upgrade Sveltia and adapt the Post Manager to nested content.",
+    "Recover missing original photographs rather than delete content.",
+    "Remove migration-only scripts, workflows, obsolete branch references and legacy Tumblr dependencies.",
+    "Make Hugo and its CMS operate as a native independent system, with a maintainable frontend and backend."
+  ],
+  "architecture": {
+    "post_bundle": "site/content/work/<project>/<post-slug>/index.md",
+    "native_media": "site/content/work/<project>/<post-slug>/media/<post-slug>-01.jpg",
+    "new_cms_uploads": "Post bundle relative uploads; existing Sveltia work collection media_folder and public_folder are empty strings. Do not assume new uploads automatically enter media/ or newly created posts automatically enter a project subfolder without testing.",
+    "example": {
+      "source": "site/content/work/physical-objects/snow/index.md",
+      "media": "site/content/work/physical-objects/snow/media/snow-01.jpg",
+      "public_url": "https://enricopolicardo.com/work/snow/"
+    },
+    "permalinks": {
+      "work": "/work/:contentbasename/",
+      "projects": "/:slug/",
+      "tags": "/tagged/:slug/",
+      "constraint": "Leaf post slugs must be globally unique because the public URL omits the project directory. Do not rename slugs casually."
+    },
+    "project_taxonomy": "projects",
+    "tag_taxonomy": "tags",
+    "projects_directory": "site/content/projects/<slug>/_index.md",
+    "project_grouping_rule_used": "Prefer first valid project that is not a kind of work (physical-objects, exhibitions, books, experiential, unpublishables). Otherwise first valid kind, otherwise journal. Multiple project memberships remain in metadata. Physical folder is a primary organisational location, not the full membership list.",
+    "hidden_posts": "draft: true; excluded from published-media preflight by default",
+    "frontend": {
+      "templates": "site/layouts/",
+      "styles": "site/assets/css/site.css",
+      "scripts": ["site/assets/js/grid.js", "site/assets/js/strip.js", "site/assets/js/viewer.js", "site/assets/js/favicon.js"],
+      "media_partials": ["site/layouts/partials/res.html", "site/layouts/partials/file-res.html", "site/layouts/partials/img.html"],
+      "render_hooks": ["site/layouts/_default/_markup/render-image.html", "site/layouts/_default/_markup/render-link.html"],
+      "post_template": "site/layouts/work/single.html",
+      "grid_template": "site/layouts/partials/card.html",
+      "shortcodes": ["audio", "embed", "file", "folder", "img", "pdf", "video", "youtube-lite"],
+      "pdf_reader": "site/static/pdfjs/ and site/static/reader/; bundled PDF.js resources are functional assets, not migration garbage",
+      "image_processing": "Hugo Lanczos resampling, JPEG quality 82, WebP quality 80; post viewer full image up to 2048px (1800px in preview); GIF originals retained.",
+      "presentation": "Post template separates rendered media and text into gallery/media areas. Existing grid, viewer, strips, audio, PDFs, video and navigation should remain unchanged unless explicitly requested."
+    },
+    "data": {
+      "navigation": "site/data/nav.yml",
+      "featured_order": "site/data/order.yml",
+      "funder": "site/data/funder.yml",
+      "historical_post_redirects": "site/data/legacy_posts.json"
+    },
+    "editor_help": "site/assets/editor-help.md",
+    "documentation": ["README.md", "site/README.md"]
+  },
+  "publishing_workflow": {
+    "path": ".github/workflows/site.yml",
+    "name": "Build and publish site",
+    "trigger": "Push to main affecting site/** or .github/workflows/site.yml; also workflow_dispatch",
+    "manual_refresh_input": "refresh_photos (boolean, default false)",
+    "permissions": ["contents: read", "pages: write", "id-token: write"],
+    "steps": [
+      "Install Hugo extended 0.170.1",
+      "Checkout repository into src",
+      "Run fetch_photos.py against an empty media library with --check-only",
+      "If references unresolved or manual refresh requested, restore Dropbox fallback cache",
+      "If cache absent, stale, or explicitly refreshed, download PHOTOS_URL ZIP and extract safely",
+      "Resolve media and generate Post Manager missing.json",
+      "Save refreshed Dropbox cache on main",
+      "Restore Hugo resources cache",
+      "Build with hugo --gc --minify --baseURL https://enricopolicardo.com/",
+      "Enforce public output under 1000000000 bytes",
+      "Upload Pages artifact and deploy only from main"
+    ],
+    "cache_keys": {
+      "dropbox": "hybrid-photos-v1-${{ github.run_id }}-${{ github.run_attempt }}",
+      "hugo_resources": "hugo-resources-${{ github.run_id }}"
+    },
+    "security": "Keep PHOTOS_URL in GitHub Actions secrets. ZIP extraction checks resolved paths remain within target root. Keep private repository private. Do not publish draft source or private Dropbox credentials.",
+    "gitignore_after_migration": ["public/", "resources/", ".hugo_build.lock", "__pycache__/", "*.pyc", "static/admin/manage/missing.json"],
+    "important": "GitHub Actions commits made with GITHUB_TOKEN do not normally trigger another push workflow. The native migration therefore uploads and deploys its own validated artifact directly. For future changes made by automated jobs, explicitly account for this behaviour."
+  },
+  "media_resolver": {
+    "path": "site/tools/fetch_photos.py",
+    "purpose": "Check existing post-bundle files and optionally populate missing referenced media from an unzipped Dropbox library, then generate the Post Manager health report.",
+    "usage": "python3 site/tools/fetch_photos.py <library-directory> <site-directory> [--check-only] [--include-drafts]",
+    "check_only_exit": {"0": "all checked references resolvable", "2": "unresolved media"},
+    "behaviour": [
+      "Recursive discovery of index.md leaf bundles; stop descending inside a bundle.",
+      "Skip draft posts by default.",
+      "Parse relative Markdown image references, shortcode src/poster/cover attributes, PDF/file shortcode paths and cover front matter.",
+      "Ignore comments, fenced code examples, external URLs, nonmedia extensions and unsafe traversal paths.",
+      "Prefer existing bundle file; fallback to matching path in external library or unique basename match.",
+      "Generate site/static/admin/manage/missing.json with post path, unresolved file and source line.",
+      "One-off --import, imported-media.json and media-audit.json logic removed during native migration."
+    ],
+    "limitations": "Regex-based scanning is not a full Markdown/YAML parser. Direct remote URLs are handled by Hugo and may not appear in the relative media health report. Hidden drafts and dynamic folder galleries are not fully covered by zero-missing results."
+  },
+  "cms_and_post_manager": {
+    "cms_config": "site/static/admin/config.yml",
+    "cms_entry": "site/static/admin/index.html",
+    "custom_components": "site/static/admin/components.js",
+    "work_collection": {
+      "folder": "site/content/work",
+      "path": "{{slug}}/index",
+      "nested": {"depth": 3, "subfolders": true, "summary": "{{title}}"},
+      "meta": {"path": {"index_file": "index"}},
+      "media_folder": "",
+      "public_folder": "",
+      "slug": "{{title}}",
+      "fields": ["title", "label", "date", "projects", "body", "tags", "cover", "subtitle", "draft", "aliases"],
+      "legacy_field_removed": "tumblr_id",
+      "aliases": "Hidden compatibility field; preserve existing aliases and verify CMS saves do not change list data type.",
+      "max_upload_size_bytes": 15000000,
+      "notes": "Multiple projects via relation to projects collection. Filters and grouping by project/year retained. New post folder creation and actual nested edit URL format require authenticated testing."
+    },
+    "post_manager": {
+      "file": "site/static/admin/manage/index.html",
+      "repository": "cardopoli/enricopolicardo.com",
+      "branch": "main",
+      "discovery": "Recursive GitHub REST tree lookup, then GraphQL batches of 30 to read actual index.md paths",
+      "post_identity": "slug is leaf folder name; path is actual repository file path; entry is nested path relative to work, without /index.md",
+      "edit_link": "../#/collections/work/entries/${encodeURIComponent(p.entry)}",
+      "view_link": "/work/${encodeURIComponent(p.slug)}/",
+      "features": ["Bulk tags", "Bulk project membership", "Hide/show", "Rename/merge tags", "Featured ordering", "Health checks", "Search and filters"],
+      "pending": "Verify actual Sveltia hash route for nested entries, authenticated reads, safe editing and save behaviour. Do not claim these were browser-tested."
+    }
+  },
+  "migration_history": [
+    {
+      "stage": "Original backup",
+      "branch": "backup/pre-photo-optimisation-2026-12-01",
+      "description": "Snapshot of main before media optimisation. Retained."
+    },
+    {
+      "stage": "Bulk media import",
+      "branch": "development/local-media",
+      "result": "377 referenced media files imported, 636.4 MiB, standalone Hugo build under 1 GB. Published posts only.",
+      "backup": "backup/post-media-import-2026-12-01"
+    },
+    {
+      "stage": "Project regrouping",
+      "branch": "development/project-folders",
+      "result": "Moved leaf bundles into project folders; verified identical public index.html path set and JavaScript/Python syntax. First push failed because the branch changed concurrently; corrected checkout/concurrency and reran successfully."
+    },
+    {
+      "stage": "Visits cleanup",
+      "path": "site/content/work/is-this-the-future/visits-2026/index.md",
+      "result": "Removed exactly 40 obsolete direct Dropbox image references corresponding to observed warnings. Preserved 12 TWT site images, text and exhibition links. No other content removed in this operation."
+    },
+    {
+      "stage": "CMS upgrade",
+      "commits": ["daf4772fa686ab72f0c0eef17a6f02a2d2633d1c", "c02499bd6d9f9543555502d7f6a3d1c0d1b8410a"],
+      "result": "Enabled nested collection and upgraded pinned Sveltia 0.182.0 to 0.249.0. Retained custom editor components. Owner reported demo works on Firefox."
+    },
+    {
+      "stage": "Production merge",
+      "pull_request": 41,
+      "url": "https://github.com/cardopoli/enricopolicardo.com/pull/41",
+      "merge_commit": "f4826b8c993589914b9a92e28d20498c8b7388ea",
+      "result": "Merge succeeded; initial deployment failed in Dropbox fallback shell heredoc because the closing PY delimiter was indented."
+    },
+    {
+      "stage": "Fix fallback shell script",
+      "commit": "96196b2d05832116d44f3c70269e54b2e6b52fd8",
+      "result": "Corrected heredoc indentation. Owner restored 20 missing files in local Dropbox folder."
+    },
+    {
+      "stage": "Recover missing media",
+      "run_id": 46675341228,
+      "url": "https://github.com/cardopoli/enricopolicardo.com/actions/runs/46675341228",
+      "result": "Extracted 428 library files; copied 20 referenced photographs; zero missing; cache saved; build and deploy successful; public output 468 MiB."
+    },
+    {
+      "stage": "Persist recovered media",
+      "run_id": 46677335269,
+      "commit": "e055822ada23054152b9b1458279f14e553ce6a3",
+      "result": "Validated and committed exactly 20 new JPEGs from verified Dropbox cache. Total imported media reached 397."
+    },
+    {
+      "stage": "Verify local-only publishing",
+      "run_id": 46677516048,
+      "result": "Zero missing; skipped Dropbox cache restore and download; build and deploy successful. Enforced public-size limit."
+    },
+    {
+      "stage": "Repository housekeeping",
+      "run_id": 46678496968,
+      "result": "Removed obsolete import-media.yml, import-restored-media.yml, group-posts.yml, group_posts.py and three development branches. Preserved backups and independent histories. First cleanup run failed on branch with no common ancestor; fixed and successfully reran. One-off cleanup workflow deleted itself."
+    },
+    {
+      "stage": "First native Hugo migration",
+      "run_id": 46684664584,
+      "commit": "f83f3c94057275435109055ae1a6ca27bd953336",
+      "result": "Failed safely before commit because 14 older files used numeric filenames without an underscore and sequence number. No live content changed."
+    },
+    {
+      "stage": "Corrected native Hugo migration",
+      "run_id": 46704133305,
+      "workflow_fix_commit": "b3ec1d558676b3a914735945610d9c2d114acecb",
+      "migration_commit": "5db9664a377fc84b4534c5f87a57d7aed81b4684",
+      "result": "Migration job completed successfully; Git tree confirms 352 native media files and zero Tumblr-named paths. Uploaded verified Pages artifact. Deployment job initially in progress at handover verification."
+    }
+  ],
+  "recovered_media_original_names": {
+    "note": "Historical filenames only. These files were restored, imported and subsequently renamed during native migration. Do not reintroduce old paths into live content.",
+    "branded-trash/branded-trash-in-voluntary-product-displacement": ["742535707382480897_0.jpg"],
+    "physical-objects/snow": ["755354083880271872_0.jpg", "755354083880271872_1.jpg", "755354083880271872_2.jpg", "755354083880271872_3.jpg", "755354083880271872_4.jpg", "755354083880271872_5.jpg", "755354083880271872_6.jpg", "755354083880271872_7.jpg", "755354083880271872_8.jpg", "755354083880271872_9.jpg", "755354083880271872_10.jpg", "755354083880271872_11.jpg", "755354083880271872_12.jpg", "755354083880271872_13.jpg", "755354083880271872_14.jpg", "755354083880271872_15.jpg", "755354083880271872_16.jpg", "755354083880271872_17.jpg"],
+    "this-was-tomorrow/this-was-tomorrow-reimagined": ["780268136537653248_0.jpg"]
+  },
+  "native_migration_details": {
+    "media_renamed": 352,
+    "includes_videos": 6,
+    "filename_strategy": "Sort historical files by numeric source identifier and sequence, with filename tie-breaker, then assign sequential two-digit numbers per post. Preserve extension in lowercase. Use post-slug-01.ext etc.",
+    "checks_passed": ["SHA-256 integrity of every moved file", "Published local media check", "Python syntax", "Hugo build", "Public size under 1 GB", "Same public index.html path set", "Same counts of image, gallery, video and iframe elements per published work page"],
+    "removed": ["site/tools/import_tumblr.py", "site/tools/tumblr-live.txt", "tumblr_id front matter where recognised", "tumblr_id CMS field", "outdated media ignore rules", "import-only resolver code", "one-off native-hugo.yml after success"],
+    "redirects": "Historical numeric post IDs moved into site/data/legacy_posts.json. Existing Hugo aliases retained. 404 template handles historical post URLs including title suffixes, legacy tags and old tools/TWT links. Preserve this compatibility layer even though the old platform is no longer used.",
+    "caveat": "No Tumblr-named paths remain, but this does not prove no historical strings remain inside source text, draft references, external URLs or Git history. Public direct image-resource URLs may have changed when files were renamed. Page URLs and media counts were tested, not pixel-identical screenshots or every third-party inbound image link."
+  },
+  "repository_cleanup": {
+    "removed_branches": ["development/local-media", "development/photo-optimisation", "development/project-folders"],
+    "retained_backups": ["backup/pre-photo-optimisation-2026-12-01", "backup/post-media-import-2026-12-01"],
+    "retained_other_branches": "Branches with independent histories or unmerged commits, open PRs, protected refs, operational references, and uploads were retained. They are not part of main's working tree. Do not mass-delete them merely because their names look obsolete.",
+    "main_root": [".github", ".gitignore", "README.md", "site"],
+    "duplicate_content_audit": {
+      "before_native_rename": "Two pairs of identical media blobs were found by SHA; both are used in separate post bundles.",
+      "pairs_original_paths": [["site/content/work/branded-trash/branded-trash-3/tumblr/756261911239213056_30.jpg", "site/content/work/branded-trash/the-undoing/tumblr/765256675757277184_0.jpg"], ["site/content/work/this-was-tomorrow/exciting-news-t-his-was-tomorrow-is-now/tumblr/768772023808933888_0.jpg", "site/content/work/this-was-tomorrow/this-was-tomorrow-or-c3s-c2s-c3a-c4af/tumblr/753003080904327168_6.jpg"]],
+      "decision": "Keep both references and bundle-local files. Git already deduplicates identical blob objects; merging shared media paths creates unnecessary coupling and risk for negligible repository storage gain."
+    },
+    "history": "No history rewriting or force-pushing main performed. Historical commits and backup refs can still retain legacy files. This is not redundant active production content. Do not rewrite history without separate explicit authorisation."
+  },
+  "github_connector_workflow": {
+    "note": "Use the connected GitHub app rather than public web search for the private repository. Discover exact available tool schemas before invoking in a different AI environment. Do not assume every connector exposes identical names.",
+    "operations": [
+      {"tool": "mcp__GitHub__fetch", "args": {"url": "https://api.github.com/repos/cardopoli/enricopolicardo.com/actions/runs?branch=main&per_page=10"}, "purpose": "Find latest push/manual workflow runs directly. Parse result.content JSON. This avoids asking owner for run URLs."},
+      {"tool": "mcp__GitHub__fetch_workflow_run_jobs", "args": {"repo_full_name": "cardopoli/enricopolicardo.com", "run_id": 46704133305}, "purpose": "Get build/deploy job IDs, steps and conclusions."},
+      {"tool": "mcp__GitHub__fetch_workflow_job_logs", "args": {"repo_full_name": "cardopoli/enricopolicardo.com", "job_id": 142845443694}, "purpose": "Inspect exact migration and build logs. Result is result.content."},
+      {"tool": "mcp__GitHub__fetch", "args": {"url": "https://api.github.com/repos/cardopoli/enricopolicardo.com/git/trees/main?recursive=1"}, "purpose": "Audit active repository tree, file paths, sizes and blob hashes. Check truncated=false."},
+      {"tool": "mcp__GitHub__fetch", "args": {"url": "https://api.github.com/repos/cardopoli/enricopolicardo.com/branches?per_page=100"}, "purpose": "Inspect branch refs; preserve unrelated histories."},
+      {"tool": "mcp__GitHub__fetch_file", "args": {"repository_full_name": "cardopoli/enricopolicardo.com", "path": ".github/workflows/site.yml", "ref": "main"}, "purpose": "Read exact file content and blob SHA before editing."},
+      {"tool": "mcp__GitHub__update_file", "required_args": ["repository_full_name", "path", "branch", "sha", "content", "message"], "purpose": "Update an existing file with current blob SHA."},
+      {"tool": "mcp__GitHub__create_file", "required_args": ["repository_full_name", "path", "branch", "content", "message"], "purpose": "Create a file, including a validation workflow when needed."},
+      {"tool": "mcp__GitHub__delete_file", "required_args": ["repository_full_name", "path", "branch", "sha", "message"], "purpose": "Remove a verified obsolete file."},
+      {"tool": "mcp__GitHub__compare_commits", "required_args": ["repo_full_name", "base", "head"], "purpose": "Compare branch ancestry and changes before deleting refs or merging."}
+    ],
+    "known_traps": ["fetch_commit_workflow_runs only returns PR-triggered runs, so use generic fetch on the Actions runs endpoint instead.", "A successful merge is not a successful deployment. Verify both independently.", "Use workflow jobs/logs to diagnose exact failures, not guesses.", "One-off jobs with GITHUB_TOKEN must deploy explicitly if committing site changes themselves.", "Shell heredoc closing delimiter must have zero shell indentation after YAML block indentation is removed.", "Do not send dozens of per-file API calls in one tool invocation; connector limits may be exceeded. Use recursive tree or a validated CI script for batch work.", "No direct authenticated browser session was available to test CMS interactions."]
+  },
+  "remaining_verification_and_next_steps": [
+    {"priority": 1, "task": "Check native migration deployment job 142866021756 and run 46704133305. Confirm successful conclusion, then report verified final state.", "status": "pending at initial check", "requires_owner": false},
+    {"priority": 2, "task": "Verify live public pages including Snow, project landing pages, existing historical redirects, image viewer, media and navigation. Compare actual output to production source. Check direct asset links if relevant.", "status": "not fully browser-tested", "requires_owner": false},
+    {"priority": 3, "task": "Verify authenticated Sveltia in Firefox: all nested posts visible, edit one existing nested entry, correct local image preview/upload path, aliases preserved on save, draft toggling, create a new post in chosen project folder, Post Manager edit links and bulk updates. Prefer non-destructive tests and avoid publishing dummy content.", "status": "not verified", "requires_owner": "Only if no authenticated browser or equivalent test access is available"},
+    {"priority": 4, "task": "Audit the remaining backend/frontend for actual unnecessary code and duplication. Consolidate repeated Dropbox URL normalisation and resource resolution only where tests demonstrate equivalent behaviour; preserve remote resource cache and shortcodes. Consider unifying file paths and standardising new post creation. Keep native content structure and avoid unnecessary visual redesign.", "status": "further simplification requested but not comprehensively implemented", "requires_owner": false},
+    {"priority": 5, "task": "Inspect unresolved legacy references in drafts and non-path source strings. Retain genuine historical references and archive compatibility; do not delete or publish draft content to satisfy a text search.", "status": "not fully audited", "requires_owner": false},
+    {"priority": 6, "task": "Confirm ordinary publishing still succeeds with zero missing local references after native migration and that the permanent site.yml workflow is the only active workflow file. Preserve rollback backups and document any future architectural changes.", "status": "tree verified; ordinary post-migration workflow run not yet independently verified", "requires_owner": false}
+  ],
+  "handover_policy": "Treat verified successes as completed, not tasks to redo. Treat deployment or authenticated functionality that has not been checked as pending. Do not promise asynchronous follow-up without a real scheduled mechanism. Use current GitHub evidence instead of repeating status updates. If a blocker requires the owner, state the exact issue and the minimum action needed."
+}

@@ -1,0 +1,19 @@
+{{- /* A photo written as ![](01.jpg) in page text (docs/photos-from-dropbox.md).
+     Found next to the page (copied from the Dropbox photos folder at build time) or fetched from a pasted link,
+     it gets sized copies and a large one to click through to. Anything else stays a plain image.
+     Photos written one after another (no empty line between) sit side by side in one strip. */ -}}
+{{- $p := .Page -}}
+{{- $alt := .Text | default ($p.Title | default "") -}}
+{{- with partial "photo-res.html" (dict "ref" .Destination "page" $p) -}}
+{{- if eq .MediaType.SubType "gif" -}}
+<a class="plate" href="{{ .RelPermalink }}"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>
+{{- else -}}
+{{- $full := .Resize (printf "%dx webp q85" (cond (gt .Width 2560) 2560 .Width)) -}}
+{{- $srcset := slice -}}
+{{- range slice 480 800 1200 1800 -}}
+  {{- if lt . $full.Width }}{{ $srcset = $srcset | append (printf "%s %dw" ($full.Resize (printf "%dx webp q82" .)).RelPermalink .) }}{{ end -}}
+{{- end -}}
+{{- $srcset = $srcset | append (printf "%s %dw" $full.RelPermalink $full.Width) -}}
+<a class="plate" href="{{ $full.RelPermalink }}"><img src="{{ $full.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 740px) 92vw, 60vw" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>
+{{- end -}}
+{{- else -}}<img src="{{ .Destination | safeURL }}" alt="{{ $alt }}" loading="lazy">{{- end -}}
