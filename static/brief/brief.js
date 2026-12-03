@@ -1,11 +1,13 @@
-/* Brief page: builds the form from questions.json and turns the answers into brief.md.
+/* Brief page: builds a form from forms/<name>.json (?f=<name>, default 'brief') and turns the answers into a .md file.
+   One page, many forms: each form is a JSON file edited in Sveltia (Forms).
    Step 1: "Send" saves brief.md to the client's computer. Step 2 will post it to the inbox worker. */
 (function () {
   'use strict';
 
   var params = new URLSearchParams(location.search);
   var code = (params.get('c') || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
-  var draftKey = 'brief-draft:' + (code || 'none');
+  var formName = (params.get('f') || 'brief').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'brief';
+  var draftKey = 'brief-draft:' + formName + ':' + (code || 'none');
   var config = null;
   var form = document.getElementById('form');
 
@@ -128,7 +130,21 @@
     rows.appendChild(row);
   }
 
+  // a rate question with no usable items (no font, no picture yet) is left out, and so is an empty section
+  function usable(q) {
+    if (q.type === 'rate') q.items = (q.items || []).filter(function (i) { return i.font || i.image; });
+    if (q.type === 'rate' && !q.items.length) return false;
+    if (q.type === 'upload' && !config.upload_link) return false;
+    return !!builders[q.type];
+  }
+
   function build() {
+    config.sections = (config.sections || []).map(function (s) { s.questions = (s.questions || []).filter(usable); return s; })
+      .filter(function (s) { return s.questions.length; });
+    var root = document.documentElement.style;
+    if (config.background) root.setProperty('--bg', config.background);
+    if (config.ink) root.setProperty('--ink', config.ink);
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc && config.background) tc.content = config.background;
     document.title = config.title;
     document.getElementById('title').textContent = config.title;
     document.getElementById('intro').textContent = config.intro || '';
@@ -226,6 +242,7 @@
     var rated = function (id, val) { var r = a[id] || {}; return Object.keys(r).filter(function (k) { return r[k] === val; }); };
     var props = [
       '---',
+      'form: ' + y(formName),
       'client: ' + y(code || ''),
       'name: ' + y(a.name || ''),
       'business: ' + y(a.business || ''),
@@ -239,11 +256,11 @@
       'fonts_love: ' + y(rated('fonts', 'love')),
       'fonts_no: ' + y(rated('fonts', 'no')),
       'styles_love: ' + y(rated('styles', 'love')),
-      'tags: ["brief"]',
+      'tags: ' + y([formName]),
       '---',
       ''
     ];
-    var body = ['# Brief' + (a.business ? ': ' + a.business : a.name ? ': ' + a.name : ''), ''];
+    var body = ['# ' + (config.title || 'Brief') + (a.business ? ': ' + a.business : a.name ? ': ' + a.name : ''), ''];
     config.sections.forEach(function (s) {
       body.push('## ' + s.heading, '');
       s.questions.forEach(function (q) {
@@ -289,7 +306,7 @@
     var err = document.getElementById('error');
     if (missing) { err.textContent = 'A couple of answers are still needed.'; missing.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     err.textContent = '';
-    var name = 'brief-' + (code || 'client') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+    var name = formName + '-' + (code || 'answers') + '-' + new Date().toISOString().slice(0, 10) + '.md';
     download(toMarkdown(a), name);
     form.hidden = true;
     document.getElementById('thanks').textContent = config.thanks || '';
@@ -298,7 +315,7 @@
     window.scrollTo(0, 0);
   }
 
-  fetch('questions.json', { cache: 'no-cache' })
+  fetch('forms/' + formName + '.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (c) {
       config = c;

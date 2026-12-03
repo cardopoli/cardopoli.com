@@ -1,14 +1,18 @@
-# Brief page
+# Forms (the brief page)
 
-A client questionnaire, standalone. It lives on the `brief` branch of this repo until cardopoli.com is rebuilt, then merges in as `/brief/`.
+One page, many questionnaires. `/brief/` shows the client brief; `/brief/?f=<form>` shows any other form.
+Add `&c=<client-code>` to label the answers (e.g. `/brief/?c=fabric`).
 
-- `questions.json` - all the wording and the questions. Edit this; nothing else needs touching. Bracketed text is a placeholder for Enrico's own words.
-- `index.html`, `brief.js`, `brief.css` - the page. Plain HTML and JavaScript, no build.
-- Fonts come from the site's own `/fonts/` folder (SIL Open Font Licence).
+- `forms/<name>.json` - one file per form: title, intro, thank-you line, Page colour and Text colour (from the
+  cardopoli palette), and the sections and questions. Edit them in Sveltia under **Forms**; duplicate one to start
+  a new form. `forms/brief.json` is the client brief.
+- `index.html`, `brief.js`, `brief.css` - the page. Plain HTML and JavaScript, no build. Uses the site's `/fonts/`
+  for the type samples (SIL Open Font Licence) and Inter Tight like the rest of the site.
 
-Send a client `.../brief/?c=<client-code>`. Their answers are saved as a draft in their browser as they go.
+Answers are kept in the visitor's browser as they go. **Now:** "Send" saves `<form>-<code>-<date>.md`
+with the main answers as properties at the top (Obsidian-friendly). **Next:** a small Cloudflare worker writes the
+same file into `Clients/<code>/` in Dropbox, only if that folder already exists.
 
-**Now (step 1):** "Send" downloads `brief-<code>-<date>.md` with the answers, colours (hex), fonts rated and tone words as properties at the top (Obsidian-friendly).
-**Next (step 2):** a small Cloudflare worker writes the same file into `Clients/<code>/` in Dropbox, only if that folder already exists.
-
-Question types: `text`, `email`, `date`, `long`, `one`, `many` (`max`, `other`), `colours` (`max`), `rate` (love/fine/no; items with `font` or `image`), `links` (link + why), `upload` (uses `upload_link`; leave empty to hide). Style images: Enrico's own photos only.
+Kinds of question: short text, email, date, long text, pick one, pick several (most / Other box), colours (picker),
+rate love/fine/no (fonts or pictures; items without a font or picture are hidden), links with a why, upload
+(Dropbox file request link; hidden when the form has none). Pictures: Enrico's own photos only.

@@ -51,6 +51,68 @@ collections:
       - { name: outputs, label: Outputs, widget: hidden, default: ["html"] }
       - { name: draft, label: Hide from the site, widget: boolean, default: false, required: false }
 
+  - name: forms
+    label: Forms
+    label_singular: Form
+    description: "Questionnaires at /brief/?f=<file name>&c=<client code> (the client brief is 'brief', the default). Duplicate a form to start a new one."
+    folder: static/brief/forms
+    create: true
+    extension: json
+    format: json
+    slug: "{{slug}}"
+    identifier_field: title
+    summary: "{{title}} ({{slug}})"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: intro, label: Intro, widget: text, required: false }
+      - { name: thanks, label: Thank-you line, widget: text, required: false, hint: "Shown after Send." }
+      - { name: background, label: Page colour, widget: select, options: [{ label: "White", value: "#ffffff" }, { label: "Orange", value: "#ff6b1a" }, { label: "Rust", value: "#c85028" }, { label: "Lavender", value: "#b1b4dc" }, { label: "Lilac", value: "#c4bad8" }, { label: "Violet", value: "#c99fe6" }, { label: "Rose", value: "#d9adc8" }], default: "#ff6b1a" }
+      - { name: ink, label: Text colour, widget: select, options: [{ label: "Black", value: "#111111" }, { label: "White", value: "#ffffff" }], default: "#111111" }
+      - { name: upload_link, label: Dropbox file request link (optional), widget: string, required: false, hint: "Leave empty to hide the upload question." }
+      - name: sections
+        label: Sections
+        widget: list
+        summary: "{{fields.heading}}"
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - name: questions
+            label: Questions
+            widget: list
+            summary: "{{fields.label}} ({{fields.type}})"
+            fields:
+              - { name: label, label: Question, widget: string }
+              - { name: id, label: Short name, widget: string, hint: "Lowercase, no spaces (e.g. budget). Names the answer in the file; keep it once a form is in use." }
+              - name: type
+                label: Kind of answer
+                widget: select
+                default: text
+                options:
+                  - { label: "Short text", value: text }
+                  - { label: "Email", value: email }
+                  - { label: "Date", value: date }
+                  - { label: "Long text", value: long }
+                  - { label: "Pick one", value: one }
+                  - { label: "Pick several", value: many }
+                  - { label: "Colours (picker)", value: colours }
+                  - { label: "Rate love / fine / no", value: rate }
+                  - { label: "Links with a why", value: links }
+                  - { label: "Upload (uses the file request link)", value: upload }
+              - { name: hint, label: Small print under the question, widget: string, required: false }
+              - { name: required, label: Required, widget: boolean, default: false, required: false }
+              - { name: options, label: Choices (pick one / pick several), widget: list, required: false, field: { name: option, label: Choice, widget: string } }
+              - { name: max, label: Most they can pick (pick several, colours), widget: number, value_type: int, required: false }
+              - { name: other, label: Add an 'Other' box (pick several), widget: boolean, default: false, required: false }
+              - { name: sample, label: Sample line (rate fonts), widget: string, required: false }
+              - name: items
+                label: Things to rate (rate)
+                widget: list
+                required: false
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: font, label: Font name (for a type sample), widget: string, required: false }
+                  - { name: image, label: Picture (your own photos only), widget: image, required: false }
+
   - name: pages
     label: Pages
     files:
