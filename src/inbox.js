@@ -1,6 +1,10 @@
 // /inbox (POST) - files a sent form into the client's Dropbox folder.
 //
-// The brief page sends { form, code, markdown }. The answers are saved as
+// The brief page sends { form, code, project, markdown }.
+// With a project (address /studio/<client>/<project>/brief) the answers start or join a project folder:
+//   <CLIENTS_ROOT>/<CLIENT>/PRO-<CLIENT>-<PROJECT>_<MON><YY>_<NN>/brief.md  + deliverables/ + working/
+//   (NN counts that client's projects started that month; a project with the same name gets later briefs added)
+// Without a project the answers are saved as
 //   <CLIENTS_ROOT>/<CODE>/_inbox/<form>-<date>-<time>.md
 // only if <CLIENTS_ROOT>/<CODE>/ already exists: Enrico makes that folder when he takes a client on, so the folder
 // is the invitation and strangers can't fill his Dropbox. Nothing else is possible through this door.
@@ -44,6 +48,8 @@ export async function inbox(request, env) {
   let job;
   try { job = JSON.parse(await request.text()); } catch { return answer(400, { error: 'bad request' }, origin); }
   const code = String(job.code || '').trim();
+  const project = String(job.project || '').trim().toLowerCase();
+  if (project && !/^[a-z0-9-]{1,40}$/.test(project)) return answer(400, { error: 'bad project' }, origin);
   const form = String(job.form || 'brief').trim().toLowerCase();
   const text = String(job.markdown || '');
   if (!/^[A-Za-z0-9-]{2,40}$/.test(code) || !/^[a-z0-9-]{1,40}$/.test(form)) return answer(400, { error: 'bad code' }, origin);
@@ -61,15 +67,44 @@ export async function inbox(request, env) {
   const m = await meta.json();
   if (m['.tag'] !== 'folder') return answer(404, { error: 'unknown client' }, origin);
 
-  const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);   // 2026-12-03-19-30
-  const path = `${m.path_display}/_inbox/${form}-${stamp}.md`;
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[:T]/g, '-').slice(0, 16);   // 2026-12-03-19-30
+  let path = `${m.path_display}/_inbox/${form}-${stamp}.md`;
+
+  if (project) {
+    const CLIENT = code.toUpperCase(), NAME = project.toUpperCase();
+    const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][now.getUTCMonth()];
+    const YY = String(now.getUTCFullYear()).slice(2);
+    // the client's existing project folders
+    const names = [];
+    let page = await (await api('files/list_folder', { path: m.path_display })).json();
+    for (;;) {
+      for (const e of page.entries || []) if (e['.tag'] === 'folder') names.push(e.name);
+      if (!page.has_more) break;
+      page = await (await api('files/list_folder/continue', { cursor: page.cursor })).json();
+    }
+    const same = names.filter(n => n.toUpperCase().startsWith(`PRO-${CLIENT}-${NAME}_`)).sort();
+    let folder;
+    if (same.length) folder = same[same.length - 1];             // the project exists: add this brief to it
+    else {
+      const n = names.filter(n => new RegExp(`^PRO-${CLIENT}-.+_${MON}${YY}_\\d+$`, 'i').test(n)).length + 1;
+      folder = `PRO-${CLIENT}-${NAME}_${MON}${YY}_${String(n).padStart(2, '0')}`;
+      const base = `${m.path_display}/${folder}`;
+      for (const p of [base, `${base}/deliverables`, `${base}/working`]) {
+        const made = await api('files/create_folder_v2', { path: p, autorename: false });
+        if (!made.ok && made.status !== 409) return answer(502, { error: 'could not make the project folder' }, origin);
+      }
+    }
+    path = `${m.path_display}/${folder}/${same.length ? `${form}-${stamp}` : form}.md`;
+  }
+
   const up = await fetch('https://content.dropboxapi.com/2/files/upload', {
     method: 'POST',
     headers: { authorization: 'Bearer ' + t, 'content-type': 'application/octet-stream',
       'dropbox-api-arg': JSON.stringify({ path, mode: 'add', autorename: true, mute: false })
-        .replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) },
+        .replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) },
     body: new TextEncoder().encode(text),
   });
   if (!up.ok) return answer(502, { error: 'could not save' }, origin);
-  return answer(200, { ok: true }, origin);
+  return answer(200, { ok: true, saved: path.split('/').slice(-2).join('/') }, origin);
 }

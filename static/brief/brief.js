@@ -7,9 +7,15 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var code = (params.get('c') || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+  // the address names client and project: /studio/<client>/<project>/brief  (older: /brief/?c=<client>)
+  var parts = location.pathname.split('/').filter(Boolean);
+  var fromPath = parts[0] === 'studio' && parts.length >= 3;
+  var clean = function (v) { return (v || '').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 40); };
+  var code = clean(fromPath ? decodeURIComponent(parts[1]) : params.get('c'));
+  var project = clean(fromPath ? decodeURIComponent(parts[2]) : params.get('p'));
   var formName = (params.get('f') || 'brief').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'brief';
-  var draftKey = 'brief-draft:' + formName + ':' + (code || 'none');
+  var draftKey = 'brief-draft:' + formName + ':' + (code || 'none') + ':' + (project || '');
+  
   var config = null;
   var form = document.getElementById('form');
 
@@ -246,6 +252,7 @@
       '---',
       'form: ' + y(formName),
       'client: ' + y(code || ''),
+      'project: ' + y(project || ''),
       'name: ' + y(a.name || ''),
       'business: ' + y(a.business || ''),
       'email: ' + y(a.email || ''),
@@ -308,7 +315,7 @@
     var err = document.getElementById('error');
     if (missing) { err.textContent = 'A couple of answers are still needed.'; missing.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     err.textContent = '';
-    var name = formName + '-' + (code || 'answers') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+    var name = formName + '-' + (code || 'answers') + (project ? '-' + project : '') + '-' + new Date().toISOString().slice(0, 10) + '.md';
     var md = toMarkdown(a);
     var btn = form.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Sending…';
     var finish = function (sent) {
@@ -328,12 +335,12 @@
       window.scrollTo(0, 0);
     };
     if (!code) return finish(false);
-    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, markdown: md }) })
+    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, markdown: md }) })
       .then(function (r) { finish(r.ok); })
       .catch(function () { finish(false); });
   }
 
-  fetch('forms/' + formName + '.json', { cache: 'no-cache' })
+  fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (c) {
       config = c;
