@@ -1,44 +1,45 @@
 {
-  "title": "Free 20-minute call",
-  "intro": "A few quick questions so the call is useful from the first minute.",
-  "thanks": "Thank you - I'll email you to find a time.",
-  "background": "#c4bad8",
+  "title": "Hello there!",
+  "intro": "So it seems like we want to work on something together. Would you like to tell me a bit more about what you've got in mind?",
+  "thanks": "Thanks!",
+  "background": "#d9adc8",
   "ink": "#111111",
-  "upload_link": "",
+  "upload_link": "Want to attach something ?",
   "next_url": "",
   "next_label": "",
+  "selector": "",
   "sections": [
     {
-      "heading": "About you",
+      "heading": "[Section]",
       "questions": [
         {
+          "label": "[Name]",
           "id": "name",
           "type": "text",
-          "label": "Your name",
           "required": true
         },
         {
+          "label": "[Email]",
           "id": "email",
           "type": "email",
-          "label": "Email",
           "required": true
         },
         {
+          "label": "[Which one suits you?]",
           "id": "choice",
           "type": "one",
-          "label": "What would you like to talk about?",
           "options": [
-            "A new project",
-            "Your website",
-            "Photos or video",
+            "[Option 1]",
+            "[Option 2]",
+            "[Option 3]",
             "Marketing",
             "Not sure yet"
           ]
         },
         {
+          "label": "[Anything we should know?]",
           "id": "notes",
-          "type": "long",
-          "label": "Anything I should know before we talk?"
+          "type": "long"
         }
       ]
     }
