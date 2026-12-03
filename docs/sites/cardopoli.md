@@ -79,3 +79,12 @@ Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at 
 - Question wording is a stand-in (Claude's, from Enrico's list of services) - Enrico to rewrite in his words.
 - Deliverables stay generic: one `deliverables/` folder per project; Enrico adds subfolders (Photos, Design,
   Files...) when a job needs them, and the deliverables page will show each as a section.
+
+## Client profile + project brief (live 3 Dec 2026, tested)
+Two levels, kept simple: taste lives with the client, job details with the project.
+- `/studio/<client>/profile` - form `profile` (Lilac): you, tone, colours, type, references, what you have.
+  Saved as `/04_CLIENTS/<CLIENT>/profile.md`; an earlier one is renamed `profile-<date>.md`.
+- `/studio/<client>/<project>/brief` - form `brief` (Orange), short: the service choice steers the questions,
+  then project details and references for this job. Saved in the numbered project folder.
+- `/go/start/` (form `start`) stays the first contact for new people, filed in `LEADS/_inbox/`.
+- Wording of all three forms is a stand-in; Enrico to rewrite in /admin/ › Forms.
