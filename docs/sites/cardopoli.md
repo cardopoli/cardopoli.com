@@ -1,6 +1,6 @@
 # cardopoli.com
 
-Enrico's commercial site (photography, art direction, visual marketing). Rebuilt from hugo-site-kit in Dec 2026 on the `rebuild` branch, ready to replace the Tumblr site when the export and theme arrive. The earlier static JSON version is kept on branch `archive/old-static` and in `cardopoli/archive/cardopoli-com/`.
+Enrico's commercial site (photography, art direction, visual marketing). Rebuilt from hugo-site-kit in Dec 2026 (on `main` since 3 Dec), ready to replace the Tumblr site when the export and theme arrive. The earlier static JSON version is kept on branch `archive/old-static` and in `cardopoli/archive/cardopoli-com/`.
 
 ## What's here
 - The kit as it stands on 2 Dec 2026, set up for cardopoli.com (`npm run setup`, name "Cardopoli", section "Work"). Name, email and design are placeholders until Enrico decides.
@@ -14,7 +14,7 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
 - Client pages `/work/<client>/` and the brief inbox worker (see the handover in the project notes).
 
 ## Cut-over checklist (in order)
-1. **Cloudflare build.** Workers & Pages › Create application › GitHub › `cardopoli/cardopoli.com`. Production branch `main`; while testing, preview the `rebuild` branch. Build `npm run build`, deploy `npx wrangler deploy`. A `workers.dev` address appears.
+1. **Cloudflare build.** Workers & Pages › Create application › GitHub › `cardopoli/cardopoli.com`. Production branch `main`. Build `npm run build`, deploy `npx wrangler deploy`. A `workers.dev` address appears.
 2. **Editor sign-in.** Add `cardopoli.com` (and the `workers.dev` address while testing) to `ALLOWED_DOMAINS` on `sveltia-cms-auth` (docs/sign-in.md).
 3. **Old addresses.** Import, then list the Tumblr addresses (API, export, sitemap) and test each against the new site.
 4. **Domain to Cloudflare DNS** (registration can stay at GoDaddy):
@@ -23,4 +23,4 @@ Enrico's commercial site (photography, art direction, visual marketing). Rebuilt
    - Set every record to DNS only (grey cloud) at first, so Tumblr and email keep working unchanged.
    - If DNSSEC is on at GoDaddy, turn it off first.
    - GoDaddy › the domain › DNS › Nameservers › Change › enter my own nameservers › the two Cloudflare gives. Wait for Cloudflare to say Active.
-5. **Switch.** Merge `rebuild` into `main`. Worker › Settings › Domains & Routes › Add › Custom domain › `cardopoli.com` (and `www`). Cloudflare replaces the Tumblr record for that name. Keep Tumblr as a backup.
+5. **Switch.** Worker › Settings › Domains & Routes › Add › Custom domain › `cardopoli.com` (and `www`). Cloudflare replaces the Tumblr record for that name. Keep Tumblr as a backup.
