@@ -1,7 +1,7 @@
 {
-  "title": "[Form title]",
-  "intro": "[One line: what this form is for.]",
-  "thanks": "[Thank-you line.]",
+  "title": "Free 20-minute call",
+  "intro": "A few quick questions so the call is useful from the first minute.",
+  "thanks": "Thank you - pick a time below, or I'll email you to find one.",
   "background": "#c4bad8",
   "ink": "#111111",
   "upload_link": "",
@@ -9,12 +9,37 @@
   "next_label": "",
   "sections": [
     {
-      "heading": "[Section]",
+      "heading": "About you",
       "questions": [
-        { "id": "name", "type": "text", "label": "[Name]", "required": true },
-        { "id": "email", "type": "email", "label": "[Email]", "required": true },
-        { "id": "choice", "type": "one", "label": "[Which one suits you?]", "options": ["[Option 1]", "[Option 2]", "[Option 3]"] },
-        { "id": "notes", "type": "long", "label": "[Anything we should know?]" }
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Your name",
+          "required": true
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "id": "choice",
+          "type": "one",
+          "label": "What would you like to talk about?",
+          "options": [
+            "A new project",
+            "Your website",
+            "Photos or video",
+            "Marketing",
+            "Not sure yet"
+          ]
+        },
+        {
+          "id": "notes",
+          "type": "long",
+          "label": "Anything I should know before we talk?"
+        }
       ]
     }
   ]

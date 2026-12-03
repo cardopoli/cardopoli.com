@@ -1,17 +1,17 @@
 ---
-title: "[Campaign title]"
+title: "Free 20-minute call"
 date: 2026-12-03
 background: "#c4bad8"
 ink: "#111111"
-noindex: true
 outputs: ["html"]
 # steps - each one optional; leave empty to skip it
 form: "example-intake"
-button: "[Button text, e.g. Book your free place]"
+client: "leads"
+button: "Book your call"
 booking_url: ""
 booking_label: ""
 ---
 
-[One or two lines: the offer, who it's for, what happens next.]
+Not sure where to start? A short call, no strings: we look at what you have, what you need and the simplest way to get there.
 
-[Photos go here: add them with the image button; photos one after another sit side by side.]
+(This page is the template for campaigns: duplicate it in /admin/ › Funnels.)

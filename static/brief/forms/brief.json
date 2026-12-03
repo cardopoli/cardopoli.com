@@ -47,6 +47,11 @@
           "required": true
         },
         {
+          "id": "goal",
+          "type": "long",
+          "label": "What would make it a success?"
+        },
+        {
           "id": "who_for",
           "type": "long",
           "label": "Who is it for?"
@@ -65,11 +70,21 @@
             "Events"
           ],
           "other": true
-        },
+        }
+      ]
+    },
+    {
+      "heading": "Time and money",
+      "questions": [
         {
           "id": "deadline",
           "type": "date",
           "label": "When do you need it by?"
+        },
+        {
+          "id": "dates",
+          "type": "long",
+          "label": "Any fixed dates? Launch, event, shoot day..."
         },
         {
           "id": "budget",
@@ -328,19 +343,29 @@
       "heading": "For this project",
       "questions": [
         {
+          "id": "must",
+          "type": "long",
+          "label": "Must-haves"
+        },
+        {
+          "id": "off_limits",
+          "type": "long",
+          "label": "Anything off-limits?"
+        },
+        {
           "id": "references",
           "type": "links",
           "label": "References for this job only, and why"
         },
         {
-          "id": "notes",
-          "type": "long",
-          "label": "Anything else I should know?"
-        },
-        {
           "id": "files",
           "type": "upload",
           "label": "Send files"
+        },
+        {
+          "id": "notes",
+          "type": "long",
+          "label": "Anything else I should know?"
         }
       ]
     }

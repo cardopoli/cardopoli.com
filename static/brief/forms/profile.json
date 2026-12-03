@@ -37,11 +37,27 @@
           "id": "sign_off",
           "type": "text",
           "label": "Who signs off the work?"
-        },
+        }
+      ]
+    },
+    {
+      "heading": "What you do",
+      "questions": [
         {
           "id": "about",
           "type": "long",
-          "label": "In a few lines: what you do and who it's for"
+          "label": "In a few lines: what you do",
+          "required": true
+        },
+        {
+          "id": "audience",
+          "type": "long",
+          "label": "Who are your people? Who do you want to reach?"
+        },
+        {
+          "id": "different",
+          "type": "long",
+          "label": "What makes you different from others doing the same?"
         }
       ]
     },
@@ -177,6 +193,11 @@
           "label": "Links you like, and why"
         },
         {
+          "id": "admire",
+          "type": "long",
+          "label": "Brands, people or places whose look you admire"
+        },
+        {
           "id": "dislikes",
           "type": "long",
           "label": "Anything you don't want?"
@@ -195,6 +216,32 @@
           "id": "files",
           "type": "upload",
           "label": "Send files"
+        }
+      ]
+    },
+    {
+      "heading": "Working together",
+      "questions": [
+        {
+          "id": "contact",
+          "type": "one",
+          "label": "Best way to reach you",
+          "options": [
+            "Email",
+            "Phone",
+            "WhatsApp",
+            "Video call"
+          ]
+        },
+        {
+          "id": "phone",
+          "type": "text",
+          "label": "Phone number"
+        },
+        {
+          "id": "notes",
+          "type": "long",
+          "label": "Anything else I should know about working with you?"
         }
       ]
     }
