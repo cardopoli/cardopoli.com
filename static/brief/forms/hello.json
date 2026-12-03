@@ -1,32 +1,39 @@
 {
   "title": "Hello there!",
   "intro": "So it seems like we want to work on something together. Would you like to tell me a bit more about what you've got in mind?",
-  "thanks": "Thanks!",
+  "thanks": "I'll be in touch as soon as I'll see your message (hopefully soon!).\n\nE.",
   "background": "#d9adc8",
   "ink": "#111111",
-  "upload_link": "",
+  "upload_link": "https://www.dropbox.com/request/r11jf1m80aq07q1ulea8",
   "next_url": "",
   "next_label": "",
+  "selector": "",
   "sections": [
     {
       "heading": "About you",
       "questions": [
         {
+          "label": "Your name",
           "id": "name",
           "type": "text",
-          "label": "Your name",
-          "required": true
+          "hint": "",
+          "required": true,
+          "max": null,
+          "sample": ""
         },
         {
+          "label": "Email",
           "id": "email",
           "type": "email",
-          "label": "Email",
-          "required": true
+          "hint": "",
+          "required": true,
+          "max": null,
+          "sample": ""
         },
         {
+          "label": "What would you like to talk about?",
           "id": "choice",
           "type": "one",
-          "label": "What would you like to talk about?",
           "options": [
             "A new project",
             "Your website",
@@ -36,14 +43,14 @@
           ]
         },
         {
+          "label": "Anything I should know before we talk?",
           "id": "notes",
-          "type": "long",
-          "label": "Anything I should know before we talk?"
+          "type": "long"
         },
         {
+          "label": "Want to attach something?",
           "id": "files",
-          "type": "upload",
-          "label": "Want to attach something?"
+          "type": "upload"
         }
       ]
     }
