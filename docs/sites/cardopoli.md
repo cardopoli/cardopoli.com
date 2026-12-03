@@ -88,3 +88,8 @@ Two levels, kept simple: taste lives with the client, job details with the proje
   then project details and references for this job. Saved in the numbered project folder.
 - `/go/start/` (form `start`) stays the first contact for new people, filed in `LEADS/_inbox/`.
 - Wording of all three forms is a stand-in; Enrico to rewrite in /admin/ › Forms.
+
+## Alert email (built 3 Dec 2026, waiting on the Brevo key)
+Every saved form sends an email to `ALERT_TO` (info@cardopoli.com): who, business, what they need, their email
+(reply goes straight to them), where it's saved and a Dropbox link. Brevo transactional API from `src/inbox.js`.
+Needs the secret `BREVO_API_KEY` on the cardopoli worker and `ALERT_FROM` verified as a sender in Brevo.

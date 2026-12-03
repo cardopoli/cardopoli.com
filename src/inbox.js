@@ -16,6 +16,39 @@
 // and, optionally, the variable CLIENTS_ROOT (default "/Clients").
 
 const MAX_BYTES = 200 * 1024;
+
+// An email to Enrico when something lands (Brevo transactional email). Does nothing until BREVO_API_KEY is set.
+// ALERT_TO and ALERT_FROM are in wrangler.jsonc; ALERT_FROM must be a verified sender in Brevo.
+async function alert(env, saved, text, form) {
+  if (!env.BREVO_API_KEY) return;
+  const field = k => ((text.match(new RegExp('^' + k + ': "(.*)"$', 'm')) || [])[1] || '').replace(/\\"/g, '"');
+  const who = field('name') || 'Someone';
+  const what = field('business');
+  const email = field('email');
+  const needs = (text.match(/^needs: (\[.*\])$/m) || [])[1];
+  const kind = { start: 'New lead', profile: 'Profile', brief: 'Project brief' }[form] || 'Form: ' + form;
+  const lines = [
+    `${kind} from ${who}${what ? ' (' + what + ')' : ''}.`,
+    needs && needs !== '[]' ? 'Needs: ' + JSON.parse(needs).join(', ') : '',
+    email ? 'Email: ' + email : '',
+    '',
+    'Saved in Dropbox: ' + saved,
+    'Open: https://www.dropbox.com/home' + encodeURI(saved.split('/').slice(0, -1).join('/')),
+  ].filter((l, i) => l || i === 3);
+  try {
+    await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'cardopoli.com', email: env.ALERT_FROM || 'info@cardopoli.com' },
+        to: [{ email: env.ALERT_TO || 'info@cardopoli.com' }],
+        replyTo: email ? { email } : undefined,
+        subject: `${kind}: ${who}${what ? ' - ' + what : ''}`,
+        textContent: lines.join('\n'),
+      }),
+    });
+  } catch (e) { /* the answers are saved either way */ }
+}
 let token = null, tokenUntil = 0;
 
 async function accessToken(env) {
@@ -82,6 +115,7 @@ export async function inbox(request, env) {
       body: new TextEncoder().encode(text),
     });
     if (!upL.ok) return answer(502, { error: 'could not save' }, origin);
+    await alert(env, pathL, text, form);
     return answer(200, { ok: true, saved: 'LEADS/_inbox/' + pathL.split('/').pop() }, origin);
   }
 
@@ -134,5 +168,6 @@ export async function inbox(request, env) {
     body: new TextEncoder().encode(text),
   });
   if (!up.ok) return answer(502, { error: 'could not save' }, origin);
+  await alert(env, path, text, form);
   return answer(200, { ok: true, saved: path.split('/').slice(-2).join('/') }, origin);
 }

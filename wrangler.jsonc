@@ -15,7 +15,7 @@
   },
   "observability": { "enabled": true },
   // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
-  "vars": { "CLIENTS_ROOT": "/04_CLIENTS" },
+  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_TO": "info@cardopoli.com", "ALERT_FROM": "info@cardopoli.com" },
   // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
   "keep_vars": true,
   // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.
