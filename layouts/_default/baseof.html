@@ -16,7 +16,7 @@
   <meta name="theme-color" content="{{ block "themecolour" . }}#ffffff{{ end }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
   {{ partial "design.html" . }}
-  <link rel="stylesheet" href="{{ "css/cardopoli.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/cardopoli.css" | relURL }}?v={{ now.Unix }}">
   {{- $embeds := and .RawContent (findRE `dbx-gallery|audio-playlist|gallery url|twt-|audio-track` .RawContent 1) -}}
   {{- if $embeds }}
   <link rel="stylesheet" href="{{ "css/embeds.css" | relURL }}">
