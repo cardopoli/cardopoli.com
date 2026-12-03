@@ -1,4 +1,6 @@
-/* Brief page: builds a form from forms/<name>.json (?f=<name>, default 'brief') and turns the answers into a .md file.
+/* Brief page: builds a form from forms/<name>.json. On Send, answers with a client code go to /inbox (filed in
+   that client's Dropbox folder); otherwise, or if that fails, the visitor gets the .md file to email.
+   Old notes: builds a form from forms/<name>.json (?f=<name>, default 'brief') and turns the answers into a .md file.
    One page, many forms: each form is a JSON file edited in Sveltia (Forms).
    Step 1: "Send" saves brief.md to the client's computer. Step 2 will post it to the inbox worker. */
 (function () {
@@ -307,18 +309,28 @@
     if (missing) { err.textContent = 'A couple of answers are still needed.'; missing.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     err.textContent = '';
     var name = formName + '-' + (code || 'answers') + '-' + new Date().toISOString().slice(0, 10) + '.md';
-    download(toMarkdown(a), name);
-    form.hidden = true;
-    document.getElementById('thanks').textContent = config.thanks || '';
-    // optional next step (e.g. booking): from the campaign link (?next=) or the form's own next_url
-    var nextUrl = params.get('next') || config.next_url || '';
-    if (/^https?:\/\//.test(nextUrl)) {
-      var a = el('a', { href: nextUrl, class: 'next-step', text: (params.get('nextlabel') || config.next_label || 'Next step') + ' →' });
-      document.getElementById('done').appendChild(el('p', null, [a]));
-    }
-    document.getElementById('filename').textContent = name;
-    document.getElementById('done').hidden = false;
-    window.scrollTo(0, 0);
+    var md = toMarkdown(a);
+    var btn = form.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Sending…';
+    var finish = function (sent) {
+      if (!sent) download(md, name);   // no inbox (or no client code): they keep a copy to send by email
+      form.hidden = true;
+      document.getElementById('thanks').textContent = config.thanks || '';
+      document.getElementById('filename').textContent = name;
+      document.getElementById('saved').hidden = sent;
+      // optional next step (e.g. booking): from the campaign link (?next=) or the form's own next_url
+      var nextUrl = params.get('next') || config.next_url || '';
+      if (/^https?:\/\//.test(nextUrl)) {
+        var link = el('a', { href: nextUrl, class: 'next-step', text: (params.get('nextlabel') || config.next_label || 'Next step') + ' →' });
+        document.getElementById('done').appendChild(el('p', null, [link]));
+      }
+      document.getElementById('done').hidden = false;
+      try { localStorage.removeItem(draftKey); } catch (e) {}
+      window.scrollTo(0, 0);
+    };
+    if (!code) return finish(false);
+    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, markdown: md }) })
+      .then(function (r) { finish(r.ok); })
+      .catch(function () { finish(false); });
   }
 
   fetch('forms/' + formName + '.json', { cache: 'no-cache' })

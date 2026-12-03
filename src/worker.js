@@ -13,6 +13,9 @@
 //   /pdf/<entry>.pdf                 - every entry's PDF, at a clean address. The real source (upload,
 //                                      Dropbox link, /files/ or another link) is looked up in /_pdf-map.json,
 //                                      which visitors can't open, so the Dropbox address never reaches the browser.
+//   /inbox (POST)                    - files a sent form into Clients/<code>/_inbox/ in Dropbox (src/inbox.js).
+
+import { inbox } from './inbox.js';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -126,6 +129,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === '/inbox') return await inbox(request, env);
       if (url.pathname === '/dropbox-api') {
         if (request.method !== 'POST') return new Response('POST only', { status: 405 });
         return await dropboxApi(request, env);

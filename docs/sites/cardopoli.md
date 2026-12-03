@@ -53,3 +53,11 @@ Dropbox is the system; the site is a window onto it. Enrico keeps working in Dro
 - **Enrico's one-off set-up:** a Dropbox app with write access (walk-through next session).
 - **Login (agreed):** client pages behind an email code (Cloudflare Access, one-time PIN), once the domain is on
   Cloudflare; files also shared by email in Dropbox. Full plan: hugo-site-kit docs/client-projects.md.
+
+## Inbox (built 3 Dec 2026, waiting on the Dropbox app)
+- `src/inbox.js`, route `/inbox` (POST): a form sent with a client code (`?c=`) is saved as
+  `<CLIENTS_ROOT>/<CODE>/_inbox/<form>-<date-time>.md`, only if that client folder already exists.
+- Secrets on the `cardopoli` worker: `INBOX_APP_KEY`, `INBOX_APP_SECRET`, `INBOX_REFRESH_TOKEN` (own Dropbox app:
+  Scoped, Full Dropbox; files.metadata.read, files.content.read, files.content.write, sharing.read, sharing.write).
+  Optional variable `CLIENTS_ROOT` (default `/Clients`).
+- Without a code, or if the inbox fails, the visitor gets the .md file and is asked to email it to info@cardopoli.com.
