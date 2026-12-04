@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Studio</title>
+<title>Tools</title>
 <style>
 :root {
   --paper:#f7f5f0; --card:#fff; --ink:#111; --muted:#8c8880; --rule:#d6d2ca;
@@ -187,7 +187,7 @@ table.ref code { background:var(--shade); padding:2px 5px; font-size:10px; }
 <body>
 
 <div class="bar">
-  <div class="brand"><span id="brandName">TWT</span> <em>/ Studio</em></div>
+  <div class="brand"><span id="brandName">TWT</span> <em>/ Tools</em></div>
   <div class="bar-sp"></div>
   <button class="icon-btn" id="themeBtn" type="button">Dark</button>
 </div>
@@ -597,11 +597,11 @@ var NO_OUTPUT = { colour:1, type:1, ref:1 };
 
 /* ============ PER-SITE SETTINGS ============
    This file is the same on every site. What changes lives in studio.json next to it
-   (edited in Sveltia under Settings > Studio): the name, which tabs show, the accent
+   (edited in Sveltia under Settings > Tools): the name, which tabs show, the accent
    colour and the swatches in Colour. No studio.json = TWT defaults, every tab. */
 function applySettings(c) {
   if (!c || typeof c !== 'object') return;
-  if (c.name) { $('brandName').textContent = c.name; document.title = c.name + ' · Studio'; }
+  if (c.name) { $('brandName').textContent = c.name; document.title = c.name + ' · Tools'; }
   if (c.tabs && c.tabs.length) {
     var keep = {}; c.tabs.forEach(function (k) { keep[k] = 1; });
     TOOLS = TOOLS.map(function (g) { return [g[0], g[1].filter(function (t) { return keep[t[0]]; })]; })

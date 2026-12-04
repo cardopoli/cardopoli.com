@@ -241,9 +241,9 @@ collections:
               - { name: deliverables, label: Deliverables, widget: text }
               - { name: projects, label: All their projects, widget: text }
       - name: studio
-        label: Studio
+        label: Tools
         file: static/tools/studio.json
-        description: Which tabs the Studio (/tools/studio.html) shows, its name and colours
+        description: Which tabs Tools (/tools/studio.html - embeds, QR codes, colours, type) shows, its name and colours
         fields:
           - { name: name, label: Name in the top bar, widget: string }
           - name: tabs

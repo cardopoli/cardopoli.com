@@ -10,7 +10,7 @@ disableKinds = ["taxonomy", "term"]
   section_label = "Work"        # what the main section is called in links (Work, Catalogue, Projects...)
   more_label = "More"           # heading for the related entries under each entry
 
-  # used by the reader, /manage/ and the Studio
+  # used by the reader, /manage/ and Tools (/tools/studio.html)
   [params.kit]
     repo = "cardopoli/cardopoli.com"
     forge = "github"
@@ -23,7 +23,7 @@ disableKinds = ["taxonomy", "term"]
     # The shared one already works for any folder in Enrico's Dropbox; your own site worker's /dropbox-api works too.
     dropbox_proxy = "https://dropbox-proxy.cardopoli.workers.dev"
     [params.kit.tools]
-      studio = ["Studio", "Embeds, QR codes, ISBN barcodes, colours and type."]
+      studio = ["Tools", "Embeds, QR codes, ISBN barcodes, colours and type."]
 
 # the menu at the top of every page
 [[menus.main]]

@@ -1,5 +1,5 @@
 ---
-title: "More info h ere."
+title: "This Was Tomorrow - book"
 date: 2026-01-02T17:59:00
 projects: ["personal"]
 tags: ["personal", "this was tomorrow", "judith martin", "RIBA", "PORTO", "Exhibition"]
@@ -24,3 +24,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![](10.jpg)
 ![](11.jpg)
 ![](12.jpg)
+
+More info [here](https://enricopolicardo.com/this-was-tomorrow/).

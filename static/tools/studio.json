@@ -1,11 +1,37 @@
 {
-  "name": "CARD",
-  "tabs": ["image", "audio", "playlist", "video", "gallery", "iframe", "qr", "isbn", "colour", "css", "type"],
+  "name": "cardopoli",
+  "tabs": [
+    "image",
+    "audio",
+    "playlist",
+    "video",
+    "gallery",
+    "iframe",
+    "qr",
+    "isbn",
+    "colour",
+    "css",
+    "type"
+  ],
   "accent": "#2f6b3a",
   "accent_dark": "#8fd19e",
   "dropbox_proxy": "/dropbox-api",
   "palette": [
-    { "colour": "#1c1c1a", "name": "Text" }, { "colour": "#ece8df", "name": "Paper" },
-    { "colour": "#ffffff", "name": "White" }, { "colour": "#000000", "name": "Black" }
+    {
+      "colour": "#1c1c1a",
+      "name": "Text"
+    },
+    {
+      "colour": "#ece8df",
+      "name": "Paper"
+    },
+    {
+      "colour": "#ffffff",
+      "name": "White"
+    },
+    {
+      "colour": "#000000",
+      "name": "Black"
+    }
   ]
 }

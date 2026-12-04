@@ -52,6 +52,7 @@ export function page(title, body, extraHead = '') {
 .st-grid li[hidden]{display:none}
 .st-grid button{display:block;width:100%;padding:0;border:0;cursor:zoom-in;background:var(--cp-soft);border-radius:3px;overflow:hidden;aspect-ratio:1}
 .st-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .2s}.st-grid button:hover img{opacity:.85}
+.st-zipbtn{display:inline-block;font-size:12px;letter-spacing:0;text-transform:none;padding:6px 12px;border-radius:999px;border:1px solid #ddd;color:var(--cp-ink)}
 .st-more{margin:16px 0 0;font:inherit;font-size:14px;background:none;border:1px solid #ddd;border-radius:999px;padding:8px 18px;cursor:pointer}.st-more:hover{border-color:var(--cp-ink)}
 .st-name{font-size:12px;color:var(--cp-dim)}
 @media(max-width:1000px){.st-grid{grid-template-columns:repeat(4,1fr)}}@media(max-width:600px){.st-grid{grid-template-columns:repeat(3,1fr);gap:4px}}
@@ -69,7 +70,7 @@ export function page(title, body, extraHead = '') {
 .st-list span{color:var(--cp-dim)}.st-list .st-t{color:var(--cp-ink)}.st-t small{display:block;font-size:12px;color:var(--cp-dim);margin-top:2px}
 .st-crumb{font-size:13px;color:var(--cp-dim);margin:0 0 10px}.st-crumb a:hover{color:var(--cp-ink)}.st-empty{color:var(--cp-dim)}
 </style></head><body class="calm"><header class="cp-head"><a class="cp-logo" href="/">cardopoli<span class="cp-cursor" aria-hidden="true">_</span></a></header>
-<main class="st-wrap">${body}</main>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+<main class="st-wrap">${body}</main><script src="/js/palette.js" defer></script>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 const SHOW = 36;   // pictures shown per section before "Show more"
 const VIEWER = `<div class="st-view" role="dialog" aria-label="Picture viewer"><button class="x" aria-label="Close">×</button><button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button><figure><img alt=""></figure><div class="st-bar"><span class="n"></span><span><span class="c"></span> · <a class="d" href="">Download</a></span></div></div>
@@ -159,7 +160,7 @@ export async function studio(request, env, url) {
   const body = order.map((sec, n) => {
     const list = sections.get(sec).sort((a, b) => a.rel.localeCompare(b.rel));
     const imgs = list.filter(f => IMG.test(f.name)), vids = list.filter(f => VID.test(f.name)), rest = list.filter(f => !IMG.test(f.name) && !VID.test(f.name));
-    const zipLink = sec && list.length > 1 ? `<a class="st-dl" href="${zip(sec)}">Download all (zip)</a>` : '';
+    const zipLink = sec && list.length > 1 ? `<a class="st-zipbtn" href="${zip(sec)}">Download all (zip)</a>` : '';
     return `<section class="st-sec" id="s${n}"><h2>${esc(sec || 'Files')}${zipLink}</h2>
       ${imgs.length ? `<ul class="st-grid">${imgs.map((f, k) => `<li${k >= SHOW ? ' hidden' : ''}><button data-big="${href(f.rel)}?v=big" data-file="${href(f.rel)}" data-name="${esc(f.name)}" aria-label="${esc(f.name)}"><img src="${href(f.rel)}?v=thumb" alt="" loading="lazy"></button></li>`).join('')}</ul>${imgs.length > SHOW ? `<button class="st-more">Show more (${imgs.length - SHOW})</button>` : ''}` : ''}
       ${vids.length ? `<div class="st-vid">${vids.map(f => `<video controls playsinline preload="metadata" src="${href(f.rel)}"></video><p class="st-name">${esc(f.name)} · <a class="st-dl" href="${href(f.rel)}">Download</a></p>`).join('')}</div>` : ''}
@@ -168,7 +169,7 @@ export async function studio(request, env, url) {
   }).join('');
   const count = list => { const p = list.filter(f => IMG.test(f.name)).length, v = list.filter(f => VID.test(f.name)).length, o = list.length - p - v;
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
-  const jump = order.length > 1 ? `<nav class="st-jump">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}${files.length > 1 ? `<a href="${zip('')}">Download everything (zip)</a>` : ''}</nav>` : '';
+  const jump = order.length > 1 ? `<nav class="st-jump">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}${files.length > 1 ? `<a class="st-zipbtn" href="${zip('')}">Download everything (zip)</a>` : ''}</nav>` : '';
   return page(proj.title, `<div class="st-head"><p class="st-crumb"><a href="${base}">${esc(cname)}</a> › ${esc(proj.title)}</p><h1>${esc(proj.title)}</h1>
     <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p></div>
     ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}`);
