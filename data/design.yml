@@ -1,6 +1,6 @@
 # cardopoli.com: the look lives in static/css/cardopoli.css (white for photos, amber for the loud pages).
 # These settings still feed the kit's fonts and colours underneath.
-background: '#ffffff'
+background: '#fcfcfc'
 text: '#111111'
 title_font: Gilda Display
 title_google: 'Inter Tight'

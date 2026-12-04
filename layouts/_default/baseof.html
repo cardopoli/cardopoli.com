@@ -15,7 +15,7 @@
   {{- with partial "cover.html" (dict "page" . "width" 1200) }}<meta property="og:image" content="{{ .Permalink }}"><meta name="twitter:card" content="summary_large_image">{{ end }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
   {{- /* page colours: a page or post can pick a Background and Text colour from the palette in the editor */ -}}
-  {{- $bg := .Params.background | default "#ffffff" -}}{{- $ink := .Params.ink | default "#111111" -}}
+  {{- $bg := .Params.background | default "#fcfcfc" -}}{{- $ink := .Params.ink | default "#111111" -}}
   <meta name="theme-color" content="{{ $bg }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
   {{ partial "design.html" . }}

@@ -5,7 +5,9 @@
 {{ with $tags }}
 <nav class="cp-tags" aria-label="Filter">
   <a href="?" data-tag="">All</a>
-  {{- range . }}<a href="?tag={{ urlize . }}" data-tag="{{ urlize . }}">{{ . }}</a>{{ end }}
+  {{- /* each filter wears a colour from the cardopoli palette, in turn; the chosen one goes black */ -}}
+  {{- $pal := slice "#ff6b1a" "#b1b4dc" "#d9adc8" "#c4bad8" "#c99fe6" "#c85028" -}}
+  {{- range $i, $t := . }}{{ $c := index $pal (mod $i (len $pal)) }}<a href="?tag={{ urlize $t }}" data-tag="{{ urlize $t }}" style="--pill: {{ $c | safeCSS }}"{{ if eq $c "#c85028" }} class="on-dark"{{ end }}>{{ $t }}</a>{{ end }}
 </nav>
 {{ end }}
 {{ if $pages }}

@@ -4,7 +4,7 @@
    Loaded after the kit's site.css and design settings, so it wins. Old Tumblr theme for reference: docs/tumblr-theme/. */
 
 :root {
-  --cp-paper: #ffffff;
+  --cp-paper: #fcfcfc;   /* the opener GIF's own background (Dec 2026) */
   --cp-ink: #111111;
   --cp-dim: #8a8a8a;
   --cp-soft: #f3f3f1;
@@ -33,10 +33,11 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-empty { color: var(--cp-dim); padding: 20vh 0; text-align: center; }
 
 /* filter buttons */
-.cp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 28px; }
-.cp-tags a { padding: 5px 14px; border-radius: 999px; background: var(--cp-soft); color: var(--cp-dim); transition: background .3s, color .3s; }
-.cp-tags a:hover { color: var(--cp-ink); }
-.cp-tags a[aria-current] { background: var(--cp-ink); color: var(--cp-paper); }
+.cp-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 28px; }
+.cp-tags a { padding: 5px 14px; border-radius: 999px; background: var(--pill, var(--cp-soft)); color: #111; transition: filter .2s, background .3s, color .3s; }
+.cp-tags a:hover { filter: brightness(.93); }
+.cp-tags a.on-dark { color: #fff; }
+.cp-tags a[aria-current] { background: var(--cp-ink); color: var(--cp-paper); filter: none; }
 
 /* the grid: masonry by columns, each photo at its own shape */
 .cp-grid { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: var(--cp-gap); }
@@ -67,7 +68,7 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-gallery .plate:hover img { opacity: .88; }
 @media (max-width: 900px) { .cp-gallery.nmany, .cp-gallery.n3, .cp-gallery.n5 { columns: 2; } }
 @media (max-width: 560px) { .cp-gallery { columns: 1 !important; } }
-.cp-view { position: fixed; inset: 0; z-index: 80; background: #fff; display: flex; flex-direction: column; }
+.cp-view { position: fixed; inset: 0; z-index: 80; background: var(--cp-paper); display: flex; flex-direction: column; }
 .cp-view[hidden] { display: none; }
 .cp-view figure { flex: 1; min-height: 0; margin: 0; display: flex; align-items: center; justify-content: center; padding: 52px 64px 8px; cursor: zoom-out; }
 .cp-view img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: default; }
