@@ -18,6 +18,8 @@
   "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_TO": "info@cardopoli.com", "ALERT_FROM": "info@cardopoli.com" },
   // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
   "keep_vars": true,
+  // the real address (4 Dec 2026): Cloudflare makes the DNS records for these itself; www forwards to cardopoli.com (src/worker.js)
+  "routes": [ { "pattern": "cardopoli.com", "custom_domain": true }, { "pattern": "www.cardopoli.com", "custom_domain": true } ],
   // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.
   // Files you upload to it appear at /files/<name>. See docs/storage.md.
   // "r2_buckets": [{ "binding": "FILES", "bucket_name": "cardopoli-files" }]

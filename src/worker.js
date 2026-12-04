@@ -139,6 +139,8 @@ export default {
       // /studio/<client> and /studio/<client>/<project>: the client's projects and deliverables (src/studio.js)
       // Enrico's own browser also gets a navigation bar on these pages (src/owner.js)
       if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) return await withBar(await studio(request, env, url), request, env);
+      // www.cardopoli.com -> cardopoli.com, same page
+      if (url.hostname === 'www.cardopoli.com') { url.hostname = 'cardopoli.com'; return Response.redirect(url.toString(), 301); }
       // the back-end pages also get Enrico's bar (Post manager, Tools, website admin), only in his own browser
       if (/^\/(manage|tools|admin)(\/|$)/.test(url.pathname)) return await withBar(await env.ASSETS.fetch(request), request, env);
       if (url.pathname === '/dropbox-api') {
