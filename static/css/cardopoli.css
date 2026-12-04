@@ -128,3 +128,27 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-down { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--cp-ink); opacity: .7; padding: 8px; }
 .cp-down:hover { opacity: 1; }
 #work { scroll-margin-top: 16px; }
+
+/* post layout (Dec 2026): a quiet panel on the left like enricopolicardo.com, photos on the right.
+   Without text the panel is just the title line and the photos take the width. */
+.cp-post { max-width: 1320px; display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 40px; align-items: start; }
+.cp-post:not(.has-text) { grid-template-columns: 1fr; gap: 0; }
+.cp-side { position: sticky; top: 16px; font-size: 13px; line-height: 1.5; max-height: calc(100svh - 32px); overflow: auto; }
+.cp-post:not(.has-text) .cp-side { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 20px; max-height: none; }
+.cp-post:not(.has-text) .cp-side .cp-close { margin: 0 0 0 auto; }
+.cp-side h1 { font: 500 15px/1.35 var(--cp-font); margin: 0 0 4px; }
+.cp-side .cp-sub { margin: 0 0 4px; color: var(--cp-dim); }
+.cp-meta { margin: 0 0 16px; color: var(--cp-dim); font-size: 12px; text-transform: capitalize; }
+.cp-post:not(.has-text) .cp-meta { margin: 0; }
+.cp-meta a { color: var(--cp-dim); }
+.cp-meta a:hover { color: var(--cp-ink); }
+.cp-side .cp-body { font-size: 13px; }
+.cp-side .cp-body > p { max-width: none; margin: 0 0 .9em; }
+.cp-side .cp-close { display: inline-block; margin-top: 16px; font-size: 12px; }
+.cp-gallery.c1 { columns: 1; } .cp-gallery.c2 { columns: 2; } .cp-gallery.c3 { columns: 3; }
+@media (max-width: 860px) {
+  .cp-post, .cp-post.has-text { grid-template-columns: 1fr; gap: 0; }
+  .cp-side, .cp-post.has-text .cp-side { position: static; max-height: none; margin: 0 0 20px; }
+  .cp-post.has-text .cp-main { order: 2; }
+  .cp-gallery.c3 { columns: 2; }
+}

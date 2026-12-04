@@ -44,6 +44,7 @@ collections:
       - { name: subtitle, label: Subtitle, widget: string, required: false, hint: "e.g. the client" }
       - { name: date, label: Date, widget: datetime, time_format: false, date_format: "D MMM YYYY", hint: "Sets the order: newest first." }
       - { name: cover, label: Cover photo, widget: image, required: false, hint: "Shown in the grid. Leave empty and the first photo in the post is used." }
+      - { name: columns, label: Photos per row, widget: select, options: [{ label: "Automatic", value: "" }, { label: "1 (one under the other, full width)", value: "1" }, { label: "2", value: "2" }, { label: "3", value: "3" }], required: false, default: "", hint: "How the post's photos sit in its mosaic. Automatic: 1 photo full width, 2 or 4 in two columns, more in three." }
       - { name: projects, label: Projects, widget: list, required: false, hint: "Groups posts; also usable as a filter button." }
       - { name: tags, label: Tags, widget: list, required: false }
       - { name: background, label: Page colour, widget: select, options: [{ label: "White", value: "#ffffff" }, { label: "Orange", value: "#ff6b1a" }, { label: "Rust", value: "#c85028" }, { label: "Lavender", value: "#b1b4dc" }, { label: "Lilac", value: "#c4bad8" }, { label: "Violet", value: "#c99fe6" }, { label: "Rose", value: "#d9adc8" }], required: false, hint: "From the cardopoli palette (edit the list in static/admin/config.yml)." }

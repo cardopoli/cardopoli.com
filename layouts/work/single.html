@@ -6,20 +6,26 @@
 {{- $text := replaceRE `<a class="plate"[^>]*>[\s\S]*?</a>` "" $c -}}
 {{- $text = replaceRE `<p>(\s|<br\s*/?>)*</p>` "" $text -}}
 {{- $n := len $plates -}}
-<article class="cp-post">
-  <header class="cp-post-head">
-    <div>{{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}</div>
+{{- $cols := .Params.columns | default "" | string -}}
+{{- $auto := cond (gt $n 5) "many" (string $n) -}}
+{{- $text = trim $text " \n" -}}
+{{- $projects := .Params.projects | default slice -}}
+<article class="cp-post{{ if $text }} has-text{{ end }}">
+  {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, date, text, credits) and the photos on the right */ -}}
+  <aside class="cp-side">
+    {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
+    <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}{{ if $projects }} · {{ end }}{{ .Date.Format "Jan 2006" }}</p>
+    {{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}
     <a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a>
-  </header>
-  {{ with $plates }}<div class="cp-gallery n{{ cond (gt $n 5) "many" (string $n) }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
-  {{ with trim $text " \n" }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}
-  {{- $t := (.Params.projects | default slice) | append (.Params.tags | default slice) | uniq }}
-  {{ with $t }}<p class="cp-post-tags">{{ range . }}<a href="{{ "/" | relURL }}?tag={{ urlize . }}">{{ . }}</a>{{ end }}</p>{{ end }}
-  <nav class="cp-pager" aria-label="More">
-    {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
-    <a class="all" href="{{ "/" | relURL }}">All work</a>
-    {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title | default "Next" }} →</a>{{ else }}<span></span>{{ end }}
-  </nav>
+  </aside>
+  <div class="cp-main">
+    {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    <nav class="cp-pager" aria-label="More">
+      {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
+      <a class="all" href="{{ "/" | relURL }}">All work</a>
+      {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title | default "Next" }} →</a>{{ else }}<span></span>{{ end }}
+    </nav>
+  </div>
 </article>
 {{ if $plates }}
 <div class="cp-view" role="dialog" aria-label="Photo viewer" hidden>
