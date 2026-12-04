@@ -3,7 +3,7 @@
   SITE KIT - editing dashboard at /manage/. Hugo works out everything at build
   time (pages, the layout each uses, Sveltia links, files), so it is always as
   current as the live site. Recent changes (and on GitHub, build status) are
-  read live from the repository's public API - the repo must be public for that.
+  read live from the repository (a private repo needs the Sveltia sign-in in the same browser).
 */ -}}
 {{- /* set these in hugo.toml under [params.kit] - see the kit README */ -}}
 {{- $kit := site.Params.kit | default dict -}}
@@ -137,7 +137,7 @@
       .status .label { display: none; }
     }
   </style>
-  <link rel="stylesheet" href="/css/backend.css"><script src="/js/palette.js" defer></script>
+  <link rel="stylesheet" href="/css/backend.css"><script src="/js/backend.js" defer></script>
 </head>
 <body data-tool="overview">
 <div class="wrap">
@@ -158,16 +158,28 @@
       <span class="what">Pages, entries, images, PDFs, colours and fonts.</span>
       <span class="go mono">Open editor →</span>
     </a>
+    {{- /* the back-end tools this site has: static/backend.json (the same list the black bar and the Sveltia pill use) */}}
+    {{- $be := dict }}{{ if fileExists "static/backend.json" }}{{ $be = readFile "static/backend.json" | transform.Unmarshal }}{{ end }}
+    {{- $on := $be.tools | default (slice "posts" "overview" "tools") }}
+    {{- if in $on "posts" }}
     <a class="tool" href="/admin/manage/">
       <span class="name">Posts</span>
-      <span class="what">Titles, filters, tags, hide and show, order on the homepage - many posts at once.</span>
+      <span class="what">{{ $be.posts_line | default "Titles, tags, hide and show, order - many posts at once." }}</span>
       <span class="go mono">Open →</span>
     </a>
+    {{- end }}{{ if in $on "design" }}
+    <a class="tool" href="/admin/design/">
+      <span class="name">Design</span>
+      <span class="what">Type, spacing, grid and colours of the site, with a live preview.</span>
+      <span class="go mono">Open →</span>
+    </a>
+    {{- end }}{{ if $be.clients }}
     <a class="tool" href="/studio/links">
       <span class="name">Clients</span>
       <span class="what">Clients, projects, profile and brief forms, deliverables, links to send.</span>
       <span class="go mono">Open →</span>
     </a>
+    {{- end }}
     {{- if fileExists "static/tools" }}{{ range os.ReadDir "static/tools" }}
       {{- if and (strings.HasSuffix .Name ".html") (not (findRE `_old|_backup` .Name)) }}
         {{- $key := strings.TrimSuffix ".html" .Name }}
@@ -273,7 +285,9 @@
 <script>
 (function () {
   var API = '{{ $api }}', FORGE = '{{ $forge }}', BUILT_SHA = '{{ $sha }}';
-  var api = function (p) { return fetch(API + p, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw r; return r.json(); }); };
+  // a private repo answers only with a sign-in: use Sveltia's (same browser, same site) when there is one
+  var TOKEN = ''; try { TOKEN = (JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}') || {}).token || ''; } catch (e) {}
+  var api = function (p) { var h = { Accept: 'application/json' }; if (TOKEN && FORGE === 'github') h.Authorization = 'Bearer ' + TOKEN; return fetch(API + p, { headers: h }).then(function (r) { if (!r.ok) throw r; return r.json(); }); };
   function ago(iso) {
     var s = (Date.now() - new Date(iso)) / 1000;
     if (s < 60) return 'just now';

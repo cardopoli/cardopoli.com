@@ -1,6 +1,8 @@
-/* cardopoli back end (Clients, Posts, Overview, Tools): one look.
-   Same fonts as the public site (Inter Tight for words, IBM Plex Mono capitals for labels), served from the site;
-   buttons take a colour from the palette (static/js/palette.js). Loaded last on each back-end page, so it wins. */
+/* hugo-site-kit back end (Clients, Posts, Design, Overview, Tools, and the pill in Sveltia): one look on every site.
+   The model is cardopoli.com's Clients page (/studio/links): Inter Tight for words, IBM Plex Mono capitals for labels,
+   860px column, cards with 12px corners, 8px buttons. Each tool has its own colour; Overview is black.
+   Fonts are served from the site (static/fonts, both OFL). Loaded last on each back-end page, so it wins.
+   The same file on every site: change it in hugo-site-kit and copy it across. */
 @font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -14,6 +16,7 @@ body[data-tool="clients"]  { --tool: #ff6b1a; --tool-ink: #111; }
 body[data-tool="posts"]    { --tool: #b1b4dc; --tool-ink: #111; }
 body[data-tool="tools"]    { --tool: #c99fe6; --tool-ink: #111; }
 body[data-tool="overview"] { --tool: #111111; --tool-ink: #fff; }
+body[data-tool="design"]   { --tool: #c85028; --tool-ink: #fff; }
 body[data-tool="admin"]    { --tool: #d9adc8; --tool-ink: #111; }
 body[data-tool] { border-top: 6px solid var(--tool); }
 body[data-tool="overview"] { border-top-color: #333; }
@@ -28,7 +31,7 @@ body[data-tool]:not([data-tool="overview"]) .btn.primary, body[data-tool]:not([d
   background: var(--tool); border-color: var(--tool); color: var(--tool-ink); }
 body[data-tool]:not([data-tool="overview"]) .btn.primary:hover, body[data-tool]:not([data-tool="overview"]) button.go:hover { filter: brightness(.94); border-color: var(--tool); }
 body[data-tool]:not([data-tool="overview"]) .btn:disabled, body[data-tool]:not([data-tool="overview"]) button.b:disabled { opacity: .35; cursor: not-allowed; }
-body[data-tool]:not([data-tool="overview"]) input:not([type=checkbox]):not([type=radio]):not(.ti), body[data-tool]:not([data-tool="overview"]) select {
+body[data-tool]:not([data-tool="overview"]) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ti), body[data-tool]:not([data-tool="overview"]) select {
   font: 15px var(--sans); min-height: 38px; padding: 0 12px; border: 1px solid #cfcfcf; border-radius: 8px; background: #fff; color: #111; }
 body[data-tool]:not([data-tool="overview"]) input:focus, body[data-tool]:not([data-tool="overview"]) select:focus { outline: 2px solid #111; outline-offset: 0; }
 body[data-tool="overview"] #cp-owner .here { background: #fff; color: #111; border-color: #fff; }
@@ -124,3 +127,27 @@ body[data-tool="posts"] td .name, body[data-tool="posts"] input.ti { font-size: 
 
 /* ---- Tools: the Clients page's header, form fields and cards ---- */
 body[data-tool="tools"] .panel > *:not(script) { max-width: 768px; }
+
+/* ---- the black bar (static/js/backend.js; on cardopoli.com the worker draws the same bar for the owner only) ---- */
+#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:#111;color:#fff;font:13px/1.3 var(--sans)}
+#cp-owner a,#cp-owner button{color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;min-height:0}
+#cp-owner a:hover,#cp-owner button:hover{background:rgba(255,255,255,.2)}#cp-owner a:focus-visible,#cp-owner button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#cp-owner .here{background:var(--tool,#fff);color:var(--tool-ink,#111);border-color:var(--tool,#fff)}#cp-owner .div{width:1px;height:20px;background:rgba(255,255,255,.25)}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
+@media print{#cp-owner{display:none}}
+
+/* ---- the pill inside Sveltia (/admin/), bottom left, rose rim ---- */
+#cp-float{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;gap:2px;padding:5px;border-radius:999px;background:#111;box-shadow:inset 0 0 0 2px #d9adc8,0 6px 24px rgba(0,0,0,.25);font:12px/1 var(--sans)}
+#cp-float a{color:#fff;text-decoration:none;padding:7px 11px;border-radius:999px}#cp-float a:hover{background:rgba(255,255,255,.18)}
+
+/* ---- Design (enricopolicardo.com /admin/design/): the Clients page's header and controls ---- */
+body[data-tool="design"] { background: #fcfcfc; }
+body[data-tool="design"] header { border-bottom: 1px solid #e6e6e6; }
+body[data-tool="design"] h1 { font: 500 26px/1.2 var(--sans); }
+body[data-tool="design"] button { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #cfcfcf; background: #fff; color: #111; font: 500 13px/1 var(--sans); }
+body[data-tool="design"] button:hover { border-color: #111; }
+body[data-tool="design"] .control button { min-height: 26px; padding: 0 8px; font-size: 11px; justify-self: start; }
+body[data-tool="design"] .control input[type=number] { min-height: 30px; width: 76px; padding: 0 8px; font-size: 13px; }
+body[data-tool="design"] #save { background: var(--tool); border-color: var(--tool); color: var(--tool-ink); }
+body[data-tool="design"] legend, body[data-tool="design"] #status { font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+body[data-tool="design"] textarea { font-family: var(--mono); border-radius: 8px; }
+body[data-tool="design"] .workspace { height: calc(100dvh - 130px); }

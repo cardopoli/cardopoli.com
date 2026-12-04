@@ -1,0 +1,9 @@
+/* Posts (/admin/manage/) for cardopoli.com. The Posts page is the same on every site (hugo-site-kit);
+   only this file differs. 'Filters' are cardopoli's seven (data/site.yml). See hugo-site-kit docs/backend.md. */
+window.POSTS = {
+  repo: 'cardopoli/cardopoli.com', branch: 'main',
+  sections: [{ label: 'Work', path: 'content/work', collection: 'work', url: '/work/{slug}/' }],
+  groups: { word: 'filter', words: 'filters', list: ['commissions', 'personal', 'ecom', 'still-life', 'people', 'creative-direction', 'motion'], none: 'They only show under All on the home page.' },
+  tags: true,
+  order: 'data/order.yml', homeLabel: 'Home page grid',
+};
