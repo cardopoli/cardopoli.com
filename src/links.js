@@ -132,11 +132,11 @@ const STYLE = `<style>
 :root{--ink:#111;--dim:#6b6b6b;--line:#e6e6e6;--soft:#f6f6f4;--ok:#1f7a3a;--bad:#b3261e}
 #app{width:100%;max-width:860px;margin:0 auto 96px;box-sizing:border-box}
 .lk-login{max-width:320px;margin:20vh auto}.lk-login h1{font:500 22px/1.3 var(--cp-font);margin:0}
-.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 16px;border-radius:8px;border:1px solid #cfcfcf;background:#fff;color:var(--ink)!important;font:500 14px/1 var(--cp-font);cursor:pointer;text-decoration:none!important;white-space:nowrap;transition:background .15s,border-color .15s}
-.btn:hover{border-color:var(--ink);background:var(--soft)}.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff!important}.btn.primary:hover{background:#333}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 16px;border-radius:8px;border:1px solid #cfcfcf;background:#fff;color:var(--ink);font:500 14px/1 var(--cp-font);cursor:pointer;text-decoration:none!important;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink);filter:brightness(.95)}.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}.btn.primary:hover{background:#333}
 .btn.small{min-height:32px;padding:0 12px;font-size:13px}.btn:disabled{opacity:.35;cursor:not-allowed}
-.btn.done{background:var(--ok);border-color:var(--ok);color:#fff!important}
+.btn.done{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
 .lk-login button{margin-top:10px}
 input.f,select.f,.lk-login input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;color:var(--ink);box-sizing:border-box}
 .lk-login input{width:100%}input.f:focus,select.f:focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
