@@ -2,6 +2,8 @@
 title: Links
 description: Books, photo, video and elsewhere.
 layout: page
+background: '#ff6b1a'
+ink: '#111111'
 ---
 
 ![](/images/10c31b_f05cd1070c804e37828337c-moshed-12-03-22-52-00-682.gif)
