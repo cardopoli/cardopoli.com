@@ -166,7 +166,13 @@ h2.sec .btn{letter-spacing:0;text-transform:none}
 dialog#help{max-width:640px;width:calc(100% - 32px);border:0;border-radius:14px;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog#help::backdrop{background:rgba(0,0,0,.35)}dialog .hd{display:flex;justify-content:space-between;align-items:center}dialog h2{font:500 22px/1.2 var(--cp-font);margin:0}
 dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:22px 0 8px}dialog li{margin:0 0 6px;line-height:1.45}dialog ol,dialog ul{padding-left:20px;margin:0}
-@media(max-width:640px){.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:28px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:18px 20px;margin:0 0 24px}
+.how h2{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.how ol{list-style:none;padding:0;margin:0}.how li{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;line-height:1.45;font-size:14px}
+.how .keep{font-size:13px;color:var(--dim);margin:12px 0 0;line-height:1.45}
+.n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:500 11px/1 var(--cp-font);margin-right:8px;vertical-align:1px}
+.how .n{margin:1px 0 0}.n.inv{background:#fff;color:var(--ink)}
+@media(max-width:640px){.how{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
 </style>`;
 
 const SCRIPT = `(()=>{const L=LK,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
@@ -179,19 +185,32 @@ const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=t;b.classList.remove('done')},1500)})}
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
 // one shareable page: name, address, View / Copy link / Copy message
-function line(label,hint,path,kind,c,project){const link=L.origin+path,text=fill(L.msg[kind]||'{link}',{name:first(c.name),link,project:project||''});
-  return '<div class="line"><div class="what"><b>'+h(label)+'</b><small>'+h(hint)+'</small></div>'
+function line(label,hint,path,kind,c,project,step){const link=L.origin+path,text=fill(L.msg[kind]||'{link}',{name:first(c.name),link,project:project||''});
+  return '<div class="line"><div class="what"><b>'+(step?'<span class="n">'+step+'</span>':'')+h(label)+'</b><small>'+h(hint)+'</small></div>'
    +'<a class="btn small" href="'+h(path)+'" target="_blank" rel="noopener">View ↗</a>'
    +'<button class="btn small" data-copy="'+h(link)+'">Copy link</button>'
    +'<button class="btn small primary" data-copy="'+h(text)+'">Copy message</button></div>'}
+
+// ---------- How it works (always on the Clients page; the numbers match the buttons on each client's page)
+const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
+ +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>New leads</b> below.</span></li>'
+ +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
+ +'<li><span class="n">3</span><span>Send the <b>Profile form</b> (Copy message). They fill it in once: who they are, their taste.</span></li></ol>'
+ +'<p class="keep">Their own page, to keep: <b>Projects page</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you.</p></div>'
+ +'<div><h2>Every new job</h2><ol start="4">'
+ +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
+ +'<li><span class="n">5</span><span>Send the <b>Brief</b> (optional, skip it if you have talked it through).</span></li>'
+ +'<li><span class="n">6</span><span>Put the finished files in that project\\'s <b>deliverables</b> folder in Dropbox (Open in Dropbox).</span></li>'
+ +'<li><span class="n">7</span><span>Send the <b>Deliverables</b> link. Done. Next job: back to 4.</span></li></ol>'
+ +'<p class="keep">Profile = who they are · Brief = what this job is · Deliverables = here are your files.</p></div></div>';
 
 // ---------- Clients
 function home(){document.title='Clients · cardopoli';
   const rows=L.clients.map(c=>c.ok?'<a class="row" href="#'+h(c.slug)+'"><span class="who"><b>'+h(nice(c.name))+'</b></span><span class="go">›</span></a>'
     :'<div class="row"><span class="who"><b>'+h(c.name)+'</b><small>Rename this folder in Dropbox: letters, numbers, spaces and hyphens only</small></span></div>').join('');
-  const leads=L.leads.map((l,i)=>'<div class="row"><span class="who"><b>'+h(l.who)+'</b><small>'+h([l.biz,l.form&&('form: '+l.form),l.day].filter(Boolean).join(' · '))+'</small></span><button class="btn small" data-lead="'+i+'">Make client</button></div>').join('');
+  const leads=L.leads.map((l,i)=>'<div class="row"><span class="who"><b>'+h(l.who)+'</b><small>'+h([l.biz,l.form&&('form: '+l.form),l.day].filter(Boolean).join(' · '))+'</small></span><button class="btn small" data-lead="'+i+'"><span class="n">2</span>Make client</button></div>').join('');
   app.innerHTML='<div class="top"><div><h1>Clients</h1><p class="sub">'+L.clients.length+' client'+(L.clients.length===1?'':'s')+'</p></div><div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="nc">+ New client</button></div></div>'
-   +'<div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
+   +HOW+'<div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
    +'<h2 class="sec">New leads <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></h2>'
    +(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new leads.</p>');
@@ -221,13 +240,13 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
    +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></div></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   o+='<h2 class="sec">Client pages</h2><div class="card">'
-   +line('Projects page','All their projects, one link to keep',base,'projects',c)
-   +line('Profile form','Who they are, tone, colours. Once per client',base+'/profile','profile',c)+'</div>';
-  o+='<h2 class="sec">Projects '+(r.codeSet?'<button class="btn small primary" id="np">+ New project</button>':'')+'</h2><div id="npp"></div>';
+   +line('Projects page','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
+   +line('Profile form','Who they are, their taste. Send once per client',base+'/profile','profile',c,'',3)+'</div>';
+  o+='<h2 class="sec">Projects '+(r.codeSet?'<button class="btn small primary" id="np"><span class="n inv">4</span>+ New project</button>':'')+'</h2><div id="npp"></div>';
   o+=r.projects.length?r.projects.map(p=>'<div class="card"><h3>'+h(p.title)+'</h3><div class="meta"><span class="badge">'+h(p.folder)+'</span><span>'+h(p.when)+'</span>'
-     +'<button class="btn small" data-copy="'+h(p.folder)+'">Copy number</button><a class="btn small" href="'+h(p.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></div>'
-     +line('Deliverables','What you send: files from the deliverables folder',base+'/'+p.slug,'deliverables',c,p.title)
-     +line('Brief','Questions about this project',base+'/'+p.slug+'/brief','brief',c,p.title)+'</div>').join('')
+     +'<button class="btn small" data-copy="'+h(p.folder)+'">Copy number</button><a class="btn small" href="'+h(p.dropbox)+'" target="_blank" rel="noopener"><span class="n">6</span>Open in Dropbox ↗</a></div>'
+     +line('Brief','What this job is. Optional',base+'/'+p.slug+'/brief','brief',c,p.title,5)
+     +line('Deliverables','Here are your files: whatever is in this project\\'s deliverables folder',base+'/'+p.slug,'deliverables',c,p.title,7)+'</div>').join('')
    :'<p class="empty">No projects yet.'+(r.codeSet?' Press + New project.':' Give them a code first.')+'</p>';
   app.innerHTML=o;
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
