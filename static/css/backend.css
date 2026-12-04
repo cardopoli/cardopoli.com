@@ -63,3 +63,9 @@ body[data-tool="overview"] .tool .what { font-family: var(--sans); font-size: 13
 /* Overview: the tool cards always fill one row (no empty block) */
 body[data-tool="overview"] .tools { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important; }
 @media (min-width: 1000px) { body[data-tool="overview"] .tools { grid-template-columns: repeat(5, 1fr) !important; } }
+
+/* one page heading on every tool: its name, large, top left (as on Clients and Posts) */
+body[data-tool="tools"] .brand { font: 500 26px/1.2 var(--sans); letter-spacing: 0; text-transform: none; }
+body[data-tool="tools"] .brand em { font-style: normal; color: var(--ink, #111); }
+body[data-tool="overview"] .crumbs .here { font: 500 26px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: #fff; }
+body[data-tool="overview"] .crumbs a, body[data-tool="overview"] .crumbs i { display: none; }
