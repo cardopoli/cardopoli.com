@@ -12,6 +12,8 @@
     el.dataset.painted = 1;
     el.style.background = c; el.style.borderColor = c; el.style.color = DARK.has(c) ? '#fff' : '#111';
   };
+  // back-end tools (<body data-tool>) have one colour of their own, set in /css/backend.css: leave their buttons alone
+  if (document.body && document.body.dataset.tool) return;
   const run = root => root.querySelectorAll(SEL).forEach(paint);
   run(document);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches(SEL)) paint(n); run(n); } })))

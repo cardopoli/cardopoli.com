@@ -8,3 +8,39 @@
 :root { --sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --cp-font: var(--sans); --cp-mono: var(--mono); }
 body { -webkit-font-smoothing: antialiased; }
+
+/* ---------- one colour per tool (Dec 2026). Overview is black. Set with <body data-tool="..."> ---------- */
+body[data-tool="clients"]  { --tool: #ff6b1a; --tool-ink: #111; }
+body[data-tool="posts"]    { --tool: #b1b4dc; --tool-ink: #111; }
+body[data-tool="tools"]    { --tool: #c99fe6; --tool-ink: #111; }
+body[data-tool="overview"] { --tool: #111111; --tool-ink: #fff; }
+body[data-tool="admin"]    { --tool: #d9adc8; --tool-ink: #111; }
+body[data-tool] { border-top: 6px solid var(--tool); }
+body[data-tool="overview"] { border-top-color: #333; }
+
+/* ---------- the Clients-page components, for every tool ---------- */
+body[data-tool]:not([data-tool="overview"]) .btn, body[data-tool]:not([data-tool="overview"]) a.btn, body[data-tool]:not([data-tool="overview"]) button.b, body[data-tool]:not([data-tool="overview"]) a.b {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid #cfcfcf; background: #fff; color: #111; font: 500 13px/1 var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: border-color .15s, filter .15s; }
+body[data-tool]:not([data-tool="overview"]) .btn:hover, body[data-tool]:not([data-tool="overview"]) button.b:hover, body[data-tool]:not([data-tool="overview"]) a.b:hover { border-color: #111; }
+body[data-tool]:not([data-tool="overview"]) .btn.primary, body[data-tool]:not([data-tool="overview"]) button.go, body[data-tool]:not([data-tool="overview"]) .primary-action {
+  background: var(--tool); border-color: var(--tool); color: var(--tool-ink); }
+body[data-tool]:not([data-tool="overview"]) .btn.primary:hover, body[data-tool]:not([data-tool="overview"]) button.go:hover { filter: brightness(.94); border-color: var(--tool); }
+body[data-tool]:not([data-tool="overview"]) .btn:disabled, body[data-tool]:not([data-tool="overview"]) button.b:disabled { opacity: .35; cursor: not-allowed; }
+body[data-tool]:not([data-tool="overview"]) input:not([type=checkbox]):not([type=radio]):not(.ti), body[data-tool]:not([data-tool="overview"]) select {
+  font: 15px var(--sans); min-height: 38px; padding: 0 12px; border: 1px solid #cfcfcf; border-radius: 8px; background: #fff; color: #111; }
+body[data-tool]:not([data-tool="overview"]) input:focus, body[data-tool]:not([data-tool="overview"]) select:focus { outline: 2px solid #111; outline-offset: 0; }
+body[data-tool="overview"] #cp-owner .here { background: #fff; color: #111; border-color: #fff; }
+body[data-tool="posts"], body[data-tool="tools"] { background: #fcfcfc; }
+
+/* Tools (/tools/studio.html): its buttons and side menu in the same terms */
+body[data-tool="tools"] button.cp { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 8px;
+  font: 500 13px/1 var(--sans); letter-spacing: 0; text-transform: none; background: var(--tool); border: 1px solid var(--tool); color: var(--tool-ink); cursor: pointer; }
+body[data-tool="tools"] button.cp.ghost { background: #fff; border-color: #cfcfcf; color: #111; }
+body[data-tool="tools"] button.cp.ghost:hover { border-color: #111; }
+body[data-tool="tools"] textarea { border-radius: 8px; }
+/* (the side menu marks the open tool with its own left line, coloured below) */
+body[data-tool="tools"] { --accent: #7a3fb0; --paper: #fcfcfc; }   /* Tools' own accent follows its colour (darker violet for text) */
+body[data-tool="tools"] .rail-btn[aria-current="true"] { border-left-color: var(--tool); }
+body[data-tool="tools"] button.cp:hover { filter: brightness(.94); color: var(--tool-ink); }

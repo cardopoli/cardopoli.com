@@ -18,7 +18,7 @@ export const ownerCookie = v => `${COOKIE}=${v}; Path=/; Max-Age=31536000; HttpO
 const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:#111;color:#fff;font:13px/1.3 "Inter Tight",system-ui,sans-serif}
 #cp-owner a,#cp-owner button{color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
 #cp-owner a:hover,#cp-owner button:hover{background:rgba(255,255,255,.2)}#cp-owner a:focus-visible,#cp-owner button:focus-visible{outline:2px solid #fff;outline-offset:1px}
-#cp-owner .here{background:#fff;color:#111;border-color:#fff}#cp-owner .div{width:1px;height:20px;background:rgba(255,255,255,.25)}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
+#cp-owner .here{background:var(--tool,#fff);color:var(--tool-ink,#111);border-color:var(--tool,#fff)}#cp-owner .div{width:1px;height:20px;background:rgba(255,255,255,.25)}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
 @media print{#cp-owner{display:none}}`;
 
 // the bar for this address
@@ -60,8 +60,10 @@ export async function withBar(response, request, env) {
   const v = await isOwner(request, env);
   if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
   const path = new URL(request.url).pathname;
+  // which tool this is (for its colour); client pages and forms have none
+  const tool = /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
-  const out = new HTMLRewriter().on('body', { element(el) { if (!admin) el.prepend(bar(path), { html: true }); } }).transform(response);
+  const out = new HTMLRewriter().on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); if (!admin) el.prepend(bar(path), { html: true }); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));
   r.headers.set('cache-control', 'no-store');

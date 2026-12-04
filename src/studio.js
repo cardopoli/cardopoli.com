@@ -41,7 +41,7 @@ export function page(title, body, extraHead = '') {
 <title>${esc(title)} · cardopoli</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
-<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/cardopoli.css">${extraHead}
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/cardopoli.css">${extraHead}<link rel="stylesheet" href="/css/backend.css">
 <style>
 .st-wrap{max-width:1200px;margin:0 auto;padding:8px var(--cp-edge) 96px}
 .st-head h1{font:500 18px/1.3 var(--cp-font);margin:0}.st-meta{color:var(--cp-dim);margin:4px 0 40px}
