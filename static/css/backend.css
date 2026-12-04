@@ -44,3 +44,22 @@ body[data-tool="tools"] textarea { border-radius: 8px; }
 body[data-tool="tools"] { --accent: #7a3fb0; --paper: #fcfcfc; }   /* Tools' own accent follows its colour (darker violet for text) */
 body[data-tool="tools"] .rail-btn[aria-current="true"] { border-left-color: var(--tool); }
 body[data-tool="tools"] button.cp:hover { filter: brightness(.94); color: var(--tool-ink); }
+
+/* ---------- one type rule for every tool (the Clients page's): words in Inter Tight,
+   small capital labels in IBM Plex Mono, code in Plex Mono too. Nothing else. ---------- */
+body[data-tool], body[data-tool] input, body[data-tool] select, body[data-tool] button, body[data-tool] textarea { font-family: var(--sans); }
+body[data-tool] textarea, body[data-tool] code, body[data-tool] pre, body[data-tool] .out, body[data-tool] .row .p { font-family: var(--mono); }
+/* labels: Tools */
+body[data-tool="tools"] .brand, body[data-tool="tools"] .icon-btn, body[data-tool="tools"] .rail-group, body[data-tool="tools"] label.fl,
+body[data-tool="tools"] .sub, body[data-tool="tools"] .out-title, body[data-tool="tools"] .live, body[data-tool="tools"] .prev-l,
+body[data-tool="tools"] .card .lb, body[data-tool="tools"] .slot-t,
+/* labels: Overview, Posts */
+body[data-tool] .mono, body[data-tool] .row .acts, body[data-tool] .tool .what, body[data-tool] .foot,
+body[data-tool="posts"] th, body[data-tool="posts"] .sep, body[data-tool="posts"] nav.tabs button,
+/* labels: Clients */
+body[data-tool] h2.sec, body[data-tool] .badge, body[data-tool] .grid label { font-family: var(--mono); }
+body[data-tool="tools"] .rail-btn, body[data-tool="tools"] h1, body[data-tool="tools"] h2, body[data-tool="tools"] h3 { font-family: var(--sans); }
+body[data-tool="overview"] .tool .what { font-family: var(--sans); font-size: 13px; letter-spacing: 0; }
+/* Overview: the tool cards always fill one row (no empty block) */
+body[data-tool="overview"] .tools { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important; }
+@media (min-width: 1000px) { body[data-tool="overview"] .tools { grid-template-columns: repeat(5, 1fr) !important; } }
