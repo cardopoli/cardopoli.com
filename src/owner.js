@@ -14,9 +14,10 @@ export async function isOwner(request, env) {
 }
 export const ownerCookie = v => `${COOKIE}=${v}; Path=/studio; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
 
-const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 16px;background:#111;color:#fff;font:13px/1.3 "Inter Tight",system-ui,sans-serif}
-#cp-owner a,#cp-owner button{color:#fff;opacity:.75;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}#cp-owner a:hover,#cp-owner button:hover{opacity:1}
-#cp-owner .here{opacity:1;font-weight:500}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
+const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:#111;color:#fff;font:13px/1.3 "Inter Tight",system-ui,sans-serif}
+#cp-owner a,#cp-owner button{color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+#cp-owner a:hover,#cp-owner button:hover{background:rgba(255,255,255,.2)}#cp-owner a:focus-visible,#cp-owner button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#cp-owner .here{background:#fff;color:#111;border-color:#fff}#cp-owner .div{width:1px;height:20px;background:rgba(255,255,255,.25)}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
 @media print{#cp-owner{display:none}}`;
 
 // the bar for this address
@@ -28,14 +29,15 @@ export function bar(pathname) {
   const items = [
     '<button onclick="history.back()" title="Back">‹ Back</button>',
     '<button onclick="history.forward()" title="Forward">Forward ›</button>',
-    a('/studio/links', 'Links', !client),
-    client && a(`/studio/links#${client}`, 'This client in Links'),
-    client && a(`/studio/${client}`, 'Their projects', p.length === 2),
+    '<span class="div"></span>',
+    a('/studio/links', 'Clients', !client),
+    client && a(`/studio/links#${client}`, 'This client'),
+    client && a(`/studio/${client}`, 'Projects page', p.length === 2),
     proj && a(`/studio/${client}/${proj}`, 'Deliverables', p.length === 3),
     client && a(`/studio/${client}/profile`, 'Profile form', p[2] === 'profile'),
     '<span class="sp"></span>',
-    a('/admin/', 'Admin'), a('/', 'Website'),
-    '<small>only you see this bar</small>',
+    a('/admin/', 'Website admin'), a('/', 'Website'),
+    '<small>Only you see this bar</small>',
   ].filter(Boolean);
   return `<style>${BAR_CSS}</style><nav id="cp-owner" aria-label="Owner">${items.join('')}</nav>`;
 }
