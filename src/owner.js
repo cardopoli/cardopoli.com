@@ -60,7 +60,7 @@ export async function withBar(response, request, env) {
   if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
   const path = new URL(request.url).pathname;
   const admin = path.startsWith('/admin');
-  const out = new HTMLRewriter().on('body', { element(el) { admin ? el.append(floatBar(), { html: true }) : el.prepend(bar(path), { html: true }); } }).transform(response);
+  const out = new HTMLRewriter().on('body', { element(el) { if (!admin) el.prepend(bar(path), { html: true }); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));
   r.headers.set('cache-control', 'no-store');
