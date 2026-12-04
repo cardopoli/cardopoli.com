@@ -1,27 +1,57 @@
 {{ define "main" }}
-{{- /* A photo post: white, photos first, text after, then the neighbours. */ -}}
+{{- /* A post: the photos first as a gallery (click one to see it large), then the text, then the neighbours.
+     Photos written in the text (![](01.jpg)) are gathered into the gallery; videos and embeds stay in the text. */ -}}
+{{- $c := .Content -}}
+{{- $plates := findRE `<a class="plate"[^>]*>[\s\S]*?</a>` $c -}}
+{{- $text := replaceRE `<a class="plate"[^>]*>[\s\S]*?</a>` "" $c -}}
+{{- $text = replaceRE `<p>(\s|<br\s*/?>)*</p>` "" $text -}}
+{{- $n := len $plates -}}
 <article class="cp-post">
-  <a class="cp-back" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">← Back</a>
   <header class="cp-post-head">
-    <h1>{{ .Title }}</h1>
-    {{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
+    <div>{{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}</div>
+    <a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a>
   </header>
-  <div class="cp-body">{{ .Content }}</div>
+  {{ with $plates }}<div class="cp-gallery n{{ cond (gt $n 5) "many" (string $n) }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+  {{ with trim $text " \n" }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}
   {{- $t := (.Params.projects | default slice) | append (.Params.tags | default slice) | uniq }}
   {{ with $t }}<p class="cp-post-tags">{{ range . }}<a href="{{ "/" | relURL }}?tag={{ urlize . }}">{{ . }}</a>{{ end }}</p>{{ end }}
   <nav class="cp-pager" aria-label="More">
-    {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}" title="{{ .Title }}">← {{ .Title }}</a>{{ else }}<span></span>{{ end }}
-    {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }} →</a>{{ end }}
+    {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
+    <a class="all" href="{{ "/" | relURL }}">All work</a>
+    {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title | default "Next" }} →</a>{{ else }}<span></span>{{ end }}
   </nav>
 </article>
+{{ if $plates }}
+<div class="cp-view" role="dialog" aria-label="Photo viewer" hidden>
+  <button class="x" aria-label="Close">Close</button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button>
+  <figure><img alt=""></figure><p class="cp-count"></p>
+</div>
+{{ end }}
 <script>
-  // arrow keys move between posts, Esc goes back
+(() => {
+  const v = document.querySelector('.cp-view'), plates = [...document.querySelectorAll('.cp-gallery a.plate')];
+  let i = 0, x0 = null;
+  const show = () => { const a = plates[i]; v.querySelector('img').src = a.href; v.querySelector('.cp-count').textContent = (i + 1) + ' / ' + plates.length;
+    const n = plates[(i + 1) % plates.length]; if (n) (new Image).src = n.href; };
+  const open = k => { i = k; v.hidden = false; document.body.style.overflow = 'hidden'; show(); };
+  const close = () => { v.hidden = true; v.querySelector('img').src = ''; document.body.style.overflow = ''; };
+  const go = d => { i = (i + d + plates.length) % plates.length; show(); };
+  plates.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); open(k); }));
+  if (v) {
+    v.querySelector('.x').onclick = close; v.querySelector('.pv').onclick = () => go(-1); v.querySelector('.nx').onclick = () => go(1);
+    v.querySelector('figure').addEventListener('click', e => { if (e.target.tagName !== 'IMG') close(); });
+    v.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+    v.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) go(d < 0 ? 1 : -1); x0 = null; });
+  }
+  // keys: in the viewer, arrows move between photos and Esc closes it; otherwise arrows move between posts, Esc goes back
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea')) return;
-    const go = s => { const a = document.querySelector(s); if (a) location.href = a.href; };
-    if (e.key === 'ArrowLeft') go('.cp-pager .prev');
-    if (e.key === 'ArrowRight') go('.cp-pager .next');
-    if (e.key === 'Escape') document.querySelector('.cp-back').click();
+    if (v && !v.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
+    const nav = s => { const a = document.querySelector(s); if (a) location.href = a.href; };
+    if (e.key === 'ArrowLeft') nav('.cp-pager .prev');
+    if (e.key === 'ArrowRight') nav('.cp-pager .next');
+    if (e.key === 'Escape') document.querySelector('.cp-close').click();
   });
+})();
 </script>
 {{ end }}
