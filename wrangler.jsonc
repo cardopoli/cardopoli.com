@@ -15,7 +15,10 @@
   },
   "observability": { "enabled": true },
   // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
-  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_TO": "info@cardopoli.com", "ALERT_FROM": "info@cardopoli.com" },
+  // ALERT_TO (where lead alerts go) is set in the dashboard, not here: this repo is public.
+  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_FROM": "info@cardopoli.com" },
+  // lead alerts (src/inbox.js): Cloudflare Email Sending, free to verified destination addresses
+  "send_email": [{ "name": "EMAIL" }],
   // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
   "keep_vars": true,
   // cardopoli.com and www.cardopoli.com are attached in the dashboard (Settings > Domains & Routes), not here:

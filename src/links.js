@@ -6,6 +6,7 @@
 
 import { page, esc } from './studio.js';
 import { hash, isOwner, ownerCookie } from './owner.js';
+import { passcode } from './gate.js';
 import { settings, projects, listAll, api, writeText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -42,7 +43,7 @@ export async function links(request, env, url) {
     if (!c) return json({ error: 'No such client' }, 404);
     const { code, set: codeSet } = await clientCode(env, c);
     const list = projects(await listAll(env, c.path_display) || [], set.kinds).reverse();
-    return json({ code, codeSet, dropbox: dbxLink(c.path_display), projects: list.map(p => ({
+    return json({ code, codeSet, passcode: await passcode(env, clientSlug(c.name)), dropbox: dbxLink(c.path_display), projects: list.map(p => ({
       folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path) })) });
   }
 
@@ -185,7 +186,9 @@ const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=t;b.classList.remove('done')},1500)})}
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
 // one shareable page: name, address, View / Copy link / Copy message
-function line(label,hint,path,kind,c,project,step){const link=L.origin+path,text=fill(L.msg[kind]||'{link}',{name:first(c.name),link,project:project||''});
+function line(label,hint,path,kind,c,project,step){const link=L.origin+path,pc=(c.r&&c.r.passcode)||'',t=L.msg[kind]||'{link}';
+  // the passcode goes in every message: where {passcode} is in the wording, otherwise on its own line at the end
+  const text=fill(t.includes('{passcode}')||!pc?t:t+'\\n\\nPasscode: {passcode}',{name:first(c.name),link,project:project||'',passcode:pc});
   return '<div class="line"><div class="what"><b>'+(step?'<span class="n">'+step+'</span>':'')+h(label)+'</b><small>'+h(hint)+'</small></div>'
    +'<a class="btn small" href="'+h(path)+'" target="_blank" rel="noopener">View ↗</a>'
    +'<button class="btn small" data-copy="'+h(link)+'">Copy link</button>'
@@ -196,7 +199,7 @@ const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>New leads</b> below.</span></li>'
  +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
  +'<li><span class="n">3</span><span>Send the <b>Profile form</b> (Copy message). They fill it in once: who they are, their taste.</span></li></ol>'
- +'<p class="keep">Their own page, to keep: <b>Projects page</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you.</p></div>'
+ +'<p class="keep">Their own page, to keep: <b>Projects page</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every Copy message already includes it).</p></div>'
  +'<div><h2>Every new job</h2><ol start="4">'
  +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
  +'<li><span class="n">5</span><span>Send the <b>Brief</b> (optional, skip it if you have talked it through).</span></li>'
@@ -236,7 +239,7 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
   if(r.error){$('.sub').textContent=r.error;return}c.r=r;
   const base='/studio/'+s;
   let o='<p class="crumb"><a class="btn small" href="#">‹ All clients</a></p>'
-   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code <span class="badge">'+h(r.code)+'</span>':'<span class="badge warn">No code yet</span>')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
+   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code <span class="badge">'+h(r.code)+'</span>':'<span class="badge warn">No code yet</span>')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+(r.passcode?' · Passcode <span class="badge">'+h(r.passcode)+'</span> <button class="btn small" data-copy="'+h(r.passcode)+'">Copy passcode</button>':'')+'</p></div>'
    +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></div></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   o+='<h2 class="sec">Client pages</h2><div class="card">'

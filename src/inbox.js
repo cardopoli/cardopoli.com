@@ -17,10 +17,13 @@
 
 const MAX_BYTES = 200 * 1024;
 
-// An email to Enrico when something lands (Brevo transactional email). Does nothing until BREVO_API_KEY is set.
-// ALERT_TO and ALERT_FROM are in wrangler.jsonc; ALERT_FROM must be a verified sender in Brevo.
+// An email to Enrico when something lands. Sent with Cloudflare Email Sending (the EMAIL binding in wrangler.jsonc),
+// free to a verified destination address: ALERT_TO, set in the Cloudflare dashboard (Workers > cardopoli > Settings >
+// Variables and secrets), kept out of this public repo. ALERT_FROM is on cardopoli.com, which must be added under
+// Email > Email Sending. Reply-To is the person who wrote, so replying to the alert answers them.
+// Falls back to Brevo if BREVO_API_KEY is ever set. Does nothing without either. The answers are saved in Dropbox anyway.
 async function alert(env, saved, text, form) {
-  if (!env.BREVO_API_KEY) return;
+  if (!env.ALERT_TO || (!env.EMAIL && !env.BREVO_API_KEY)) return;
   const field = k => ((text.match(new RegExp('^' + k + ': "(.*)"$', 'm')) || [])[1] || '').replace(/\\"/g, '"');
   const who = field('name') || 'Someone';
   const what = field('business');
@@ -30,24 +33,32 @@ async function alert(env, saved, text, form) {
   const lines = [
     `${kind} from ${who}${what ? ' (' + what + ')' : ''}.`,
     needs && needs !== '[]' ? 'Needs: ' + JSON.parse(needs).join(', ') : '',
-    email ? 'Email: ' + email : '',
+    email ? 'Email: ' + email + ' (reply to this email to answer them)' : '',
     '',
     'Saved in Dropbox: ' + saved,
     'Open: https://www.dropbox.com/home' + encodeURI(saved.split('/').slice(0, -1).join('/')),
+    'Clients page: https://cardopoli.com/studio/links',
   ].filter((l, i) => l || i === 3);
+  const from = env.ALERT_FROM || 'info@cardopoli.com';
+  const subject = `${kind}: ${who}${what ? ' - ' + what : ''}`;
+  const replyTo = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : undefined;
   try {
+    if (env.EMAIL) {
+      await env.EMAIL.send({ from: { email: from, name: 'cardopoli.com' }, to: [env.ALERT_TO], replyTo, subject, text: lines.join('\n') });
+      return;
+    }
     await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
-        sender: { name: 'cardopoli.com', email: env.ALERT_FROM || 'info@cardopoli.com' },
-        to: [{ email: env.ALERT_TO || 'info@cardopoli.com' }],
-        replyTo: email ? { email } : undefined,
-        subject: `${kind}: ${who}${what ? ' - ' + what : ''}`,
+        sender: { name: 'cardopoli.com', email: from },
+        to: [{ email: env.ALERT_TO }],
+        replyTo: replyTo ? { email: replyTo } : undefined,
+        subject,
         textContent: lines.join('\n'),
       }),
     });
-  } catch (e) { /* the answers are saved either way */ }
+  } catch (e) { console.log('alert not sent: ' + (e && (e.code || e.message))); }
 }
 import { settings, projects, listAll, clientCode, makeProject, MONTHS } from './projects.js';
 

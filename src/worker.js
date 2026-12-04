@@ -16,10 +16,12 @@
 //   /inbox (POST)                    - files a sent form into the client's Dropbox folder (src/inbox.js).
 //   /studio/<client>/profile, /studio/<client>/<project>/brief - the client's profile and project briefs.
 //   /studio/<client>, /studio/<client>/<project> - their projects and deliverables, live from Dropbox (src/studio.js).
+//   All of /studio/<client>/... asks for the client's passcode first (src/gate.js).
 
 import { inbox } from './inbox.js';
 import { studio } from './studio.js';
 import { withBar } from './owner.js';
+import { gate } from './gate.js';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -134,6 +136,8 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/inbox') return await inbox(request, env);
+      // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
+      if (url.pathname.startsWith('/studio/')) { const g = await gate(request, env, url); if (g) return g; }
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
       if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);
       // /studio/<client> and /studio/<client>/<project>: the client's projects and deliverables (src/studio.js)

@@ -69,7 +69,7 @@ export function page(title, body, extraHead = '') {
 .st-list{list-style:none;margin:0;padding:0;max-width:720px}.st-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #eee}
 .st-list span{color:var(--cp-dim)}.st-list .st-t{color:var(--cp-ink)}.st-t small{display:block;font-size:12px;color:var(--cp-dim);margin-top:2px}
 .st-crumb{font-size:13px;color:var(--cp-dim);margin:0 0 10px}.st-crumb a:hover{color:var(--cp-ink)}.st-empty{color:var(--cp-dim)}
-</style></head><body class="calm"><header class="cp-head"><a class="cp-logo" href="/">cardopoli<span class="cp-cursor" aria-hidden="true">_</span></a></header>
+</style></head><body class="calm"><header class="cp-head"><a class="cp-logo" href="/">cardopoli.</a></header>
 <main class="st-wrap">${body}</main><script src="/js/palette.js" defer></script>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 const SHOW = 36;   // pictures shown per section before "Show more"
