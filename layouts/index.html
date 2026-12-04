@@ -4,6 +4,8 @@
 {{ with .Params.opener }}
 <section class="cp-opener" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
   <img src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
+  <script>(() => { const o = document.currentScript.parentElement, h = document.querySelector('.cp-head');
+  const f = () => h.classList.toggle('clear', o.getBoundingClientRect().bottom > 80); f(); addEventListener('scroll', f, { passive: true }); })();</script>
   <a class="cp-down" href="#work" aria-label="See the work"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 </section>
 {{ end }}

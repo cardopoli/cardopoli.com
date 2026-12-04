@@ -32,7 +32,7 @@
 </head>
 <body class="calm{{ with .Params.background }} coloured{{ end }}">
   <header class="cp-head">
-    <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}<span class="cp-cursor" aria-hidden="true">_</span></a>
+    <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}.</a>
     <nav class="cp-nav" aria-label="Main">
       {{- $here := .RelPermalink }}
       {{- range site.Menus.main }}
