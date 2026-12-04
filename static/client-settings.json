@@ -1,0 +1,55 @@
+{
+  "kinds": [
+    {
+      "code": "PH",
+      "word": "photo",
+      "label": "Photo"
+    },
+    {
+      "code": "VID",
+      "word": "video",
+      "label": "Video"
+    },
+    {
+      "code": "AD",
+      "word": "art-direction",
+      "label": "Art direction"
+    },
+    {
+      "code": "WEB",
+      "word": "website",
+      "label": "Website design"
+    },
+    {
+      "code": "WC",
+      "word": "website-care",
+      "label": "Website care"
+    },
+    {
+      "code": "GD",
+      "word": "design",
+      "label": "Graphic design"
+    },
+    {
+      "code": "STR",
+      "word": "strategy",
+      "label": "Marketing strategy"
+    },
+    {
+      "code": "DM",
+      "word": "digital",
+      "label": "Digital marketing"
+    },
+    {
+      "code": "CON",
+      "word": "consultation",
+      "label": "Consultation"
+    }
+  ],
+  "messages": {
+    "profile": "Hi {name}, before we start, could you tell me a bit about you and your work here? It takes about ten minutes and saves as you go: {link}",
+    "brief": "Hi {name}, here is the brief for {project}. Fill in what you can, nothing is set in stone: {link}",
+    "deliverables": "Hi {name}, your files for {project} are ready. Pictures, video and downloads all in one place: {link}",
+    "projects": "Hi {name}, all your projects with me live here: {link}"
+  }
+}

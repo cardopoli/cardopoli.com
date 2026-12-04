@@ -12,6 +12,7 @@
 
 import { accessToken } from './inbox.js';
 import { links } from './links.js';
+import { settings, projects as projectList, findClient } from './projects.js';
 
 const IMG = /\.(jpe?g|png|gif|webp|heic|tiff?)$/i;
 const VID = /\.(mp4|mov|m4v|webm)$/i;
@@ -34,24 +35,6 @@ export async function list(env, path, recursive) {
     page = await (await dbx(env, 'files/list_folder/continue', { cursor: page.cursor })).json();
   }
 }
-async function clientFolder(env, code) {
-  const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');
-  const tries = [`${root}/${code}`];
-  if (code.includes('-')) tries.push(`${root}/${code.replace(/-/g, ' ')}`);
-  for (const p of tries) {
-    const r = await dbx(env, 'files/get_metadata', { path: p });
-    if (r.ok) { const m = await r.json(); if (m['.tag'] === 'folder') return m; }
-  }
-  return null;
-}
-export function projects(entries) {
-  // PRO-<CLIENT>-<NAME>_<MON><YY>_<NN>
-  return entries.filter(e => e['.tag'] === 'folder' && /^PRO-.+_[A-Z]{3}\d{2}_\d+$/i.test(e.name)).map(e => {
-    const m = e.name.match(/^PRO-[^-]+-(.+)_([A-Z]{3})(\d{2})_(\d+)$/i) || [];
-    return { folder: e.name, path: e.path_display, slug: (m[1] || e.name).toLowerCase(), when: m[2] ? `${m[2][0]}${m[2].slice(1).toLowerCase()} 20${m[3]}` : '' };
-  }).sort((a, b) => a.folder < b.folder ? -1 : 1);
-}
-
 export function page(title, body, extraHead = '') {
   return new Response(`<!doctype html><html lang="en-gb"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
@@ -83,7 +66,8 @@ export function page(title, body, extraHead = '') {
 .st-files{list-style:none;margin:0;padding:0;max-width:720px}.st-files li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #eee}
 .st-files span{color:var(--cp-dim)}.st-dl{white-space:nowrap}.st-dl:hover{color:var(--cp-ink)}
 .st-list{list-style:none;margin:0;padding:0;max-width:720px}.st-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #eee}
-.st-list span{color:var(--cp-dim)}.st-empty{color:var(--cp-dim)}
+.st-list span{color:var(--cp-dim)}.st-list .st-t{color:var(--cp-ink)}.st-t small{display:block;font-size:12px;color:var(--cp-dim);margin-top:2px}
+.st-crumb{font-size:13px;color:var(--cp-dim);margin:0 0 10px}.st-crumb a:hover{color:var(--cp-ink)}.st-empty{color:var(--cp-dim)}
 </style></head><body class="calm"><header class="cp-head"><a class="cp-logo" href="/">cardopoli<span class="cp-cursor" aria-hidden="true">_</span></a></header>
 <main class="st-wrap">${body}</main>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
@@ -105,16 +89,17 @@ export async function studio(request, env, url) {
   const code = (parts[1] || '').toLowerCase();
   if (code === 'links') return links(request, env, url);
   if (!/^[a-z0-9-]{1,40}$/.test(code)) return notFound();
-  const client = await clientFolder(env, code);
+  const client = await findClient(env, code);
   if (!client) return notFound();
-  const top = await list(env, client.path_display) || [];
-  const projs = projects(top);
+  const { kinds } = await settings(env, url.origin);
+  const projs = projectList(await list(env, client.path_display) || [], kinds);
+  const cname = client.name.toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
   const base = `/studio/${encodeURIComponent(code)}`;
 
   // ---- the client's projects
   if (parts.length === 2) {
-    const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}">${esc(p.folder)}<span>${esc(p.when)}</span></a></li>`).join('');
-    return page(client.name, `<div class="st-head"><h1>${esc(client.name)}</h1><p class="st-meta">Projects</p></div>
+    const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${esc(p.folder)}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
+    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p></div>
       ${items ? `<ul class="st-list">${items}</ul>` : '<p class="st-empty">No projects yet.</p>'}`);
   }
 
@@ -184,7 +169,7 @@ export async function studio(request, env, url) {
   const count = list => { const p = list.filter(f => IMG.test(f.name)).length, v = list.filter(f => VID.test(f.name)).length, o = list.length - p - v;
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
   const jump = order.length > 1 ? `<nav class="st-jump">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}${files.length > 1 ? `<a href="${zip('')}">Download everything (zip)</a>` : ''}</nav>` : '';
-  return page(proj.folder, `<div class="st-head"><h1>${esc(proj.folder)}</h1>
-    <p class="st-meta">${esc(client.name)}${proj.when ? ' · ' + esc(proj.when) : ''}${files.length ? ' · ' + count(files) : ''} · <a href="${base}">All projects</a></p></div>
+  return page(proj.title, `<div class="st-head"><p class="st-crumb"><a href="${base}">${esc(cname)}</a> › ${esc(proj.title)}</p><h1>${esc(proj.title)}</h1>
+    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p></div>
     ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}`);
 }

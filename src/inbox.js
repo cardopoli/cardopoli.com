@@ -49,6 +49,8 @@ async function alert(env, saved, text, form) {
     });
   } catch (e) { /* the answers are saved either way */ }
 }
+import { settings, projects, listAll, clientCode, makeProject, MONTHS } from './projects.js';
+
 let token = null, tokenUntil = 0;
 
 export async function accessToken(env) {
@@ -145,31 +147,20 @@ export async function inbox(request, env) {
     }
     path = cur;
   } else if (project) {
-    // the client part of the number is the folder's name without spaces or hyphens: ROSAMOND MARTIN -> ROSAMONDMARTIN
-    const CLIENT = String(m.name || code).toUpperCase().replace(/[^A-Z0-9]/g, ''), NAME = project.toUpperCase();
-    const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][now.getUTCMonth()];
-    const YY = String(now.getUTCFullYear()).slice(2);
-    // the client's existing project folders
-    const names = [];
-    let page = await (await api('files/list_folder', { path: m.path_display })).json();
-    for (;;) {
-      for (const e of page.entries || []) if (e['.tag'] === 'folder') names.push(e.name);
-      if (!page.has_more) break;
-      page = await (await api('files/list_folder/continue', { cursor: page.cursor })).json();
+    // the brief joins the project whose web address is <project>; if there's none yet, a project is made with that
+    // name (normally Enrico makes it first on /studio/links). Numbering rules: src/projects.js
+    const { kinds } = await settings(env, origin);
+    const mine = projects(await listAll(env, m.path_display) || [], kinds);
+    let p = mine.find(x => x.slug === project);
+    let fresh = false;
+    if (!p) {
+      const { code: CODE } = await clientCode(env, m);
+      const made = await makeProject(env, m, CODE, kinds, { name: project, mon: MONTHS[now.getUTCMonth()], yy: String(now.getUTCFullYear()).slice(2) });
+      if (!made.ok) return answer(502, { error: 'could not make the project folder' }, origin);
+      p = { path: made.path }; fresh = true;
     }
-    const same = names.filter(n => n.toUpperCase().startsWith(`PRO-${CLIENT}-${NAME}_`)).sort();
-    let folder;
-    if (same.length) folder = same[same.length - 1];             // the project exists: add this brief to it
-    else {
-      const n = names.filter(n => new RegExp(`^PRO-${CLIENT}-.+_${MON}${YY}_\\d+$`, 'i').test(n)).length + 1;
-      folder = `PRO-${CLIENT}-${NAME}_${MON}${YY}_${String(n).padStart(2, '0')}`;
-      const base = `${m.path_display}/${folder}`;
-      for (const p of [base, `${base}/deliverables`, `${base}/working`]) {
-        const made = await api('files/create_folder_v2', { path: p, autorename: false });
-        if (!made.ok && made.status !== 409) return answer(502, { error: 'could not make the project folder' }, origin);
-      }
-    }
-    path = `${m.path_display}/${folder}/${same.length ? `${form}-${stamp}` : form}.md`;
+    const had = !fresh && (await api('files/get_metadata', { path: `${p.path}/${form}.md` })).ok;
+    path = `${p.path}/${had ? `${form}-${stamp}` : form}.md`;
   }
 
   const up = await fetch('https://content.dropboxapi.com/2/files/upload', {

@@ -213,6 +213,30 @@ collections:
         fields:
           - { name: email, label: Public email address, widget: string, required: false }
           - { name: featured_tags, label: Filter buttons above the grid, widget: list, required: false, hint: "Tag or project names, e.g. Still Life" }
+      - name: client_links
+        label: Client links
+        file: static/client-settings.json
+        format: json
+        description: "Kinds of work for project numbers, and the messages on the link page (/studio/links)"
+        fields:
+          - name: kinds
+            label: Kinds of work
+            widget: list
+            summary: "{{fields.code}} · {{fields.label}}"
+            hint: "Changing a code only affects new projects. Don't remove a code that older project folders use, or their web address changes."
+            fields:
+              - { name: code, label: "Code in the project number (2-6 capitals, e.g. PH)", widget: string, pattern: ["^[A-Z0-9]{1,6}$", "Capitals and numbers only"] }
+              - { name: label, label: "Name (shown in the menu and as a page heading)", widget: string }
+              - { name: word, label: "Word in the web address when there's no project name (e.g. photo)", widget: string }
+          - name: messages
+            label: Messages
+            widget: object
+            hint: "{name} = the client's first name, {project} = the project, {link} = the link. Keep {link} in each."
+            fields:
+              - { name: profile, label: Profile form, widget: text }
+              - { name: brief, label: Brief, widget: text }
+              - { name: deliverables, label: Deliverables, widget: text }
+              - { name: projects, label: All their projects, widget: text }
       - name: studio
         label: Studio
         file: static/tools/studio.json
