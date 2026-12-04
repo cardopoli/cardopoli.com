@@ -3,11 +3,11 @@
 background: '#fcfcfc'
 text: '#111111'
 title_font: Gilda Display
-title_google: 'Inter Tight'
+title_google: ''
 title_capitals: false
 title_size: Normal
 menu_font: Instrument Sans
-menu_google: 'Inter Tight'
+menu_google: ''
 reading_font: Newsreader
-reading_google: 'Inter Tight'
+reading_google: ''
 text_size: Normal

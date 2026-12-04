@@ -33,7 +33,13 @@
     const items = [...grid.children], links = [...nav.querySelectorAll('a')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const keep = (li, tag) => !tag || li.dataset.tags.includes(' ' + tag + ' ');
-    const mark = tag => links.forEach(a => a.dataset.tag === tag ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    // the black block that slides to the chosen filter
+    nav.classList.add('js'); const ind = document.createElement('span'); ind.className = 'cp-ind'; nav.prepend(ind);
+    const place = () => { const a = nav.querySelector('[aria-current]'); if (!a) { ind.style.opacity = 0; return; }
+      ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
+      ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`; };
+    const mark = tag => { links.forEach(a => a.dataset.tag === tag ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); place(); };
+    addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
     let current = new URLSearchParams(location.search).get('tag') || '', busy = false;
     mark(current); items.forEach(li => { li.hidden = !keep(li, current); });
 

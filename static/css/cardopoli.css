@@ -3,6 +3,12 @@
    colour pages: the same type and sizes on a colour from the palette (Info, Links, or any page that picks one).
    Loaded after the kit's site.css and design settings, so it wins. Old Tumblr theme for reference: docs/tumblr-theme/. */
 
+/* Geist and Geist Mono (Vercel, SIL Open Font Licence), served from the site itself - nothing loads from Google */
+@font-face { font-family: "Geist"; src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 :root {
   --cp-paper: #fcfcfc;   /* the opener GIF's own background (Dec 2026) */
   --cp-ink: #111111;
@@ -10,7 +16,8 @@
   --cp-soft: #f3f3f1;
   --cp-gap: clamp(10px, 1.4vw, 22px);
   --cp-edge: clamp(16px, 3vw, 40px);
-  --cp-font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --cp-font: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --cp-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --cp-ease: cubic-bezier(.2, .7, .2, 1);
   --cp-accent: #ff6b1a;
 }
@@ -22,7 +29,7 @@ body.calm a { color: inherit; text-decoration: none; }
 /* header: name left, menu right; it steps aside as you scroll down */
 .cp-head { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
   padding: 22px var(--cp-edge); background: color-mix(in srgb, var(--cp-paper) 92%, transparent); backdrop-filter: blur(8px); }
-.cp-logo { font-weight: 500; letter-spacing: .01em; }
+.cp-logo { font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
 .cp-nav { display: flex; gap: 22px; text-transform: uppercase; font-size: 11px; letter-spacing: .12em; }
 .cp-nav a { color: var(--cp-dim); transition: color .3s var(--cp-ease); }
 .cp-nav a:hover, .cp-nav a[aria-current] { color: var(--cp-ink); }
@@ -158,3 +165,19 @@ body.calm a { color: inherit; text-decoration: none; }
 /* over the opener the header is see-through; it frosts again once the work starts */
 .cp-head { transition: background .3s, backdrop-filter .3s; }
 .cp-head.clear { background: transparent; backdrop-filter: none; }
+
+/* Type (Dec 2026): Geist for words, Geist Mono small capitals for everything you click or scan */
+.cp-nav, .cp-tags a, .cp-meta, .cp-close, .cp-pager, .cp-count, .cp-cap, .cp-view button.x, .cp-side .cp-sub {
+  font-family: var(--cp-mono); font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.cp-meta a { text-transform: uppercase; }
+.cp-nav { gap: 26px; }
+
+/* filters: plain capitals; a black block slides to the one you pick and the letters turn light as it passes */
+.cp-tags { position: relative; gap: 4px; margin: 8px 0 32px; }
+.cp-tags a { position: relative; z-index: 1; padding: 7px 11px; border-radius: 0; background: none; color: var(--cp-dim); transition: color .35s var(--cp-ease); }
+.cp-tags a:hover { color: var(--cp-ink); filter: none; }
+.cp-tags a[aria-current] { background: none; color: var(--cp-paper); }
+.cp-tags .cp-ind { position: absolute; z-index: 0; top: 0; left: 0; height: 0; background: var(--cp-ink); pointer-events: none;
+  transition: transform .45s var(--cp-ease), width .45s var(--cp-ease), height .45s var(--cp-ease), opacity .2s; }
+.cp-tags:not(.js) a[aria-current] { background: var(--cp-ink); }
+@media (prefers-reduced-motion: reduce) { .cp-tags .cp-ind, .cp-tags a { transition: none; } }
