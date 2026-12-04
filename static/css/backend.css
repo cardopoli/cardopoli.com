@@ -69,3 +69,58 @@ body[data-tool="tools"] .brand { font: 500 26px/1.2 var(--sans); letter-spacing:
 body[data-tool="tools"] .brand em { font-style: normal; color: var(--ink, #111); }
 body[data-tool="overview"] .crumbs .here { font: 500 26px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: #fff; }
 body[data-tool="overview"] .crumbs a, body[data-tool="overview"] .crumbs i { display: none; }
+
+/* =====================================================================================================
+   EVERY TOOL = THE CLIENTS PAGE (/studio/links). Same measures: 860px column, 26px heading, cards with
+   12px corners, rows separated by hairlines, 32-38px buttons with 8px corners, small mono capital labels.
+   Overview uses exactly the same, in black.
+   ===================================================================================================== */
+
+/* ---- Overview, black ---- */
+body[data-tool="overview"] { background: #0e0e0e !important; color: #f2f2f2; }
+body[data-tool="overview"] .wrap { max-width: 860px !important; margin: 0 auto !important; padding: 26px 24px 96px !important; }
+body[data-tool="overview"] header.top { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 24px; padding: 0; border: 0; }
+body[data-tool="overview"] .status { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9a9a9a; }
+/* the five tools as the Clients page's list: one row each, name + line, an Open button */
+body[data-tool="overview"] .tools { display: block !important; border: 1px solid #2c2c2c; border-radius: 12px; overflow: hidden; background: #161616; margin: 0 0 28px; }
+body[data-tool="overview"] .tool { display: grid !important; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 15px 18px !important;
+  border: 0 !important; border-top: 1px solid #2c2c2c !important; background: none !important; min-height: 0 !important; color: #f2f2f2; text-decoration: none; }
+body[data-tool="overview"] .tool:first-child { border-top: 0 !important; }
+body[data-tool="overview"] .tool:hover { background: #1d1d1d !important; }
+body[data-tool="overview"] .tool .name { font: 500 15px/1.3 var(--sans) !important; grid-column: 1; }
+body[data-tool="overview"] .tool .what { grid-column: 1; color: #9a9a9a; font-size: 12px !important; line-height: 1.4; margin: 0 !important; }
+body[data-tool="overview"] .tool .go { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+  border-radius: 8px; background: #fff; color: #111 !important; font: 500 13px/1 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; position: static !important; }
+/* search: the Clients page's search field */
+body[data-tool="overview"] .search { border: 0 !important; margin: 0 0 12px !important; padding: 0 !important; }
+body[data-tool="overview"] .search input { width: 100%; font: 15px var(--sans) !important; min-height: 40px; padding: 0 12px !important; border: 1px solid #333 !important;
+  border-radius: 8px; background: #161616 !important; color: #f2f2f2 !important; box-sizing: border-box; }
+/* sections and rows: h2.sec + .list */
+body[data-tool="overview"] .cols { display: block !important; }
+body[data-tool="overview"] h2.mono, body[data-tool="overview"] .group h2 { font: 500 13px/1 var(--mono) !important; letter-spacing: .08em; text-transform: uppercase; color: #9a9a9a;
+  margin: 36px 0 12px !important; padding: 0 !important; border: 0 !important; display: flex; gap: 8px; }
+body[data-tool="overview"] .group { border: 0 !important; }
+body[data-tool="overview"] .group > .row:first-of-type { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+body[data-tool="overview"] .row { display: grid !important; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 18px !important;
+  background: #161616; border: 1px solid #2c2c2c !important; border-top: 0 !important; }
+body[data-tool="overview"] h2 + .row, body[data-tool="overview"] summary + .row { border-top: 1px solid #2c2c2c !important; border-radius: 12px 12px 0 0; }
+body[data-tool="overview"] .row:last-child { border-radius: 0 0 12px 12px; }
+body[data-tool="overview"] .row .t, body[data-tool="overview"] .row .t a { font: 500 15px/1.3 var(--sans); color: #f2f2f2; text-decoration: none; }
+body[data-tool="overview"] .row .p { color: #8a8a8a; font-size: 12px !important; }
+body[data-tool="overview"] .row .acts { display: flex; gap: 6px !important; flex-wrap: wrap; }
+body[data-tool="overview"] .row .acts a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #3a3a3a;
+  color: #f2f2f2 !important; font: 500 13px/1 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; text-decoration: none; }
+body[data-tool="overview"] .row .acts a:hover { border-color: #fff; }
+body[data-tool="overview"] .row .acts a.cms { background: #fff; color: #111 !important; border-color: #fff; }
+body[data-tool="overview"] details.files summary { cursor: pointer; list-style: none; }
+body[data-tool="overview"] .changes .loading, body[data-tool="overview"] #changes > * { color: #bdbdbd; }
+body[data-tool="overview"] .foot { color: #7a7a7a; border-top: 1px solid #2c2c2c; }
+
+/* ---- Posts: the Clients page's header and list ---- */
+body[data-tool="posts"] header { max-width: 860px; margin: 0 auto; padding: 26px 24px 0; border: 0; background: none; position: static; }
+body[data-tool="posts"] main { max-width: 860px; margin: 0 auto; padding: 18px 24px 140px; }
+body[data-tool="posts"] nav.tabs { border-bottom: 1px solid #e6e6e6; }
+body[data-tool="posts"] td .name, body[data-tool="posts"] input.ti { font-size: 15px; }
+
+/* ---- Tools: the Clients page's header, form fields and cards ---- */
+body[data-tool="tools"] .panel > *:not(script) { max-width: 768px; }
