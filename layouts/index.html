@@ -1,6 +1,13 @@
 {{ define "main" }}
 {{- $all := (where site.RegularPages "Section" "work").ByDate.Reverse -}}
-<div class="cp-wrap">
+{{- /* The opener: one full-screen picture (Sveltia > Pages > Homepage > Opener picture), then the work. */ -}}
+{{ with .Params.opener }}
+<section class="cp-opener" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
+  <img src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
+  <a class="cp-down" href="#work" aria-label="See the work"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+</section>
+{{ end }}
+<div class="cp-wrap" id="work">
   {{ with .Content }}<div class="cp-intro">{{ . }}</div>{{ end }}
   {{ partial "grid.html" (dict "pages" $all) }}
 </div>

@@ -1,1 +1,10 @@
-{}
+{
+ "commissions": "?tag=commissions",
+ "personal": "?tag=personal",
+ "ecom": "?tag=ecom",
+ "stilllife": "?tag=still-life",
+ "stillife": "?tag=still-life",
+ "people": "?tag=people",
+ "creativedirection": "?tag=creative-direction",
+ "motion": "?tag=motion"
+}

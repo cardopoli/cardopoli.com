@@ -160,6 +160,8 @@ collections:
           - { name: title, label: Title, widget: hidden }
           - { name: heading, label: Heading (not shown), widget: string }
           - { name: description, label: One line for search and sharing, widget: string, required: false }
+          - { name: opener, label: Opener picture (full screen at the top - GIF or photo), widget: image, required: false, hint: "Fills the first screen; visitors scroll down to the work. Leave empty for no opener." }
+          - { name: opener_background, label: Opener background, widget: select, options: [{ label: "White", value: "#ffffff" }, { label: "Black", value: "#111111" }, { label: "Orange", value: "#ff6b1a" }, { label: "Rust", value: "#c85028" }, { label: "Lavender", value: "#b1b4dc" }, { label: "Lilac", value: "#c4bad8" }, { label: "Violet", value: "#c99fe6" }, { label: "Rose", value: "#d9adc8" }], required: false, default: "#ffffff", hint: "The colour around the picture." }
           - { name: body, label: Line above the grid (optional), widget: markdown, modes: [rich_text, raw], required: false }
       - name: info
         label: Info
