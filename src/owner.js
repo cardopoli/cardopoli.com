@@ -1,0 +1,52 @@
+// Enrico's own navigation bar, shown on every /studio page (client pages and forms included) but ONLY to a browser
+// that has typed the passcode on /studio/links (cookie cp_links, Path=/studio). Clients never see it.
+
+export const COOKIE = 'cp_links';
+export async function hash(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cardopoli-links:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+export async function isOwner(request, env) {
+  if (!env.STUDIO_KEY) return false;
+  const has = (request.headers.get('cookie') || '').split(/;\s*/).filter(c => c.startsWith(COOKIE + '=')).map(c => c.slice(COOKIE.length + 1));
+  const want = await hash(env.STUDIO_KEY);
+  return has.includes(want) ? want : false;
+}
+export const ownerCookie = v => `${COOKIE}=${v}; Path=/studio; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
+
+const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 16px;background:#111;color:#fff;font:13px/1.3 "Inter Tight",system-ui,sans-serif}
+#cp-owner a,#cp-owner button{color:#fff;opacity:.75;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}#cp-owner a:hover,#cp-owner button:hover{opacity:1}
+#cp-owner .here{opacity:1;font-weight:500}#cp-owner .sp{flex:1}#cp-owner small{opacity:.45}
+@media print{#cp-owner{display:none}}`;
+
+// the bar for this address
+export function bar(pathname) {
+  const p = pathname.split('/').filter(Boolean).map(decodeURIComponent);   // studio, client, project, ...
+  const client = p[1] && p[1].toLowerCase() !== 'links' ? p[1].toLowerCase() : '';
+  const proj = client && p[2] && !['profile', 'f', 'zip'].includes(p[2]) ? p[2] : '';
+  const a = (href, label, here) => `<a href="${href}"${here ? ' class="here"' : ''}>${label}</a>`;
+  const items = [
+    '<button onclick="history.back()" title="Back">‹ Back</button>',
+    '<button onclick="history.forward()" title="Forward">Forward ›</button>',
+    a('/studio/links', 'Links', !client),
+    client && a(`/studio/links#${client}`, 'This client in Links'),
+    client && a(`/studio/${client}`, 'Their projects', p.length === 2),
+    proj && a(`/studio/${client}/${proj}`, 'Deliverables', p.length === 3),
+    client && a(`/studio/${client}/profile`, 'Profile form', p[2] === 'profile'),
+    '<span class="sp"></span>',
+    a('/admin/', 'Admin'), a('/', 'Website'),
+    '<small>only you see this bar</small>',
+  ].filter(Boolean);
+  return `<style>${BAR_CSS}</style><nav id="cp-owner" aria-label="Owner">${items.join('')}</nav>`;
+}
+
+// add the bar to an HTML response (and refresh the cookie so it covers all of /studio)
+export async function withBar(response, request, env) {
+  const v = await isOwner(request, env);
+  if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
+  const out = new HTMLRewriter().on('body', { element(el) { el.prepend(bar(new URL(request.url).pathname), { html: true }); } }).transform(response);
+  const r = new Response(out.body, out);
+  r.headers.append('set-cookie', ownerCookie(v));
+  r.headers.set('cache-control', 'no-store');
+  return r;
+}

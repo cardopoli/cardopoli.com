@@ -5,13 +5,9 @@
 // a how-to. Kinds of work and message wording: /admin/ > Settings > Client links (static/client-settings.json).
 
 import { page, esc } from './studio.js';
+import { hash, isOwner, ownerCookie } from './owner.js';
 import { settings, projects, listAll, api, writeText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
-const COOKIE = 'cp_links';
-async function hash(s) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cardopoli-links:' + s));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-}
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
 const dbxLink = path => 'https://www.dropbox.com/home' + path.split('/').map(encodeURIComponent).join('/');
@@ -20,8 +16,7 @@ export async function links(request, env, url) {
   const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');
   if (!env.STUDIO_KEY) return page('Links', '<p class="st-empty" style="padding:20vh 0">Add a secret called STUDIO_KEY to the cardopoli worker in Cloudflare (your passcode for this page), then reload.</p>');
   const want = await hash(env.STUDIO_KEY);
-  const has = (request.headers.get('cookie') || '').split(/;\s*/).find(c => c.startsWith(COOKIE + '='));
-  const ok = has && has.slice(COOKIE.length + 1) === want;
+  const ok = await isOwner(request, env);
   const doing = url.searchParams.get('do');
 
   // ---- passcode
@@ -29,7 +24,7 @@ export async function links(request, env, url) {
     const key = (await request.formData()).get('key') || '';
     if (await hash(key) !== want) return Response.redirect(url.origin + '/studio/links?wrong', 303);
     return new Response(null, { status: 303, headers: { location: '/studio/links',
-      'set-cookie': `${COOKIE}=${want}; Path=/studio/links; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` } });
+      'set-cookie': ownerCookie(want) } });
   }
   if (!ok) return page('Links', `<form method="post" action="/studio/links?do=login" class="lk-login">
     <h1>Links</h1><p class="st-meta">${url.searchParams.has('wrong') ? 'Wrong passcode, try again.' : 'Passcode please.'}</p>
@@ -207,7 +202,9 @@ async function load(c){const box=$('.lk-projs',c);box.innerHTML='<p class="st-em
     $('h4',w).textContent=p.title+' · '+p.when;$('.lk-num span',w).textContent=p.folder;$('.lk-num a',w).href=p.dropbox;
     const nb=$('.lk-num button',w);nb.onclick=()=>navigator.clipboard.writeText(p.folder).then(()=>{nb.textContent='Copied';setTimeout(()=>nb.textContent='Copy number',1400)});
     const base='/studio/'+c.dataset.slug+'/'+p.slug;[make('deliverables',base,'Deliverables',p.title),make('brief',base+'/brief','Brief',p.title)].forEach(e=>{w.appendChild(e);row(e)});box.appendChild(w)}}
-$$('.lk-c[data-slug]').forEach(c=>c.addEventListener('toggle',()=>{if(c.open&&!c.dataset.loaded){c.dataset.loaded=1;load(c)}}));
+$$('.lk-c[data-slug]').forEach(c=>c.addEventListener('toggle',()=>{if(c.open&&!c.dataset.loaded){c.dataset.loaded=1;load(c)}
+  if(c.open&&location.hash!=='#'+c.dataset.slug)history.pushState(null,'','#'+c.dataset.slug)}));
+addEventListener('popstate',()=>{const h=decodeURIComponent(location.hash.slice(1));$$('.lk-c[data-slug]').forEach(c=>{c.open=c.dataset.slug===h});const o=$('.lk-c[open]');if(o)o.scrollIntoView({block:'start'});else scrollTo(0,0)});
 // set a code
 $$('.lk-setcode').forEach(s=>{const c=s.closest('.lk-c');$('button',s).onclick=async()=>{const m=$('.lk-msg',s);m.textContent='Saving…';
   const r=await post('code',{client:c.dataset.slug,code:$('input',s).value});m.textContent=r.error||'';if(r.ok)load(c)}});

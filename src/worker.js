@@ -19,6 +19,7 @@
 
 import { inbox } from './inbox.js';
 import { studio } from './studio.js';
+import { withBar } from './owner.js';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -134,9 +135,10 @@ export default {
     try {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
-      if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/brief/', url), request));
+      if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);
       // /studio/<client> and /studio/<client>/<project>: the client's projects and deliverables (src/studio.js)
-      if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) return await studio(request, env, url);
+      // Enrico's own browser also gets a navigation bar on these pages (src/owner.js)
+      if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) return await withBar(await studio(request, env, url), request, env);
       if (url.pathname === '/dropbox-api') {
         if (request.method !== 'POST') return new Response('POST only', { status: 405 });
         return await dropboxApi(request, env);
