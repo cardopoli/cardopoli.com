@@ -25,11 +25,41 @@
   {{- end }}
 </ul>
 <script>
-  // ?tag=... shows only posts with that tag or project
+  // Filters: ?tag=... shows only posts with that tag or project. Clicking a filter stays on the page: the posts that
+  // stay glide to their new places, the others fade out, newcomers fade in (no reload, no jump). Works without JS too.
   (() => {
-    const tag = new URLSearchParams(location.search).get('tag') || '';
-    document.querySelectorAll('.cp-tags a').forEach(a => { if (a.dataset.tag === tag) a.setAttribute('aria-current', 'true'); });
-    if (tag) document.querySelectorAll('#grid > li').forEach(li => { li.hidden = !li.dataset.tags.includes(' ' + tag + ' '); });
+    const grid = document.getElementById('grid'), nav = document.querySelector('.cp-tags');
+    if (!grid || !nav) return;
+    const items = [...grid.children], links = [...nav.querySelectorAll('a')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keep = (li, tag) => !tag || li.dataset.tags.includes(' ' + tag + ' ');
+    const mark = tag => links.forEach(a => a.dataset.tag === tag ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    let current = new URLSearchParams(location.search).get('tag') || '', busy = false;
+    mark(current); items.forEach(li => { li.hidden = !keep(li, current); });
+
+    async function apply(tag) {
+      if (busy || tag === current) return; busy = true; current = tag; mark(tag);
+      // bring the filter row up under the header first, so the page never has to jump
+      const top = nav.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * 0.4) {
+        scrollTo({ top: scrollY + top - 70, behavior: still ? 'auto' : 'smooth' });
+        await new Promise(r => setTimeout(r, still ? 0 : 380));
+      }
+      const leaving = items.filter(li => !li.hidden && !keep(li, tag));
+      if (!still && leaving.length) await Promise.all(leaving.map(li => li.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished));
+      const before = new Map(items.filter(li => !li.hidden).map(li => [li, li.getBoundingClientRect()]));
+      items.forEach(li => { li.hidden = !keep(li, tag); li.getAnimations().forEach(x => x.cancel()); });
+      if (!still) items.forEach(li => {
+        if (li.hidden) return;
+        const was = before.get(li), now = li.getBoundingClientRect();
+        if (was) { const dx = was.left - now.left, dy = was.top - now.top;
+          if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
+        else li.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 80, easing: 'ease-out', fill: 'backwards' });
+      });
+      history.replaceState(null, '', tag ? '?tag=' + tag : location.pathname);
+      setTimeout(() => { busy = false; }, still ? 0 : 480);
+    }
+    links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); apply(a.dataset.tag || ''); }));
   })();
 </script>
 {{ else }}
