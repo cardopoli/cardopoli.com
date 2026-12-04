@@ -1,0 +1,47 @@
+# One-off: pull the Tumblr export from Dropbox and turn the live posts into content/work/<slug>/.
+# Runs when scripts/tumblr-import.run changes (or by hand from the Actions tab).
+# Needs the repository secret TUMBLR_EXPORT_URL: the export folder's Dropbox share link ending dl=1.
+# Never reads conversations/ (private messages): only posts/ and media/ are unpacked.
+name: Import Tumblr
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/tumblr-import.run]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install Pillow
+      - name: Download the export (posts and media only)
+        env: { URL: '${{ secrets.TUMBLR_EXPORT_URL }}' }
+        run: |
+          [ -n "$URL" ] || { echo "TUMBLR_EXPORT_URL secret missing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/x"
+          curl -sSL --fail -o "$RUNNER_TEMP/export.zip" "$URL"
+          ls -la "$RUNNER_TEMP/export.zip"
+          unzip -q -o "$RUNNER_TEMP/export.zip" 'posts/*' 'media/*' '*/posts/*' '*/media/*' -d "$RUNNER_TEMP/x" || true
+          D=$(dirname "$(find "$RUNNER_TEMP/x" -type d -name posts | head -1)")
+          echo "EXPORT=$D" >> "$GITHUB_ENV"
+          ls "$D"
+      - name: Import the live posts (photos at 2400 px)
+        run: python3 scripts/import_tumblr.py "$EXPORT" . --only scripts/tumblr-live-ids.txt --resize 2400
+      - name: Size report (Cloudflare serves files up to 25 MiB)
+        run: |
+          du -sh content/work
+          echo "Files over 24 MB (kept out of the commit, listed in scripts/tumblr-import-oversize.txt):"
+          find content/work -type f -size +24M | tee scripts/tumblr-import-oversize.txt
+          while read f; do [ -n "$f" ] && rm -f "$f"; done < scripts/tumblr-import-oversize.txt
+      - name: Commit
+        run: |
+          git config user.name "tumblr-import"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/work data/legacy_posts.json scripts/tumblr-import-oversize.txt
+          git commit -m "Import the 76 live Tumblr posts (photos at 2400 px; originals stay in Dropbox)" || echo "nothing new"
+          git push

@@ -28,7 +28,10 @@ OUT = os.path.join(SITE, 'content', 'work')
 
 # Tumblr tags -> project / kind pages (matched ignoring case, spaces and punctuation)
 PROJECTS = {
-    # 'tumblrtag': 'project-slug',  - fill in from the blog's own tags
+    # cardopoli.com (Dec 2026): the Tumblr menu's seven filters; 'stil life' was a typo of still life
+    'commissions': 'commissions', 'personal': 'personal', 'ecom': 'ecom',
+    'stilllife': 'still-life', 'stillife': 'still-life', 'people': 'people',
+    'creativedirection': 'creative-direction', 'motion': 'motion',
 }
 norm = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
 
