@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Posts · cardopoli</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink: #1d1c1a; --soft: #8a8a8a; --line: #e4e2dc; --paper: #fdfdfb; --hi: #f3f1eb; --accent: #b22222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); padding: 14px 24px 0; }
+  .top { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  h1 { font-size: 13px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: .02em; }
+  .top a { color: var(--soft); text-decoration: none; } .top a:hover { color: var(--ink); }
+  .who { margin-left: auto; color: var(--soft); }
+  nav.tabs { display: flex; gap: 22px; margin-top: 12px; }
+  nav.tabs button { font: inherit; background: none; border: 0; padding: 8px 0; color: var(--soft); cursor: pointer; border-bottom: 2px solid transparent; }
+  nav.tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+  main { padding: 18px 24px 140px; max-width: 1200px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  input, select, button.b, a.b { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  button.b, a.b { cursor: pointer; display: inline-block; text-decoration: none; } button.b:hover { border-color: var(--ink); }
+  button.go { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.b:disabled { opacity: .4; cursor: default; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--soft); font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.sel td { background: var(--hi); }
+  tr.changed td:first-child { box-shadow: inset 3px 0 var(--accent); }
+  .name { font-weight: 500; } .muted { color: var(--soft); } .small { font-size: 11px; }
+  .chip { display: inline-block; padding: 0 7px; margin: 1px 3px 1px 0; border-radius: 10px; background: var(--hi); font-size: 11px; white-space: nowrap; }
+  .chip.p { background: #e8eee6; } .chip.hid { background: #f6dede; }
+  .links a { color: var(--soft); margin-right: 10px; text-decoration: none; } .links a:hover { color: var(--ink); text-decoration: underline; }
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 12px 24px; display: none; gap: 10px; flex-wrap: wrap; align-items: center; box-shadow: 0 -4px 18px rgba(0,0,0,.05); }
+  .actions.show { display: flex; }
+  .pending { position: fixed; right: 18px; bottom: 76px; width: 340px; max-height: 45vh; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: none; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+  .pending.show { display: block; }
+  .pending ul { margin: 6px 0 10px; padding-left: 16px; }
+  .note { padding: 12px 14px; border-radius: 8px; background: var(--hi); margin-bottom: 16px; }
+  .err { background: #f6dede; }
+  ol.order { list-style: none; padding: 0; margin: 0; }
+  ol.order li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  ol.order li .n { width: 2.5em; color: var(--soft); text-align: right; }
+  ol.order li .t { flex: 1; }
+  ol.order li button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 1px 7px; cursor: pointer; }
+  .sep { margin: 14px 0 6px; color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  h2 { font-size: 13px; margin: 22px 0 6px; } h2:first-child { margin-top: 0; }
+  [hidden] { display: none !important; }
+  /* cardopoli: same fonts and buttons as the rest of the back end */
+  body { font-family: var(--sans); background: #fcfcfc; }
+  h1, th, .sep, .small, nav.tabs button { font-family: var(--mono); letter-spacing: .08em; }
+  th, .sep, nav.tabs button { text-transform: uppercase; font-size: 11px; }
+  input.ti { width: 100%; font: 500 13px/1.3 var(--sans); border: 1px solid transparent; background: transparent; padding: 3px 6px; margin: -3px -6px; border-radius: 4px; }
+  input.ti:hover { border-color: var(--line); } input.ti:focus { border-color: var(--ink); background: #fff; outline: none; }
+  input.ti::placeholder { color: #b9b6ae; font-weight: 400; }
+</style>
+<link rel="stylesheet" href="/css/backend.css">
+<script src="/js/palette.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Posts</h1>
+    <span class="who" id="who">Loading…</span>
+  </div>
+  <nav class="tabs">
+    <button data-tab="posts" class="on">Posts</button>
+    <button data-tab="tags">Tags</button>
+    <button data-tab="order">Order on the site</button>
+    <button data-tab="check">Check</button>
+  </nav>
+</header>
+<main>
+  <div id="msg"></div>
+
+  <section id="tab-posts">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search titles, tags…" size="28">
+      <select id="fProject"><option value="">All filters</option><option value="-">No filter</option></select>
+      <select id="fTag"><option value="">All tags</option></select>
+      <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option></select>
+      <span class="muted" id="count"></span>
+    </div>
+    <table>
+      <thead><tr><th><input type="checkbox" id="all" title="Select all listed"></th><th>Post</th><th>Date</th><th>Filters</th><th>Tags</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-tags" hidden>
+    <p class="muted">Every tag in use, with how many posts have it. Rename a tag to merge it into another (e.g. rename <i>exhibition</i> to <i>exhibitions</i>).</p>
+    <table><thead><tr><th>Tag</th><th>Posts</th><th></th></tr></thead><tbody id="tagrows"></tbody></table>
+  </section>
+
+  <section id="tab-order" hidden>
+    <div class="bar">
+      <label>Page: <select id="oKey"></select></label>
+      <span class="muted">Posts you place come first, in your order; the rest follow, newest first.</span>
+    </div>
+    <div class="sep">Placed by you</div>
+    <ol class="order" id="oSet"></ol>
+    <div class="sep">Then by date, newest first</div>
+    <ol class="order" id="oRest"></ol>
+  </section>
+
+  <section id="tab-check" hidden><div id="checks"></div></section>
+</main>
+
+<div class="actions" id="actions">
+  <strong id="selN"></strong>
+  <input id="aTag" list="tagList" placeholder="tag" size="14"><button class="b" id="addTag">Add tag</button><button class="b" id="remTag">Remove tag</button>
+  <select id="aProj"></select><button class="b" id="addProj">Add to filter</button><button class="b" id="remProj">Remove from filter</button>
+  <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button>
+  <button class="b" id="clearSel">Clear selection</button>
+</div>
+<datalist id="tagList"></datalist>
+
+<div class="pending" id="pending">
+  <strong>Not saved yet</strong>
+  <ul id="pendList"></ul>
+  <button class="b go" id="save">Save all (one change, the site rebuilds once)</button>
+  <button class="b" id="discard">Discard</button>
+</div>
+
+<script>
+/* Post manager for cardopoli.com (from enricopolicardo.com's, 4 Dec 2026). Works on the same GitHub repo as the editor,
+   using the editor's sign-in. It only ever changes the title / tags / projects / draft lines of posts, and data/order.yml.
+   One save = one commit. 'Projects' here are cardopoli's seven filters (data/site.yml). Posts sit flat in content/work. */
+const REPO = 'cardopoli/cardopoli.com', BRANCH = 'main', WORK = 'content/work', ORDER = 'data/order.yml';
+const FILTERS = ['commissions', 'personal', 'ecom', 'still-life', 'people', 'creative-direction', 'motion'];
+const $ = id => document.getElementById(id);
+let token = '', posts = [], projects = [], order = {}, ops = new Map(), orderDirty = false, selected = new Set();
+
+/* ---------- front matter: read and change single fields, leaving everything else as it is ---------- */
+const split = text => { const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text); return m ? { fm: m[1], body: m[2] } : null; };
+const unq = v => { v = v.trim(); if ((v[0] === '"' && v.at(-1) === '"')) { try { return JSON.parse(v); } catch { return v.slice(1, -1); } } if (v[0] === "'" && v.at(-1) === "'") return v.slice(1, -1).replace(/''/g, "'"); return v; };
+function flow(v) { const out = []; let cur = '', q = ''; for (const ch of v.trim().replace(/^\[|\]$/g, '')) { if (q) { cur += ch; if (ch === q) q = ''; } else if (ch === '"' || ch === "'") { q = ch; cur += ch; } else if (ch === ',') { if (cur.trim()) out.push(unq(cur)); cur = ''; } else cur += ch; } if (cur.trim()) out.push(unq(cur)); return out; }
+function getField(fm, key) {
+  const lines = fm.split('\n'), i = lines.findIndex(l => new RegExp('^' + key + ':(\\s|$)').test(l));
+  if (i < 0) return undefined;
+  const v = lines[i].slice(key.length + 1).trim();
+  if (v.startsWith('[')) return flow(v);
+  if (v === '' || v === '|' || v === '>') { const items = []; for (let j = i + 1; j < lines.length && /^\s*- /.test(lines[j]); j++) items.push(unq(lines[j].replace(/^\s*- /, ''))); return items.length ? items : (v === '' ? [] : ''); }
+  return unq(v);
+}
+function setField(fm, key, value) {
+  const lines = fm.split('\n'), i = lines.findIndex(l => new RegExp('^' + key + ':(\\s|$)').test(l));
+  const line = Array.isArray(value) ? `${key}: [${value.map(x => JSON.stringify(x)).join(', ')}]` : `${key}: ${typeof value === 'boolean' ? value : JSON.stringify(value)}`;
+  if (i < 0) { lines.push(line); return lines.join('\n'); }
+  let j = i + 1; while (j < lines.length && /^\s*- /.test(lines[j])) j++;
+  lines.splice(i, j - i, line); return lines.join('\n');
+}
+const asList = v => Array.isArray(v) ? v.filter(Boolean).map(String) : (v ? [String(v)] : []);
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+/* ---------- GitHub ---------- */
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com' + path, { cache: 'no-store', ...opts, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.status === 204 ? null : r.json();
+}
+async function gql(query) { const d = await gh('/graphql', { method: 'POST', body: JSON.stringify({ query }) }); if (d.errors) throw new Error(d.errors[0].message); return d.data; }
+const [OWNER, NAME] = REPO.split('/');
+const treeQ = expr => `object(expression: "${BRANCH}:${expr}") { ... on Tree { entries { name object { ... on Tree { entries { name object { ... on Blob { text } } } } } } } }`;
+
+async function load() {
+  const d = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { order: object(expression: "${BRANCH}:${ORDER}") { ... on Blob { text } } } }`);
+  const r = d.repository;
+  projects = FILTERS.map(f => ({ slug: f, title: f.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) }));
+  const head = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
+  const tree = await gh(`/repos/${REPO}/git/trees/${head.object.sha}?recursive=1`);
+  if (tree.truncated) throw new Error('Repository tree incomplete');
+  const paths = tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(WORK + '/') && x.path.endsWith('/index.md'));
+  const entries = [];
+  for (let i = 0; i < paths.length; i += 30) {
+    const batch = paths.slice(i, i+30);
+    const q = batch.map((x,j) => `p${j}: object(expression: ${JSON.stringify(head.object.sha + ':' + x.path)}) { ... on Blob { text } }`).join(' ');
+    const data = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { ${q} } }`);
+    batch.forEach((x,j) => entries.push({ name: x.path.split('/').at(-2), entry: x.path.slice(WORK.length+1,-9), path: x.path, object: { entries: [{ name: 'index.md', object: data.repository['p'+j] }] } }));
+  }
+  posts = entries.map(e => {
+    const f = e.object.entries.find(x => x.name === 'index.md'); const s = f && f.object.text != null && split(f.object.text);
+    if (!s) return null;
+    const p = { slug: e.name, path: e.path, entry: e.entry, title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(getField(s.fm, 'date') || ''), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, body: s.body };
+    p.photos = (p.body.match(/!\[/g) || []).length; return p;
+  }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
+  order = parseOrder(r.order ? r.order.text : '');
+}
+function parseOrder(text) { const o = {}; let k = null; for (const l of text.split('\n')) { if (/^\s*#/.test(l) || !l.trim()) continue; let m = /^([\w-]+):\s*(\[\s*\])?\s*$/.exec(l); if (m) { k = m[1]; o[k] = []; continue; } m = /^\s*-\s*(.+)$/.exec(l); if (m && k) o[k].push(unq(m[1])); } return o; }
+function orderText() { let t = '# Order of posts on the home page and on each project page, set in the Post manager (/admin/manage/).\n# Listed posts come first, in this order; the rest follow, newest first.\n'; for (const [k, v] of Object.entries(order)) { if (!v.length && k !== 'home') continue; t += `${k}:${v.length ? '' : ' []'}\n` + v.map(s => `  - ${s}\n`).join(''); } return t; }
+
+/* ---------- changes (kept as a list per post, replayed on the latest version when saving) ---------- */
+function applyOps(p, list) {
+  const q = { title: p.title, tags: [...p.tags], projects: [...p.projects], draft: p.draft };
+  for (const o of list) {
+    if (o.t === 'title') q.title = o.v;
+    if (o.t === 'addTag' && !q.tags.some(x => same(x, o.v))) q.tags.push(o.v);
+    if (o.t === 'remTag') q.tags = q.tags.filter(x => !same(x, o.v));
+    if ((o.t === 'addProj' || o.t === 'moveProj') && !q.projects.includes(o.v)) q.projects.push(o.v);
+    if (o.t === 'remProj') q.projects = q.projects.filter(x => x !== o.v);
+    if (o.t === 'draft') q.draft = o.v;
+  }
+  return q;
+}
+const view = p => ({ ...p, ...applyOps(p, ops.get(p.slug) || []) });
+function addOp(slugs, op) { for (const s of slugs) { const l = ops.get(s) || []; l.push(op); ops.set(s, l); } render(); }
+const words = { moveProj: v => `move folder to ${projTitle(v)} (keep other memberships)`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', title: v => v ? `title “${v}”` : 'remove title' };
+const projTitle = s => (projects.find(p => p.slug === s) || {}).title || s;
+const nameOf = p => p.title || p.label || p.slug;
+
+async function save() {
+  const btn = $('save'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`), head = ref.object.sha;
+      const commit = await gh(`/repos/${REPO}/git/commits/${head}`);
+      const files = [];
+      const moving = [...ops.values()].some(l => l.some(o => o.t === 'moveProj'));
+      const fullTree = moving ? await gh(`/repos/${REPO}/git/trees/${head}?recursive=1`) : null;
+      if (fullTree && fullTree.truncated) throw new Error('Incomplete tree; move cancelled');
+      const manifestPath = 'site/tools/media-audit.json';
+      let manifest = null, manifestDirty = false;
+      if (moving && fullTree.tree.some(x => x.path === manifestPath)) { const r = await gh(`/repos/${REPO}/contents/${manifestPath}?ref=${head}`); manifest = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g,'')),c=>c.charCodeAt(0)))); if (!Array.isArray(manifest)) throw new Error('Invalid media manifest'); }
+      const occupied = new Set(fullTree ? fullTree.tree.map(x => x.path) : []);
+      for (const [slug, list] of ops) {
+        const p = posts.find(x => x.slug === slug); if (!p || !list.length) continue;
+        const cur = await gh(`/repos/${REPO}/contents/${encodeURI(p.path)}?ref=${head}`);
+        const text = new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
+        const s = split(text); if (!s) continue;
+        const fresh = { title: String(getField(s.fm, 'title') || ''), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: String(getField(s.fm, 'draft')) === 'true' };
+        const q = applyOps(fresh, list);
+        let fm = s.fm;
+        if (q.title !== fresh.title) fm = setField(fm, 'title', q.title);
+        fm = setField(fm, 'projects', q.projects); fm = setField(fm, 'tags', q.tags);
+        if (q.draft !== fresh.draft || getField(s.fm, 'draft') !== undefined) fm = setField(fm, 'draft', q.draft);
+        const relocate = list.filter(o => o.t === 'moveProj').at(-1);
+        let destination = p.path;
+        if (relocate) {
+          if (!projects.some(x => x.slug === relocate.v) || !/^[a-z0-9-]+$/.test(relocate.v)) throw new Error('Invalid destination project');
+          if (!q.projects.includes(relocate.v)) throw new Error('Destination must remain assigned as a project');
+          const from = p.path.slice(0,-'index.md'.length), to = WORK+'/'+relocate.v+'/'+slug+'/';
+          if (from !== to) {
+            if ([...occupied].some(x => x === to.slice(0,-1) || x.startsWith(to))) throw new Error('Destination already exists: '+to);
+            const bundle = fullTree.tree.filter(x => x.type === 'blob' && x.path.startsWith(from));
+            if (!bundle.some(x => x.path === p.path)) throw new Error('Source moved; reload manager');
+            for (const x of bundle) {
+              const target = to+x.path.slice(from.length);
+              if (x.path !== p.path) files.push({path:target,mode:x.mode,type:'blob',sha:x.sha});
+              files.push({path:x.path,mode:x.mode,type:'blob',sha:null});
+              occupied.add(target);
+            }
+            if (manifest) { for (const item of manifest) if (item.git.startsWith(from)) {item.git=to+item.git.slice(from.length);manifestDirty=true;} }
+            occupied.add(to+'index.md');
+            destination = to+'index.md';
+          }
+        }
+        files.push({ path: destination, mode: '100644', type: 'blob', content: `---\n${fm}\n---\n${s.body}` });
+      }
+      if (manifestDirty) { if (new Set(manifest.map(x=>x.git)).size !== manifest.length) throw new Error('Duplicate media destination'); files.push({path:manifestPath,mode:'100644',type:'blob',content:JSON.stringify(manifest,null,2)+'\n'}); }
+      if (orderDirty) files.push({ path: ORDER, mode: '100644', type: 'blob', content: orderText() });
+      if (!files.length) break;
+      const tree = await gh(`/repos/${REPO}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: files }) });
+      const n = ops.size;
+      const msg = [n ? `Post manager: ${n} post${n === 1 ? '' : 's'} updated (titles, filters, tags, hidden)` : '', orderDirty ? 'Post manager: order on the site' : ''].filter(Boolean).join('; ');
+      const c = await gh(`/repos/${REPO}/git/commits`, { method: 'POST', body: JSON.stringify({ message: msg, tree: tree.sha, parents: [head] }) });
+      try { await gh(`/repos/${REPO}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); }
+      catch (e) { if (attempt < 2) continue; throw e; }   // someone saved in between: start again from the newest version
+      break;
+    }
+    ops.clear(); orderDirty = false;
+    note('Saved. The site updates in a couple of minutes.');
+    await load(); render();
+  } catch (e) { note('Could not save: ' + e.message, true); }
+  btn.disabled = false; btn.textContent = 'Save all (one change, the site rebuilds once)';
+}
+
+/* ---------- screens ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function note(t, bad) { $('msg').innerHTML = t ? `<div class="note${bad ? ' err' : ''}">${esc(t)}</div>` : ''; }
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), fp = $('fProject').value, ft = $('fTag').value, fh = $('fHidden').value;
+  return posts.map(view).filter(p => (!q || [p.title, p.label, p.slug, ...p.tags].join(' ').toLowerCase().includes(q))
+    && (!fp || (fp === '-' ? !p.projects.length : p.projects.includes(fp))) && (!ft || p.tags.some(t => same(t, ft)))
+    && (!fh || (fh === 'hidden') === p.draft));
+}
+function allTags() { const m = new Map(); for (const p of posts.map(view)) for (const t of p.tags) { const k = t.toLowerCase(); const e = m.get(k) || { tag: t, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); }
+function render() {
+  const list = filtered();
+  $('count').textContent = `${list.length} of ${posts.length} posts`;
+  $('rows').innerHTML = list.map(p => `<tr class="${selected.has(p.slug) ? 'sel' : ''} ${ops.has(p.slug) ? 'changed' : ''}" data-s="${esc(p.slug)}">
+    <td><input type="checkbox" ${selected.has(p.slug) ? 'checked' : ''}></td>
+    <td><input class="ti" data-t="${esc(p.slug)}" value="${esc(p.title)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter"><div class="muted small">${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}</div></td>
+    <td class="muted small">${esc(p.date.slice(0, 10))}</td>
+    <td>${p.projects.map(s => `<span class="chip p">${esc(projTitle(s))}</span>`).join('')}</td>
+    <td>${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</td>
+    <td class="links small"><a href="../#/collections/work/entries/${encodeURIComponent(p.entry)}" target="_blank" rel="noopener">Edit</a><a href="/work/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener">View</a></td></tr>`).join('');
+  $('all').checked = list.length && list.every(p => selected.has(p.slug));
+  $('selN').textContent = `${selected.size} selected`;
+  $('actions').classList.toggle('show', selected.size > 0);
+  const tags = allTags();
+  $('tagList').innerHTML = tags.map(t => `<option value="${esc(t.tag)}">`).join('');
+  const ft = $('fTag').value; $('fTag').innerHTML = '<option value="">All tags</option>' + tags.map(t => `<option ${t.tag === ft ? 'selected' : ''}>${esc(t.tag)}</option>`).join('');
+  $('tagrows').innerHTML = tags.map(t => `<tr><td><span class="chip">${esc(t.tag)}</span></td><td>${t.n}</td><td><button class="b small" data-rename="${esc(t.tag)}">Rename / merge…</button> <button class="b small" data-drop="${esc(t.tag)}">Remove from all posts</button> <button class="b small" data-pick="${esc(t.tag)}">Show these posts</button></td></tr>`).join('');
+  const n = [...ops.values()].filter(l => l.length).length;
+  $('pending').classList.toggle('show', n > 0 || orderDirty);
+  $('pendList').innerHTML = [...ops].filter(([, l]) => l.length).map(([s, l]) => `<li>${esc(nameOf(posts.find(p => p.slug === s) || { slug: s }))}: ${l.map(o => esc(words[o.t](o.v))).join(', ')}</li>`).join('') + (orderDirty ? '<li>Order on the site changed</li>' : '');
+  renderOrder(); renderChecks();
+}
+function renderOrder() {
+  const key = $('oKey').value || 'home';
+  const pool = posts.map(view).filter(p => !p.draft && (key === 'home' || p.projects.includes(key)));
+  const set = (order[key] || []).map(s => pool.find(p => p.slug === s)).filter(Boolean);
+  const rest = pool.filter(p => !set.includes(p));
+  const row = (p, i, placed) => `<li data-s="${esc(p.slug)}"><span class="n">${i + 1}</span><span class="t">${esc(nameOf(p))} <span class="muted small">${esc(p.date.slice(0, 10))}</span></span>` +
+    (placed ? `<button data-o="up">↑</button><button data-o="down">↓</button><button data-o="top">top</button><button data-o="out">back to date order</button>` : `<button data-o="in">place at the end of my order</button><button data-o="first">place first</button>`) + '</li>';
+  $('oSet').innerHTML = set.map((p, i) => row(p, i, true)).join('') || '<li class="muted">Nothing placed yet: the page is newest first.</li>';
+  $('oRest').innerHTML = rest.map((p, i) => row(p, set.length + i, false)).join('');
+}
+function renderChecks() {
+  const v = posts.map(view), box = [];
+  const sec = (title, list, why) => box.push(`<h2>${title} <span class="muted">(${list.length})</span></h2>` + (list.length ? `<p class="muted small">${why}</p><table>${list.map(x => `<tr><td>${esc(x.name)}</td><td class="muted small">${esc(x.extra || '')}</td><td class="links small"><a href="../#/collections/work/entries/${encodeURIComponent((posts.find(p => p.slug === x.slug) || {}).entry || x.slug)}" target="_blank" rel="noopener">Edit</a><a href="/work/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener">View</a></td></tr>`).join('')}</table>` : '<p class="muted small">All good.</p>'));
+  sec('Photos the site could not find', missing.map(m => ({ slug: m.post.split('/').pop(), name: m.post.split('/').pop(), extra: m.file + (m.line ? ' (index.md, line ' + m.line + ')' : '') })), 'Only unresolved media references in published posts from the last build. The line number identifies the reference in the post source.');
+  if (false) sec('Folder differs from project', v.filter(p => p.projects.length && !p.projects.includes(p.path.slice(WORK.length+1).split('/')[0])).map(p=>({slug:p.slug,name:nameOf(p),extra:p.path.slice(WORK.length+1).split('/')[0]+' → '+p.projects.join(', ')})), 'Use Move folder to project to organise the CMS. A post can belong to several projects.');
+  sec('Posts in no project', v.filter(p => !p.projects.length).map(p => ({ slug: p.slug, name: nameOf(p) })), 'They only show under All on the home page.');
+  sec('Posts with no title and no list name', v.filter(p => !p.title && !p.label).map(p => ({ slug: p.slug, name: p.slug })), 'Type a title straight into the Posts list.');
+  sec('Hidden posts', v.filter(p => p.draft).map(p => ({ slug: p.slug, name: nameOf(p) })), 'Saved but not on the site.');
+  $('checks').innerHTML = box.join('');
+}
+let missing = [];
+
+/* ---------- events ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab); });
+['q', 'fProject', 'fTag', 'fHidden'].forEach(id => $(id).addEventListener('input', render));
+$('rows').addEventListener('change', e => { const i = e.target.closest('input.ti'); if (!i) return; const p = posts.find(x => x.slug === i.dataset.t); const v = i.value.trim(); if (p && v !== view(p).title) addOp([p.slug], { t: 'title', v }); });
+$('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.ti')) e.target.blur(); });
+$('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr || e.target.closest('a, input.ti')) return; const s = tr.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s); render(); });
+$('all').onchange = e => { for (const p of filtered()) e.target.checked ? selected.add(p.slug) : selected.delete(p.slug); render(); };
+$('clearSel').onclick = () => { selected.clear(); render(); };
+const tagVal = () => { const v = $('aTag').value.trim(); if (!v) $('aTag').focus(); return v; };
+$('addTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'addTag', v }); };
+$('remTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'remTag', v }); };
+$('addProj').onclick = () => addOp(selected, { t: 'addProj', v: $('aProj').value });
+$('remProj').onclick = () => addOp(selected, { t: 'remProj', v: $('aProj').value });
+$('hide').onclick = () => addOp(selected, { t: 'draft', v: true });
+$('show').onclick = () => addOp(selected, { t: 'draft', v: false });
+$('discard').onclick = async () => { ops.clear(); orderDirty = false; await load(); render(); note(''); };
+$('save').onclick = save;
+$('tagrows').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const with_ = t => posts.map(view).filter(p => p.tags.some(x => same(x, t))).map(p => p.slug);
+  if (b.dataset.pick) { $('fTag').value = b.dataset.pick; document.querySelector('[data-tab=posts]').click(); render(); }
+  if (b.dataset.drop && confirm(`Remove the tag “${b.dataset.drop}” from ${with_(b.dataset.drop).length} posts? (Nothing is saved until you press Save all.)`)) addOp(with_(b.dataset.drop), { t: 'remTag', v: b.dataset.drop });
+  if (b.dataset.rename) { const to = (prompt(`Rename “${b.dataset.rename}” to (an existing tag merges them):`, b.dataset.rename) || '').trim(); if (to && to !== b.dataset.rename) { const s = with_(b.dataset.rename); addOp(s, { t: 'remTag', v: b.dataset.rename }); addOp(s, { t: 'addTag', v: to }); } }
+});
+$('oKey').onchange = renderOrder;
+document.querySelector('#tab-order').addEventListener('click', e => {
+  const b = e.target.closest('button[data-o]'); if (!b) return;
+  const key = $('oKey').value || 'home', s = b.closest('li').dataset.s, l = (order[key] = order[key] || []), i = l.indexOf(s);
+  const o = b.dataset.o;
+  if (o === 'in') l.push(s); if (o === 'first') l.unshift(s);
+  if (o === 'out') l.splice(i, 1); if (o === 'top') { l.splice(i, 1); l.unshift(s); }
+  if (o === 'up' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
+  if (o === 'down' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]];
+  orderDirty = true; render();
+});
+addEventListener('beforeunload', e => { if ([...ops.values()].some(l => l.length) || orderDirty) e.preventDefault(); });
+
+/* ---------- start ---------- */
+(async () => {
+  try { token = (JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}') || {}).token || ''; } catch {}
+  if (!token) { $('who').textContent = ''; note('Sign in to the editor first (it shares its sign-in with this page), then come back here.', true); $('msg').insertAdjacentHTML('beforeend', '<p><a class="b" href="../">Open the editor to sign in</a></p>'); return; }
+  try {
+    const me = await gh('/user'); $('who').textContent = 'Signed in as ' + me.login;
+    await load();
+    try { missing = await (await fetch('missing.json', { cache: 'no-store' })).json(); } catch { missing = []; }
+    $('fProject').insertAdjacentHTML('beforeend', projects.map(p => `<option value="${esc(p.slug)}">${esc(p.title)}</option>`).join(''));
+    $('aProj').innerHTML = projects.map(p => `<option value="${esc(p.slug)}">${esc(p.title)}</option>`).join('');
+    $('oKey').innerHTML = '<option value="home">Home page grid</option>';
+    render();
+  } catch (e) { note('Could not load the posts: ' + e.message + ' (try signing in to the editor again).', true); }
+})();
+</script>
+</body>
+</html>

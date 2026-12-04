@@ -1,0 +1,3 @@
+# Order of posts on the home page grid, set in the Post manager (/admin/manage/ > Order on the site).
+# Listed posts come first, in this order; the rest follow, newest first.
+home: []

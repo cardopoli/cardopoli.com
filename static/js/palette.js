@@ -4,7 +4,7 @@
 (() => {
   const P = ['#ff6b1a', '#c85028', '#b1b4dc', '#c4bad8', '#c99fe6', '#d9adc8'];
   const DARK = new Set(['#c85028']);   // white text reads better on these
-  const SEL = '.btn, .lk-btn, button.primary, .next-step, .st-more, .st-zipbtn';
+  const SEL = '.btn, .lk-btn, button.primary, .next-step, .st-more, .st-zipbtn, button.b, a.b';
   let last = '';
   const paint = el => {
     if (el.dataset.plain !== undefined || el.dataset.painted) return;

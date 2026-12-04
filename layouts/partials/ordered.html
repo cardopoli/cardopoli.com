@@ -1,0 +1,9 @@
+{{- /* Posts in the order set in the Post manager (/admin/manage/), saved in data/order.yml under a key
+     ("home" or a project's address): the listed ones first, in that order, then the rest, newest first. */ -}}
+{{- $list := slice -}}{{- with hugo.Data.order }}{{ with index . $.key }}{{ $list = . }}{{ end }}{{ end -}}
+{{- $first := slice -}}
+{{- range $list }}{{ $s := . }}{{ range $.pages }}{{ if eq .File.ContentBaseName $s }}{{ $first = $first | append . }}{{ end }}{{ end }}{{ end -}}
+{{- $rest := slice -}}
+{{- range .pages.ByDate.Reverse }}{{ if not (in $list .File.ContentBaseName) }}{{ $rest = $rest | append . }}{{ end }}{{ end -}}
+{{- $all := $first | append $rest -}}
+{{- return $all -}}

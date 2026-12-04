@@ -37,10 +37,11 @@ export function bar(pathname) {
     client && a(`/studio/${client}`, 'Projects page', p.length === 2),
     proj && a(`/studio/${client}/${proj}`, 'Deliverables', p.length === 3),
     client && a(`/studio/${client}/profile`, 'Profile form', p[2] === 'profile'),
-    a('/manage/', 'Posts', p[0] === 'manage'),
+    a('/admin/manage/', 'Posts', p[0] === 'admin' && p[1] === 'manage'),
+    a('/manage/', 'Overview', p[0] === 'manage'),
     a('/tools/studio.html', 'Tools', p[0] === 'tools'),
     '<span class="sp"></span>',
-    a('/admin/', 'Website admin', p[0] === 'admin'), a('/', 'Website'),
+    a('/admin/', 'Website admin', p[0] === 'admin' && !p[1]), a('/', 'Website'),
     '<small>Only you see this bar</small>',
   ].filter(Boolean);
   return `<style>${BAR_CSS}</style><nav id="cp-owner" aria-label="Owner">${items.join('')}</nav>`;
@@ -51,7 +52,7 @@ export function floatBar() {
   const a = (href, label) => `<a href="${href}">${label}</a>`;
   return `<style>#cp-float{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;gap:4px;padding:5px;border-radius:999px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1 "Inter Tight",system-ui,sans-serif}
 #cp-float a{color:#fff;text-decoration:none;padding:6px 10px;border-radius:999px}#cp-float a:hover{background:rgba(255,255,255,.18)}</style>
-<nav id="cp-float" aria-label="Owner">${a('/studio/links', 'Clients')}${a('/manage/', 'Posts')}${a('/tools/studio.html', 'Tools')}${a('/', 'Website')}</nav>`;
+<nav id="cp-float" aria-label="Owner">${a('/studio/links', 'Clients')}${a('/admin/manage/', 'Posts')}${a('/manage/', 'Overview')}${a('/tools/studio.html', 'Tools')}${a('/', 'Website')}</nav>`;
 }
 
 // add the bar to an HTML response (and refresh the cookie so it covers all of /studio)
@@ -59,7 +60,7 @@ export async function withBar(response, request, env) {
   const v = await isOwner(request, env);
   if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
   const path = new URL(request.url).pathname;
-  const admin = path.startsWith('/admin');
+  const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
   const out = new HTMLRewriter().on('body', { element(el) { if (!admin) el.prepend(bar(path), { html: true }); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));

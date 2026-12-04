@@ -57,7 +57,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Manage · {{ site.Title }}</title>
+  <title>Overview · {{ site.Title }}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   {{- with site.Params.kit.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
   <style>:where(:root){--sans:system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,'Courier New',monospace}</style>
@@ -137,12 +137,13 @@
       .status .label { display: none; }
     }
   </style>
+  <link rel="stylesheet" href="/css/backend.css"><script src="/js/palette.js" defer></script>
 </head>
 <body>
 <div class="wrap">
 
   <header class="top mono">
-    <nav class="crumbs"><a href="{{ "/" | relURL }}">{{ site.Title }}</a><i>/</i><span class="here">Manage</span></nav>
+    <nav class="crumbs"><a href="{{ "/" | relURL }}">{{ site.Title }}</a><i>/</i><span class="here">Overview</span></nav>
     <a class="status" id="status" href="{{ $web }}/actions" target="_blank" rel="noopener" data-state="">
       <span class="dot"></span><span class="label" id="status-label">Checking…</span>
     </a>
@@ -156,6 +157,16 @@
       <span class="name">Content</span>
       <span class="what">Pages, entries, images, PDFs, colours and fonts.</span>
       <span class="go mono">Open editor →</span>
+    </a>
+    <a class="tool" href="/admin/manage/">
+      <span class="name">Posts</span>
+      <span class="what">Titles, filters, tags, hide and show, order on the homepage - many posts at once.</span>
+      <span class="go mono">Open →</span>
+    </a>
+    <a class="tool" href="/studio/links">
+      <span class="name">Clients</span>
+      <span class="what">Clients, projects, profile and brief forms, deliverables, links to send.</span>
+      <span class="go mono">Open →</span>
     </a>
     {{- if fileExists "static/tools" }}{{ range os.ReadDir "static/tools" }}
       {{- if and (strings.HasSuffix .Name ".html") (not (findRE `_old|_backup` .Name)) }}
