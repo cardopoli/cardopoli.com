@@ -1,0 +1,12 @@
+---
+title: ""
+date: 2026-01-13T12:16:00
+projects: ["personal"]
+tags: ["personal", "this was tomorrow", "processing", "javascript", "coding"]
+cover: ""
+tumblr_id: "805627834438664192"
+aliases: ["/post/805627834438664192/"]
+outputs: ["html"]   # no PDF reader page for Tumblr posts
+---
+
+{{< video src="01.mp4" >}}

@@ -1,0 +1,12 @@
+---
+title: ""
+date: 2025-01-01T13:52:00
+projects: ["personal"]
+tags: ["personal"]
+cover: "01.gif"
+tumblr_id: "805271488555040768"
+aliases: ["/post/805271488555040768/"]
+outputs: ["html"]   # no PDF reader page for Tumblr posts
+---
+
+![](01.gif)
