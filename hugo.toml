@@ -1,3 +1,8 @@
+# Resized photos are kept in .cache/hugo between builds: Cloudflare's build machine keeps a project's ".cache" folder
+# when it sees Eleventy listed in package.json (listed only for that - it never runs). Without this every build
+# resizes all ~400 photos again (7+ minutes). Fallback if Cloudflare stops keeping it: build in GitHub Actions.
+resourceDir = ".cache/hugo"
+
 # hugo-site-kit. `npm run setup` fills in the name, address and repo below for you.
 baseURL = "https://cardopoli.com/"
 languageCode = "en-gb"
