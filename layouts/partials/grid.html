@@ -14,7 +14,9 @@
 <ul class="cp-grid" id="grid">
   {{- range $pages }}
   {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
-  <li data-tags=" {{ delimit $t " " }} ">
+  {{- /* home: false (Sveltia "Show on the homepage" off, or Posts > Off the homepage): out of "All", still under its filters */}}
+  {{- $off := eq .Params.home false }}
+  <li data-tags=" {{ delimit $t " " }} "{{ if $off }} data-home="0" hidden{{ end }}>
     <a href="{{ .RelPermalink }}">
       {{- with partial "cover.html" (dict "page" . "width" 900) }}
       <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">
@@ -32,7 +34,7 @@
     if (!grid || !nav) return;
     const items = [...grid.children], links = [...nav.querySelectorAll('a')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const keep = (li, tag) => !tag || li.dataset.tags.includes(' ' + tag + ' ');
+    const keep = (li, tag) => tag ? li.dataset.tags.includes(' ' + tag + ' ') : li.dataset.home !== '0';
     // the black block that slides to the chosen filter
     nav.classList.add('js'); const ind = document.createElement('span'); ind.className = 'cp-ind'; nav.prepend(ind);
     const place = () => { const a = nav.querySelector('[aria-current]'); if (!a) { ind.style.opacity = 0; return; }

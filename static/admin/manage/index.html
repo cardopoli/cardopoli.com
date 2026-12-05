@@ -92,7 +92,7 @@
       <select id="fSection" hidden><option value="">All sections</option></select>
       <select id="fProject"></select>
       <select id="fTag"><option value="">All tags</option></select>
-      <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option></select>
+      <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option><option value="offhome">Off the homepage</option></select>
       <span class="muted" id="count"></span>
     </div>
     <table>
@@ -124,7 +124,7 @@
   <strong id="selN"></strong>
   <span class="tcol"><input id="aTag" list="tagList" placeholder="tag" size="14"><button class="b" id="addTag">Add tag</button><button class="b" id="remTag">Remove tag</button></span>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
-  <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button>
+  <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
   <button class="b" id="clearSel">Clear selection</button>
 </div>
 <datalist id="tagList"></datalist>
@@ -139,7 +139,7 @@
 <script>
 /* hugo-site-kit Posts (from enricopolicardo.com's Post manager, made general on 4 Dec 2026). The same file on every
    site; what differs is in settings.js next to it (repo, sections, filters or projects, order file). Works on the same
-   GitHub repo as Sveltia, using Sveltia's sign-in. It only ever changes the title / tags / projects / draft lines of
+   GitHub repo as Sveltia, using Sveltia's sign-in. It only ever changes the title / tags / projects / draft / home lines of
    posts, and the order file. One save = one commit. See hugo-site-kit docs/backend.md. */
 const S = window.POSTS || {};
 const REPO = S.repo, BRANCH = S.branch || 'main', ORDER = S.order || '';
@@ -211,7 +211,7 @@ async function load() {
   posts = found.map(e => {
     const s = texts[e.path] != null && split(texts[e.path]); if (!s) return null;
     const date = getField(s.fm, 'date') || getField(s.fm, 'visit_date') || '';
-    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, body: s.body };
+    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, home: !(getField(s.fm, 'home') === 'false' || getField(s.fm, 'home') === false), body: s.body };
     p.photos = (p.body.match(/!\[/g) || []).length + (s.fm.match(/^\s*- image:/gm) || []).length; return p;
   }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
   order = {};
@@ -224,7 +224,7 @@ function orderText() { let t = '# Order of posts on the home page and on each pr
 
 /* ---------- changes (kept as a list per post, replayed on the latest version when saving) ---------- */
 function applyOps(p, list) {
-  const q = { title: p.title, tags: [...p.tags], projects: [...p.projects], draft: p.draft };
+  const q = { title: p.title, tags: [...p.tags], projects: [...p.projects], draft: p.draft, home: p.home };
   for (const o of list) {
     if (o.t === 'title') q.title = o.v;
     if (o.t === 'addTag' && !q.tags.some(x => same(x, o.v))) q.tags.push(o.v);
@@ -232,12 +232,13 @@ function applyOps(p, list) {
     if ((o.t === 'addProj' || o.t === 'moveProj') && !q.projects.includes(o.v)) q.projects.push(o.v);
     if (o.t === 'remProj') q.projects = q.projects.filter(x => x !== o.v);
     if (o.t === 'draft') q.draft = o.v;
+    if (o.t === 'home') q.home = o.v;
   }
   return q;
 }
 const view = p => ({ ...p, ...applyOps(p, ops.get(p.id) || []) });
 function addOp(slugs, op) { for (const s of slugs) { const l = ops.get(s) || []; l.push(op); ops.set(s, l); } render(); }
-const words = { moveProj: v => `move folder to ${projTitle(v)} (keep other ${G ? G.words : ''})`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', title: v => v ? `title “${v}”` : 'remove title' };
+const words = { moveProj: v => `move folder to ${projTitle(v)} (keep other ${G ? G.words : ''})`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', home: v => v ? 'on the homepage' : 'off the homepage', title: v => v ? `title “${v}”` : 'remove title' };
 const projTitle = s => (projects.find(p => p.slug === s) || {}).title || s;
 const nameOf = p => p.title || p.label || p.slug;
 
@@ -260,13 +261,14 @@ async function save() {
         const cur = await gh(`/repos/${REPO}/contents/${encodeURI(p.path)}?ref=${head}`);
         const text = new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
         const s = split(text); if (!s) continue;
-        const fresh = { title: String(getField(s.fm, 'title') || ''), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: String(getField(s.fm, 'draft')) === 'true' };
+        const fresh = { title: String(getField(s.fm, 'title') || ''), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: String(getField(s.fm, 'draft')) === 'true', home: String(getField(s.fm, 'home')) !== 'false' };
         const q = applyOps(fresh, list);
         let fm = s.fm;
         if (q.title !== fresh.title) fm = setField(fm, 'title', q.title);
         if (G && (q.projects.join() !== fresh.projects.join() || getField(s.fm, 'projects') !== undefined)) fm = setField(fm, 'projects', q.projects);
         if (TAGS && (q.tags.join() !== fresh.tags.join() || getField(s.fm, 'tags') !== undefined)) fm = setField(fm, 'tags', q.tags);
         if (q.draft !== fresh.draft || getField(s.fm, 'draft') !== undefined) fm = setField(fm, 'draft', q.draft);
+        if (q.home !== fresh.home || getField(s.fm, 'home') !== undefined) fm = setField(fm, 'home', q.home);
         const relocate = list.filter(o => o.t === 'moveProj').at(-1);
         let destination = p.path;
         if (relocate) {
@@ -316,7 +318,7 @@ function filtered() {
   const q = $('q').value.trim().toLowerCase(), fp = $('fProject').value, ft = $('fTag').value, fh = $('fHidden').value, fs = $('fSection').value;
   return posts.map(view).filter(p => (!q || [p.title, p.label, p.slug, ...p.tags].join(' ').toLowerCase().includes(q)) && (!fs || p.sec.path === fs)
     && (!fp || (fp === '-' ? !p.projects.length : p.projects.includes(fp))) && (!ft || p.tags.some(t => same(t, ft)))
-    && (!fh || (fh === 'hidden') === p.draft));
+    && (!fh || (fh === 'offhome' ? !p.home : (fh === 'hidden') === p.draft)));
 }
 function allTags() { const m = new Map(); for (const p of posts.map(view)) for (const t of p.tags) { const k = t.toLowerCase(); const e = m.get(k) || { tag: t, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); }
 function render() {
@@ -324,7 +326,7 @@ function render() {
   $('count').textContent = `${list.length} of ${posts.length} posts`;
   $('rows').innerHTML = list.map(p => `<tr class="${selected.has(p.id) ? 'sel' : ''} ${ops.has(p.id) ? 'changed' : ''}" data-s="${esc(p.id)}">
     <td><input type="checkbox" ${selected.has(p.id) ? 'checked' : ''}></td>
-    <td><input class="ti" data-t="${esc(p.id)}" value="${esc(p.title)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter"><div class="muted small">${SECTIONS.length > 1 ? esc(p.sec.label) + ' · ' : ''}${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}</div></td>
+    <td><input class="ti" data-t="${esc(p.id)}" value="${esc(p.title)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter"><div class="muted small">${SECTIONS.length > 1 ? esc(p.sec.label) + ' · ' : ''}${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}${S.homeSwitch && !p.home ? ' · <span class="chip hid">off the homepage</span>' : ''}</div></td>
     <td class="muted small">${esc(p.date.slice(0, 10))}</td>
     <td class="gcol">${p.projects.map(s => `<span class="chip p">${esc(projTitle(s))}</span>`).join('')}</td>
     <td class="tcol">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</td>
@@ -380,6 +382,8 @@ $('remProj').onclick = () => addOp(selected, { t: 'remProj', v: $('aProj').value
 $('moveProj').onclick = () => { const v = $('aProj').value; if (v && confirm('Move the selected post folders to ' + projTitle(v) + '? Other ' + G.words + ' and public addresses stay as they are.')) addOp(selected, { t: 'moveProj', v }); };
 $('hide').onclick = () => addOp(selected, { t: 'draft', v: true });
 $('show').onclick = () => addOp(selected, { t: 'draft', v: false });
+$('homeOff').onclick = () => addOp(selected, { t: 'home', v: false });
+$('homeOn').onclick = () => addOp(selected, { t: 'home', v: true });
 $('discard').onclick = async () => { ops.clear(); orderDirty = false; await load(); render(); note(''); };
 $('save').onclick = save;
 $('tagrows').addEventListener('click', e => {
@@ -406,6 +410,7 @@ addEventListener('beforeunload', e => { if ([...ops.values()].some(l => l.length
 if (!G) { $('fProject').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.gcol{display:none!important}</style>'); }
 if (!TAGS) { $('fTag').hidden = true; document.querySelector('[data-tab=tags]').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.tcol{display:none!important}</style>'); }
 if (!ORDER) document.querySelector('[data-tab=order]').hidden = true;
+if (S.homeSwitch) $('homeBtns').hidden = false; else $('fHidden').querySelector('[value=offhome]').remove();
 if (!REPO) note('This site has no settings.js for Posts yet (see hugo-site-kit docs/backend.md).', true);
 (async () => {
   if (!REPO) return;

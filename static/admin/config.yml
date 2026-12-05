@@ -52,6 +52,7 @@ collections:
       - { name: description, label: One line for search and sharing, widget: string, required: false }
       - { name: body, label: Photos and text, widget: markdown, modes: [rich_text, raw], required: false, hint: "Photos one after another (no empty line between) sit side by side." }
       - { name: outputs, label: Outputs, widget: hidden, default: ["html"] }
+      - { name: home, label: Show on the homepage, widget: boolean, default: true, required: false, hint: "Off: the post stays on the site and under its filters (Commissions, People...), just not in the homepage selection. Hide from the site takes it off everywhere." }
       - { name: draft, label: Hide from the site, widget: boolean, default: false, required: false }
 
   - name: funnels
