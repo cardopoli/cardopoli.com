@@ -6,5 +6,6 @@ window.POSTS = {
   groups: { word: 'filter', words: 'filters', list: ['commissions', 'personal', 'ecom', 'still-life', 'people', 'creative-direction', 'motion'], none: 'They only show under All on the home page.' },
   tags: true,
   order: 'data/order.yml', homeLabel: 'Home page grid',
-  homeSwitch: true,                 // Off / On the homepage: off-homepage posts show only under a filter
+  homeSwitch: true,
+  dates: false,                     // a portfolio, not an archive: no Date column, posts A-Z                 // Off / On the homepage: off-homepage posts show only under a filter
 };

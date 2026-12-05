@@ -37,8 +37,8 @@ collections:
     format: frontmatter
     slug: "{{slug}}"
     preview_path: "/work/{{slug}}/"
-    summary: "{{date | date('YYYY-MM-DD')}} · {{title}}"
-    sortable_fields: [date, title]
+    summary: "{{title}}"
+    sortable_fields: [title, date]
     fields:
       - { name: title, label: Title, widget: string }
       - { name: subtitle, label: Subtitle, widget: string, required: false, hint: "e.g. the client" }
