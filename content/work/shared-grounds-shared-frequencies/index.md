@@ -5,7 +5,7 @@ projects: ["commissions", "creative-direction"]
 tags: ["commissions", "creative direction", "Boštjan Vuga", "Sadar Vuga", "Peter Purg", "Slovenske Železnice", "Pixxelpoint", "ReTHinkable"]
 cover: "01.jpg"
 tumblr_id: "808728690778341376"
-aliases: ["/post/808728690778341376/"]
+aliases: ["/post/808728690778341376/", "/post/808803257244909568/", "/work/creative-direction-2025-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
