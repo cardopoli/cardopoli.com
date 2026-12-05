@@ -1,0 +1,28 @@
+# Enrico's covers and artwork for fabric London - the record for the Fabric page (to come) and his CV.
+# Add a line for each new release or event. checked: the name was read on the linked page (5 Dec 2026);
+# "from address" means taken from the link's wording, not yet checked. year: fill in when known (store pages don't say).
+# cover: a file in the post folder, once the covers are gathered. post: the cardopoli.com post, if there is one.
+releases:
+  - { name: "fabric 99", artist: "Sasha", series: "fabric", link: "https://store.fabriclondon.com/products/sasha-fabric-99", checked: true }
+  - { name: "fabric 98", artist: "Maceo Plex", series: "fabric", link: "https://store.fabriclondon.com/products/fabric-98", checked: true }
+  - { name: "fabric 97", artist: "Tale Of Us", series: "fabric", link: "https://store.fabriclondon.com/products/fabric-97-tale-of-us", checked: "from address" }
+  - { name: "fabric 96", artist: "DVS1", series: "fabric", link: "https://store.fabriclondon.com/products/fabric-96", checked: true }
+  - { name: "fabric 95", artist: "Roman Flügel", series: "fabric", link: "https://store.fabriclondon.com/products/fabric-95", checked: true }
+  - { name: "fabric 94", artist: "Steffi", series: "fabric", link: "https://store.fabriclondon.com/products/fabric-94", checked: true }
+  - { name: "fabric 92", artist: "Call Super", series: "fabric", link: "https://store.fabriclondon.com/products/download-call-super", checked: true }
+  - { name: "fabric 91", artist: "Nina Kraviz", series: "fabric", link: "https://store.fabriclondon.com/products/nina-kraviz-fabric-91", checked: true }
+  - { name: "FABRICLIVE 94", artist: "Midland", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/fabriclive-94", checked: true }
+  - { name: "FABRICLIVE 90", artist: "Kahn & Neek", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/kahn-and-neek-fabriclive-90", checked: "from address" }
+  - { name: "FABRICLIVE 89", artist: "Hannah Wants", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/hannah-wants-fabriclive-89", checked: "from address" }
+  - { name: "FABRICLIVE 88", artist: "Flava D", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/flava-d-fabriclive-88", checked: "from address" }
+  - { name: "FABRICLIVE 87", artist: "Groove Armada", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/groove-armada-fabriclive-87", checked: "from address" }
+  - { name: "FABRICLIVE 86", artist: "My Nu Leng", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/download-my-nu-leng", checked: true }
+  - { name: "FABRICLIVE 79", artist: "Jimmy Edgar", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/fabriclive-79-jimmy-edgar", checked: "from address" }
+  - { name: "FABRICLIVE 78", artist: "Illum Sphere", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/fabriclive-78-illum-sphere", checked: "from address" }
+  - { name: "FABRICLIVE 77", artist: "Erol Alkan", series: "FABRICLIVE", link: "https://store.fabriclondon.com/products/fabriclive-77-erol-alkan", checked: "from address" }
+  - { name: "fabric presents Mount Kimbie", artist: "Mount Kimbie", series: "fabric presents", link: "https://store.fabriclondon.com/products/fabric-presents-mount-kimbie", checked: true }
+  - { name: "fabric presents Sama' Abdulhadi", artist: "Sama' Abdulhadi", series: "fabric presents", link: "https://store.fabriclondon.com/products/fabric-presents-sama-abdulhadi", checked: true, post: "fabric-sama-abdulhadi" }
+  - { name: "fabric presents Octo Octa & Eris Drew", artist: "Octo Octa & Eris Drew", series: "fabric presents", link: "https://store.fabriclondon.com/products/octo-octa-eris-drew", checked: true }
+events:
+  - { name: "fabric x 20yrs of Klockworks", date: "2026-12-05", lineup: "Ben Klock B2B Ryan Elliott, Cassy, Benny Rodrigues, STERAC B2B ROD, NEUX, BOBBY", link: "https://www.fabriclondon.com/event/fabric-ben-klock-ryan-elliott-cassy-more-tba", checked: true }
+  # many more event artworks to add
