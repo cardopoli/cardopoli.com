@@ -9,21 +9,21 @@ aliases: ["/post/808807900963389440/", "/work/creative-direction-2025-01-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Dune London rPet Collection title on a winter beach - art direction for Dune London's rPet Collection](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
-![](13.jpg)
-![](14.jpg)
-![](15.jpg)
+![Campaign concept text on recycled polyester - art direction for Dune London's rPet Collection](02.jpg)
+![Lighting and styling notes for the campaign - art direction for Dune London's rPet Collection](03.jpg)
+![On-location winter riviera moodboard - art direction for Dune London's rPet Collection](04.jpg)
+![On-location still life with boots and a bag - art direction for Dune London's rPet Collection](05.jpg)
+![Sandals on sand and yellow boots on a terracotta wall - art direction for Dune London's rPet Collection](06.jpg)
+![Heeled shoes in sunlight and a woven leather bag - art direction for Dune London's rPet Collection](07.jpg)
+![Campaign notes: video snippets for e-commerce galleries - art direction for Dune London's rPet Collection](08.jpg)
+![Campaign notes: size and ratio for each platform - art direction for Dune London's rPet Collection](09.jpg)
+![Campaign notes: negative space and native formats - art direction for Dune London's rPet Collection](10.jpg)
+![Campaign notes: keeping the message across crops - art direction for Dune London's rPet Collection](11.jpg)
+![Proposal page: unsolicited e-commerce ideas - art direction for Dune London's rPet Collection](12.jpg)
+![Elevated studio e-commerce: boots and a quilted snow boot - art direction for Dune London's rPet Collection](13.jpg)
+![Close-up e-commerce details of embroidered trainers and boots - art direction for Dune London's rPet Collection](14.jpg)
+![Dune London thank-you slide on a sea background - art direction for Dune London's rPet Collection](15.jpg)

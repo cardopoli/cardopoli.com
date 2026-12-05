@@ -9,10 +9,10 @@ aliases: ["/post/805297990143180800/", "/work/commissions-2026-01-7/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Mushrooms bursting through white powder - still life artwork for fabric London](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
+![Mushroom blown apart in a cloud of dust - still life artwork for fabric London](02.jpg)
+![Mushrooms half buried in soil - still life artwork for fabric London](03.jpg)
+![Morel and mushroom stems in dark earth - still life artwork for fabric London](04.jpg)

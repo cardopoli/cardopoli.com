@@ -9,15 +9,15 @@ aliases: ["/post/824036925860167680/", "/work/commissions-2026-08-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Helen Graham laughing at the kitchen counter - Helen Graham, chef at Bubala, London](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
+![Helen Graham holding a tray of blackberries - Helen Graham, chef at Bubala, London](02.jpg)
+![Helen Graham tasting from a plate - Helen Graham, chef at Bubala, London](03.jpg)
+![Helen Graham cooking at the stove - Helen Graham, chef at Bubala, London](04.jpg)
+![Baked dish on a lined tray - Helen Graham, chef at Bubala, London](05.jpg)
+![Blackberries, knife and chopping board - Helen Graham, chef at Bubala, London](06.jpg)
+![Helen Graham behind a laptop in the kitchen - Helen Graham, chef at Bubala, London](07.jpg)
+![Tray of roasted blackberries - Helen Graham, chef at Bubala, London](08.jpg)
+![Hand reaching into a baking tin - Helen Graham, chef at Bubala, London](09.jpg)

@@ -9,15 +9,15 @@ aliases: ["/post/805557034757095424/", "/work/commissions-2026-01-17/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Dalston's rhubarb can with rhubarb on blue - still life and e-commerce for Dalston's](01.gif)
 
 <!--more-->
 
-![](02.gif)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
+![Dalston's cherry can on pink - still life and e-commerce for Dalston's](02.gif)
+![Dalston's cherry can topped with cherries - still life and e-commerce for Dalston's](03.jpg)
+![Dalston's elderflower can topped with elderflower - still life and e-commerce for Dalston's](04.jpg)
+![Dalston's lemon can topped with a lemon slice - still life and e-commerce for Dalston's](05.jpg)
+![Dalston's peach can topped with peach - still life and e-commerce for Dalston's](06.jpg)
+![Dalston's pineapple can on white - still life and e-commerce for Dalston's](07.jpg)
+![Dalston's pineapple can topped with pineapple - still life and e-commerce for Dalston's](08.jpg)
+![Dalston's rhubarb can topped with rhubarb - still life and e-commerce for Dalston's](09.jpg)

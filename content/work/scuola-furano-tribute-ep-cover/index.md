@@ -9,22 +9,22 @@ aliases: ["/post/805295742604525568/", "/work/commissions-2026-01-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Orange smoke over a hillside - Scuola Furano Tribute EP cover shoot](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
-![](13.jpg)
-![](14.jpg)
-![](15.jpg)
-![](16.jpg)
+![Orange smoke rolling over grass under clouds - Scuola Furano Tribute EP cover shoot](02.jpg)
+![Orange smoke flare on a hilltop at dusk - Scuola Furano Tribute EP cover shoot](03.jpg)
+![Smoke flare streaming low across the grass - Scuola Furano Tribute EP cover shoot](04.jpg)
+![Orange smoke with the sun behind - Scuola Furano Tribute EP cover shoot](05.jpg)
+![Orange cloud against an evening sky - Scuola Furano Tribute EP cover shoot](06.jpg)
+![Smoke rising up the slope - Scuola Furano Tribute EP cover shoot](07.jpg)
+![Orange smoke drifting at sunset - Scuola Furano Tribute EP cover shoot](08.jpg)
+![Smoke rising into the sky - Scuola Furano Tribute EP cover shoot](09.jpg)
+![Low sun through a curtain of smoke - Scuola Furano Tribute EP cover shoot](10.jpg)
+![Wall of orange smoke - Scuola Furano Tribute EP cover shoot](11.jpg)
+![Dense orange smoke - Scuola Furano Tribute EP cover shoot](12.jpg)
+![Smoke with a dark gap of sky - Scuola Furano Tribute EP cover shoot](13.jpg)
+![Billowing orange smoke at dusk - Scuola Furano Tribute EP cover shoot](14.jpg)
+![Orange smoke cloud up close - Scuola Furano Tribute EP cover shoot](15.jpg)
+![Orange smoke rolling over a dark ridge - Scuola Furano Tribute EP cover shoot](16.jpg)

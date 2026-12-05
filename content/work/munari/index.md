@@ -9,15 +9,15 @@ aliases: ["/post/805296675515138048/", "/work/commissions-2025-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Hand gesture in black and white - Italian hand gestures after Bruno Munari](01.gif)
 
 <!--more-->
 
-![](02.jpg)
-![](03.gif)
-![](04.gif)
-![](05.gif)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.gif)
+![Hand pointing upwards - Italian hand gestures after Bruno Munari](02.jpg)
+![Flat hand stretched forward - Italian hand gestures after Bruno Munari](03.gif)
+![Hand resting on a wrist - Italian hand gestures after Bruno Munari](04.gif)
+![Hand balancing on a finger - Italian hand gestures after Bruno Munari](05.gif)
+![Crossed fingers - Italian hand gestures after Bruno Munari](06.jpg)
+![Four fingers raised - Italian hand gestures after Bruno Munari](07.jpg)
+![Two hands pressing together - Italian hand gestures after Bruno Munari](08.jpg)
+![Fist against an open palm - Italian hand gestures after Bruno Munari](09.gif)

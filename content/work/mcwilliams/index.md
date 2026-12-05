@@ -9,15 +9,15 @@ aliases: ["/post/805285301018836992/", "/work/commissions-2026-02/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Stacked McWilliams bags - McWilliams campaign, Cork](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
+![McWilliams label on green webbing - McWilliams campaign, Cork](02.jpg)
+![McWilliams poster at a bus stop - McWilliams campaign, Cork](03.jpg)
+![McWilliams digital billboard at a station - McWilliams campaign, Cork](04.jpg)
+![McWilliams label on red webbing - McWilliams campaign, Cork](05.jpg)
+![McWilliams label on blue and green - McWilliams campaign, Cork](06.jpg)
+![McWilliams poster at a bus shelter, people passing - McWilliams campaign, Cork](07.jpg)
+![McWilliams digital screen at a station - McWilliams campaign, Cork](08.jpg)
+![McWilliams logo on wet black fabric - McWilliams campaign, Cork](09.jpg)

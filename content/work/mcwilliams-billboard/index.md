@@ -9,4 +9,4 @@ aliases: ["/post/808079184643686400/", "/work/commissions-2026-02-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![McWilliams billboard at a bus shelter - McWilliams campaign, Cork](01.jpg)

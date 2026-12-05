@@ -9,11 +9,11 @@ aliases: ["/post/805629155723067393/", "/work/commissions-2026-01-19/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Orange and pink powder explosion against black - still life for Afterlife's Anyma, Life & Death](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Pale powder cloud rising through blue light - still life for Afterlife's Anyma, Life & Death](02.jpg)
+![Green glow over glittering red dust - still life for Afterlife's Anyma, Life & Death](03.jpg)
+![Pink smoke cloud on black - still life for Afterlife's Anyma, Life & Death](04.jpg)
+![Pink and blue smoke drifting in darkness - still life for Afterlife's Anyma, Life & Death](05.jpg)

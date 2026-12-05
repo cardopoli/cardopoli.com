@@ -9,15 +9,15 @@ aliases: ["/post/805304332935364608/", "/work/commissions-2026-01-14/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Square hollow pressed into blue pigment - still life artwork for fabric London](01.gif)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
+![Furrowed amber surface lit from the side - still life artwork for fabric London](02.jpg)
+![Ridged circle in blue pigment - still life artwork for fabric London](03.jpg)
+![Square outline cut into grey cement - still life artwork for fabric London](04.jpg)
+![Ribbed circle pressed into orange pigment - still life artwork for fabric London](05.jpg)
+![Grid texture pressed into red pigment - still life artwork for fabric London](06.jpg)
+![Crack running through grey cement - still life artwork for fabric London](07.jpg)
+![Square hollow in red pigment - still life artwork for fabric London](08.jpg)
+![Pyramid point rising from grey dust - still life artwork for fabric London](09.jpg)

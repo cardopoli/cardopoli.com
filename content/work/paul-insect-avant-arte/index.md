@@ -9,14 +9,14 @@ aliases: ["/post/824035290343686144/", "/work/people-2026-08-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Paul Insect holding a painted portrait over his face - Paul Insect in his studio for Avant Arte](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
+![Paul Insect's studio with a green figure - Paul Insect in his studio for Avant Arte](02.jpg)
+![Masks and papers piled in Paul Insect's studio - Paul Insect in his studio for Avant Arte](03.jpg)
+![Paul Insect behind a painted portrait - Paul Insect in his studio for Avant Arte](04.jpg)
+![Paul Insect in a bird mask with a puppet - Paul Insect in his studio for Avant Arte](05.jpg)
+![Smiley-face sculpture in the studio rafters - Paul Insect in his studio for Avant Arte](06.jpg)
+![Paul Insect in a mask before a large painting - Paul Insect in his studio for Avant Arte](07.jpg)
+![Monster chair among paint pots - Paul Insect in his studio for Avant Arte](08.jpg)

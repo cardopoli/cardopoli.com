@@ -9,4 +9,4 @@ aliases: ["/post/808097935656140802/", "/work/commissions-2026-02-9/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Embroidery machine stitching the McWilliams logo - McWilliams, Cork](01.jpg)

@@ -9,20 +9,20 @@ aliases: ["/post/805558803093438464/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![This Was Tomorrow collage: No Kings No Masters - This Was Tomorrow book](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
+![This Was Tomorrow book in yellow - This Was Tomorrow book](02.jpg)
+![This Was Tomorrow title page - This Was Tomorrow book](03.jpg)
+![Spread with Good Gardens and protest signs - This Was Tomorrow book](04.jpg)
+![Spread with No Kings No Masters - This Was Tomorrow book](05.jpg)
+![Spread with a tower and a pigeon - This Was Tomorrow book](06.jpg)
+![Spread on concrete fragments - This Was Tomorrow book](07.jpg)
+![Spread with brutalist balconies and a chart - This Was Tomorrow book](08.jpg)
+![Spread with a framed text panel - This Was Tomorrow book](09.jpg)
+![Spread: a note to this edition - This Was Tomorrow book](10.jpg)
+![Signed yellow back cover - This Was Tomorrow book](11.jpg)
+![This Was Tomorrow inserts and stickers - This Was Tomorrow book](12.jpg)
 
 More info [here](https://enricopolicardo.com/this-was-tomorrow/).

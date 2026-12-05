@@ -9,15 +9,15 @@ aliases: ["/post/805559158170599424/", "/work/personal-2025-01-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![This Was Tomorrow book cover with a pen - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
+![Book colophon: photography by Enrico Policardo, text by Judith Martin - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](02.jpg)
+![Spread with a photograph of modernist balconies - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](03.jpg)
+![Spread of concrete textures from This Was Tomorrow - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](04.jpg)
+![Spread showing the Eros House sign - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](05.jpg)
+![Spread of brutalist concrete details - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](06.jpg)
+![Book cover lettering: Enrico Policardo, Judith Martin - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](07.jpg)
+![RIBA London Architecture Medal plaque at Eros House - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](08.jpg)
+![Spread on Fitzgerald House and the typeface - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](09.jpg)

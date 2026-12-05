@@ -9,11 +9,11 @@ aliases: ["/post/805296960481476608/", "/work/commissions-2026-01-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Aesop hand balm tube on pale blue tiles - still life for Browns Fashion](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Striped towel rolled on bathroom tiles - still life for Browns Fashion](02.jpg)
+![Black make-up sponges on wet tiles - still life for Browns Fashion](03.jpg)
+![Body lotion and sunscreen with gold scissors on tiles - still life for Browns Fashion](04.jpg)
+![Eyeliner pens and a powder compact on tiles - still life for Browns Fashion](05.jpg)

@@ -9,11 +9,11 @@ aliases: ["/post/805303907634085888/", "/post/808083775704760320/", "/work/commi
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Brass Blackhorse Lane Ateliers patch on tan leather - still life for Blackhorse Lane Ateliers, London](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Selvedge denim strips with copper rivets and thread - still life for Blackhorse Lane Ateliers, London](02.jpg)
+![Pattern card tucked into raw selvedge denim - still life for Blackhorse Lane Ateliers, London](03.jpg)
+![Jeans buttons, rivets and thread scattered on denim - still life for Blackhorse Lane Ateliers, London](04.jpg)
+![Blackhorse Lane Ateliers label on raw denim jeans - still life for Blackhorse Lane Ateliers, London](05.jpg)

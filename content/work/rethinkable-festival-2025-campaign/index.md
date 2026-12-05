@@ -9,8 +9,8 @@ aliases: ["/post/808807229937664001/", "/work/creative-direction-2025-01-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](15.jpg)
-![](01.png)
+![ReThinkable FSTVL, 24-10-25, pink banner - ReThinkable Festival 2025 campaign](15.jpg)
+![Illustrated crowd in a hilly landscape - ReThinkable Festival 2025 campaign](01.png)
 
 <!--more-->
 
@@ -26,19 +26,19 @@ A key strategic shift was the introduction of <b>FSTVL!</b> as a lighter, more a
 
 The result was a campaign that balanced continuity and renewal: recognisable, but less rigid; rooted, but forward-looking.
 
-![](02.png)
-![](03.png)
-![](04.png)
+![ReThinkable poster: LEFT.OVER workshop, 26-10-25 - ReThinkable Festival 2025 campaign](02.png)
+![ReThinkable poster: preserving jar workshop - ReThinkable Festival 2025 campaign](03.png)
+![ReThinkable lettering over garlic skins - ReThinkable Festival 2025 campaign](04.png)
 
 {{< video src="14.mp4" poster="13.jpg" >}}
 
-![](05.png)
-![](06.png)
-![](07.png)
-![](08.png)
-![](09.png)
-![](10.png)
-![](11.png)
-![](12.png)
+![ReThinkable poster: Fair of Transformative Economies, 25-26-10-25 - ReThinkable Festival 2025 campaign](05.png)
+![ReThinkable poster with illustrated crowd - ReThinkable Festival 2025 campaign](06.png)
+![Illustration: a repair fair with tools and bicycles - ReThinkable Festival 2025 campaign](07.png)
+![ReThinkable poster: Tools for Economic Education and Resistance - ReThinkable Festival 2025 campaign](08.png)
+![ReThinkable poster with illustrated faces and currency signs - ReThinkable Festival 2025 campaign](09.png)
+![Illustration: a teacher with money symbols and a crowd - ReThinkable Festival 2025 campaign](10.png)
+![ReThinkable poster: Almanac for Alternating Atmospheres, 24-10-25 - ReThinkable Festival 2025 campaign](11.png)
+![ReThinkable logo over leaves - ReThinkable Festival 2025 campaign](12.png)
 
 {{< youtube-lite id="rf0IlD24gTY" title="ReThinkable FSTVL! 2025 - RT4 - DAY 1 – Friday 24 October 2025" >}}

@@ -9,4 +9,4 @@ aliases: ["/post/805286444307447808/", "/work/commissions-2026-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Leonardo Ulian's circuit-board mandala - artwork by Leonardo Ulian, photographed by Enrico Policardo](01.jpg)

@@ -9,4 +9,4 @@ aliases: ["/post/805636115124092928/", "/work/personal-2026-01-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Lichen piece studded with pearls - still life GIF by Enrico Policardo](01.gif)

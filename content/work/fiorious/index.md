@@ -9,20 +9,20 @@ aliases: ["/post/824036839644184576/", "/work/commissions-2026-08-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Fiorious in a studded jacket, half in shadow - portraits of Fiorious](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
-![](13.jpg)
-![](14.jpg)
+![Fiorious in a striped shirt - portraits of Fiorious](02.jpg)
+![Fiorious, eyes over his arm - portraits of Fiorious](03.jpg)
+![Fiorious leaning into the dark - portraits of Fiorious](04.jpg)
+![Fiorious, close portrait - portraits of Fiorious](05.jpg)
+![Fiorious by warm light - portraits of Fiorious](06.jpg)
+![Fiorious crouching in a printed jacket - portraits of Fiorious](07.jpg)
+![Fiorious, close-up in golden light - portraits of Fiorious](08.jpg)
+![Fiorious leaning on a white wall - portraits of Fiorious](09.jpg)
+![Fiorious lit in red - portraits of Fiorious](10.jpg)
+![Fiorious in profile, printed jacket - portraits of Fiorious](11.jpg)
+![Fiorious reaching up into darkness - portraits of Fiorious](12.jpg)
+![Fiorious looking over his shoulder - portraits of Fiorious](13.jpg)
+![Fiorious standing in a white jacket - portraits of Fiorious](14.jpg)

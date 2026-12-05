@@ -9,11 +9,11 @@ aliases: ["/post/805300474021609472/", "/work/commissions-2026-01-11/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Pink chrysanthemum on white - still life artwork for fabric London](01.gif)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Yellow flower among brushstrokes - still life artwork for fabric London](02.jpg)
+![Wild flowers with paint splashes - still life artwork for fabric London](03.jpg)
+![Yellow flowers in streaks of blue paint - still life artwork for fabric London](04.jpg)
+![Lilac wild flowers against blurred brushwork - still life artwork for fabric London](05.jpg)

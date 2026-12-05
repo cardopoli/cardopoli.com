@@ -9,12 +9,12 @@ aliases: ["/post/824035476136755200/", "/work/people-2026-08-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Doe Paoro in a white knit jumper - portraits of Doe Paoro](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
+![Doe Paoro by a window with a cat - portraits of Doe Paoro](02.jpg)
+![Doe Paoro in a dark coat, head tilted back - portraits of Doe Paoro](03.jpg)
+![Doe Paoro against patterned wallpaper - portraits of Doe Paoro](04.jpg)
+![Doe Paoro between bookshelves - portraits of Doe Paoro](05.jpg)
+![Doe Paoro seated in a dim room - portraits of Doe Paoro](06.jpg)

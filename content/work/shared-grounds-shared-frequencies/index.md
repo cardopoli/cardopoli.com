@@ -9,7 +9,7 @@ aliases: ["/post/808728690778341376/", "/post/808803257244909568/", "/work/creat
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Shared Ground, Shared Frequencies programme collage in violet - Shared Grounds, Shared Frequencies, Nova Gorica](01.jpg)
 
 <!--more-->
 
@@ -25,11 +25,11 @@ My role covered concept development, spatial sequencing, public framing and cros
 
 Partners: Pixxelpoint, UnNG, GO2025!, Slovenske Železnice, Xmobil, ReThinkable
 
-![](02.gif)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
+![Shared Ground, Shared Frequencies poster, 19-09-2025 - Shared Grounds, Shared Frequencies, Nova Gorica](02.gif)
+![Porcini mushroom in an open hand - Shared Grounds, Shared Frequencies, Nova Gorica](03.jpg)
+![Blurred greenery in the sun - Shared Grounds, Shared Frequencies, Nova Gorica](04.jpg)
+![Panovec underpass terrace by day, Nova Gorica - Shared Grounds, Shared Frequencies, Nova Gorica](05.jpg)
+![Crowd under red light at the Vrtača underpass at night - Shared Grounds, Shared Frequencies, Nova Gorica](06.jpg)
+![Night crowd at the underpass venue - Shared Grounds, Shared Frequencies, Nova Gorica](07.jpg)
 
 <small>Photos by </small><small><a href="https://buzzculture.it/gasper-rebernik/">Gašper Rebernik</a></small>

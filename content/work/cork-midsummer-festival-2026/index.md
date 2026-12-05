@@ -9,8 +9,8 @@ aliases: ["/post/813793670702743553/", "/work/commissions-2026-04/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
-![](02.jpg)
+![Blurred silhouettes against orange light - Cork Midsummer Festival 2026 campaign](01.jpg)
+![A figure's shadow on an orange wall - Cork Midsummer Festival 2026 campaign](02.jpg)
 
 <!--more-->
 

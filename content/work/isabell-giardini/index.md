@@ -9,11 +9,11 @@ aliases: ["/post/805554525983391744/", "/work/commissions-2026-01-16/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Isabell Giardini sitting on a pink car at dusk - portraits of Isabell Giardini](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Isabell Giardini in white sunglasses and headscarf - portraits of Isabell Giardini](02.jpg)
+![Isabell Giardini by a GOODS IN sign - portraits of Isabell Giardini](03.jpg)
+![Isabell Giardini in a red beanie - portraits of Isabell Giardini](04.jpg)
+![Isabell Giardini with a chain necklace and sunglasses - portraits of Isabell Giardini](05.jpg)

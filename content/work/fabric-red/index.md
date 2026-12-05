@@ -9,14 +9,14 @@ aliases: ["/post/805630611881607168/", "/work/commissions-2026-01-21/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Red ink billowing through blue water - still life artwork for fabric London](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
+![Red and pink ink clouds in water - still life artwork for fabric London](02.jpg)
+![Pale blue ink threads on black - still life artwork for fabric London](03.jpg)
+![Red ink rising on a thread from a red surface - still life artwork for fabric London](04.jpg)
+![Glittering pink and grey ink nebula - still life artwork for fabric London](05.jpg)
+![Red and blue ink swirls - still life artwork for fabric London](06.jpg)
+![Ink cloud falling through turquoise water - still life artwork for fabric London](07.jpg)
+![Red and black ink splash on white - still life artwork for fabric London](08.jpg)

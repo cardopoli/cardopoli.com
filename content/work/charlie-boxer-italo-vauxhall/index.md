@@ -9,18 +9,18 @@ aliases: ["/post/824035380329431040/", "/work/people-2026-08-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Charlie Boxer in red shirt and apron - portraits of Charlie Boxer at Italo, Vauxhall](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
+![Charlie Boxer in the doorway of Italo - portraits of Charlie Boxer at Italo, Vauxhall](02.jpg)
+![Slicing mortadella at the counter of Italo deli - portraits of Charlie Boxer at Italo, Vauxhall](03.jpg)
+![Chalkboard of cheeses and cured meats at Italo - portraits of Charlie Boxer at Italo, Vauxhall](04.jpg)
+![Italo shop window glowing at dusk - portraits of Charlie Boxer at Italo, Vauxhall](05.jpg)
+![Charlie Boxer lighting a cigarette - portraits of Charlie Boxer at Italo, Vauxhall](06.jpg)
+![Bread loaves on the shelf at Italo - portraits of Charlie Boxer at Italo, Vauxhall](07.jpg)
+![Red diner chair and bottle shelves at Italo - portraits of Charlie Boxer at Italo, Vauxhall](08.jpg)
+![Coffee grinder and a framed picture in Italo - portraits of Charlie Boxer at Italo, Vauxhall](09.jpg)
+![Candlelit glass bottles - portraits of Charlie Boxer at Italo, Vauxhall](10.jpg)
+![Chalkboard prices for chard and mushrooms - portraits of Charlie Boxer at Italo, Vauxhall](11.jpg)
+![Italo back room seen through the door at night - portraits of Charlie Boxer at Italo, Vauxhall](12.jpg)

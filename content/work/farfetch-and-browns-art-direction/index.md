@@ -9,14 +9,14 @@ aliases: ["/post/808807693033848832/", "/work/creative-direction-2025-01-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Moodboard: overstimulation - art direction for Farfetch and Browns](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
+![Moodboard: mood, with denim and a pomegranate - art direction for Farfetch and Browns](02.jpg)
+![Moodboard: texture is movement - art direction for Farfetch and Browns](03.jpg)
+![Moodboard: youth - art direction for Farfetch and Browns](04.jpg)
+![Moodboard: simplicity - art direction for Farfetch and Browns](05.jpg)
+![Moodboard: things looking good together - art direction for Farfetch and Browns](06.jpg)
+![Moodboard: chaos and order - art direction for Farfetch and Browns](07.jpg)
+![Moodboard: cutouts on grey, textures please - art direction for Farfetch and Browns](08.jpg)

@@ -9,11 +9,11 @@ aliases: ["/post/824036012727648256/", "/work/people-2026-08-7/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Dora Atim in a Nike jacket by a tree - portraits of Dora Atim](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Dora Atim leaning on a tree trunk - portraits of Dora Atim](02.jpg)
+![Dora Atim sitting at the foot of a tree - portraits of Dora Atim](03.jpg)
+![Dora Atim against a tree in shade - portraits of Dora Atim](04.jpg)
+![Dora Atim's hands on a Nike jacket - portraits of Dora Atim](05.jpg)

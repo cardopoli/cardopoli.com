@@ -9,10 +9,10 @@ aliases: ["/post/824049135357460480/", "/work/commissions-2026-08-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Lauwd founders outside the shop at night - Lauwd flower shop, Peckham](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
+![Arranging amaranth in the shop - Lauwd flower shop, Peckham](02.jpg)
+![Two women in pink and white dresses in the flower shop - Lauwd flower shop, Peckham](03.jpg)
+![The Lauwd founders among plants and flowers - Lauwd flower shop, Peckham](04.jpg)

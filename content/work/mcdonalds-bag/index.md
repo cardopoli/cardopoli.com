@@ -9,4 +9,4 @@ aliases: ["/post/805271488555040768/", "/work/personal-2025-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Crumpled McDonald's paper bag on soil - still life GIF by Enrico Policardo](01.gif)

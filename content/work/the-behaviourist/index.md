@@ -9,18 +9,18 @@ aliases: ["/post/824034994005639168/", "/work/people-2026-08-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Silhouette before a blue-lit crowd - The Behaviourist club night](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
+![Figure wrapped in a red curtain - The Behaviourist club night](02.jpg)
+![Dancer in blue light - The Behaviourist club night](03.jpg)
+![Dancer in a patterned shirt, black and white - The Behaviourist club night](04.jpg)
+![Clubber in profile through haze - The Behaviourist club night](05.jpg)
+![Eyes closed on the dance floor - The Behaviourist club night](06.jpg)
+![DJ in a Detroit jacket facing the crowd - The Behaviourist club night](07.jpg)
+![Silhouettes by a lit wall - The Behaviourist club night](08.jpg)
+![Clubber in a Berliner tee under a strobe - The Behaviourist club night](09.jpg)
+![Dancer with curly hair in golden light - The Behaviourist club night](10.jpg)
+![Woman in the crowd looking back - The Behaviourist club night](11.jpg)
+![Crowded dance floor in black and white - The Behaviourist club night](12.jpg)

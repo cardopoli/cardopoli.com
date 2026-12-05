@@ -9,11 +9,11 @@ aliases: ["/post/805298942298537984/", "/work/commissions-2026-01-8/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Knife, spoon, spatula and brush on a baking tray - still life artwork for fabric London](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
+![Scissors between two pomegranate halves - still life artwork for fabric London](02.jpg)
+![Fish and herbs arranged on a baking tray - still life artwork for fabric London](03.jpg)
+![Measuring spoons, honey dipper and sieve on a tray - still life artwork for fabric London](04.jpg)
+![Red cabbage, aubergine and wooden spoons on a tray - still life artwork for fabric London](05.jpg)

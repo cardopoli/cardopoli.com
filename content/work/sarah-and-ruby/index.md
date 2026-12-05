@@ -9,18 +9,18 @@ aliases: ["/post/824035205301059584/", "/work/people-2026-08-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.jpg)
+![Black and white portrait, hand in her hair - portraits of Sarah and Ruby](01.jpg)
 
 <!--more-->
 
-![](02.jpg)
-![](03.jpg)
-![](04.jpg)
-![](05.jpg)
-![](06.jpg)
-![](07.jpg)
-![](08.jpg)
-![](09.jpg)
-![](10.jpg)
-![](11.jpg)
-![](12.jpg)
+![Portrait by a curtain in a patterned jacket - portraits of Sarah and Ruby](02.jpg)
+![Close portrait in a brocade jacket - portraits of Sarah and Ruby](03.jpg)
+![Portrait in a dim corner - portraits of Sarah and Ruby](04.jpg)
+![Leaning back, low angle - portraits of Sarah and Ruby](05.jpg)
+![Chin on hand, red lips - portraits of Sarah and Ruby](06.jpg)
+![Portrait in a white shirt and black jacket - portraits of Sarah and Ruby](07.jpg)
+![Portrait by a frosted window - portraits of Sarah and Ruby](08.jpg)
+![Sitting on a stool in jeans - portraits of Sarah and Ruby](09.jpg)
+![White blouse in the studio - portraits of Sarah and Ruby](10.jpg)
+![Perched on a desk - portraits of Sarah and Ruby](11.jpg)
+![Standing in a dark corridor - portraits of Sarah and Ruby](12.jpg)

@@ -9,8 +9,8 @@ aliases: ["/post/806903352510251008/", "/work/commissions-2026-01-26/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-![](01.gif)
+![Saint Laurent chain bracelet up close - still life for Saint Laurent](01.gif)
 
 <!--more-->
 
-![](02.jpg)
+![Silver chain bracelet on white - still life for Saint Laurent](02.jpg)
