@@ -1,0 +1,12 @@
+---
+title: "LICHEN AND PEARLS"
+date: 2026-01-13T14:27:00
+projects: ["personal", "still-life"]
+tags: ["still life", "personal"]
+cover: "01.gif"
+tumblr_id: "805636115124092928"
+aliases: ["/post/805636115124092928/", "/work/personal-2026-01-3/"]
+outputs: ["html"]   # no PDF reader page for Tumblr posts
+---
+
+![](01.gif)

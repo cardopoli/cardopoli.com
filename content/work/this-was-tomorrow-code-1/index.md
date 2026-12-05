@@ -1,0 +1,12 @@
+---
+title: "THIS WAS TOMORROW - CODE 1"
+date: 2026-01-12T18:08:00
+projects: ["personal"]
+tags: ["personal", "this was tomorrow", "processing", "javascript"]
+cover: ""
+tumblr_id: "805559418763804672"
+aliases: ["/post/805559418763804672/", "/work/personal-2026-01/"]
+outputs: ["html"]   # no PDF reader page for Tumblr posts
+---
+
+{{< video src="01.mp4" >}}

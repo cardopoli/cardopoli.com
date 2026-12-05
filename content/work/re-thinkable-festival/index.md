@@ -1,5 +1,5 @@
 ---
-title: "RE THINKABLE  FESTIVAL"
+title: "RE THINKABLE FESTIVAL"
 date: 2026-02-01T16:57:00
 projects: ["creative-direction"]
 tags: ["creative direction", "Rethinkable Festival", "Pixxelpoint", "community", "transformative economies"]

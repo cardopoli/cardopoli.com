@@ -1,5 +1,5 @@
 ---
-title: "This Was Tomorrow - book"
+title: "THIS WAS TOMORROW - BOOK"
 date: 2026-01-02T17:59:00
 projects: ["personal"]
 tags: ["personal", "this was tomorrow", "judith martin", "RIBA", "PORTO", "Exhibition"]

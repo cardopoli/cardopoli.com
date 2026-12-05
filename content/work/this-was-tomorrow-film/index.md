@@ -1,0 +1,14 @@
+---
+title: "THIS WAS TOMORROW - FILM"
+date: 2025-01-01T17:16:00
+projects: ["personal"]
+tags: ["personal", "this was tomorrow", "Youtube"]
+cover: "01.jpg"
+tumblr_id: "805556155887812609"
+aliases: ["/post/805556155887812609/", "/work/personal-2025-01-2/"]
+outputs: ["html"]   # no PDF reader page for Tumblr posts
+---
+
+![](01.jpg)
+
+{{< youtube-lite id="X0tGY-LgxSc" title="This Was Tomorrow - a project by Enrico Policardo & Judith Martin" >}}
