@@ -195,3 +195,20 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-tags a[aria-current] { opacity: 1; color: var(--cp-ink); background: none; }
 .cp-tags a[aria-current]::before { content: "\25CF"; font-size: 7px; position: relative; top: -2px; margin-right: 6px; }
 .cp-nav, .cp-tags a, .cp-meta, .cp-close, .cp-pager, .cp-count, .cp-cap, .cp-view button.x, .cp-side .cp-sub { letter-spacing: .1em; }
+
+/* side panel, tidied (5 Dec 2026): no inner scrollbar, smaller and airier type, headings in the text become quiet
+   labels (they often repeat the title). The panel only stays put while scrolling when it fits on screen (.stick). */
+.cp-post { grid-template-columns: minmax(220px, 300px) 1fr; gap: 48px; }
+.cp-side { position: static; max-height: none; overflow: visible; font-size: 12.5px; line-height: 1.7; padding-top: 2px; }
+.cp-side.stick { position: sticky; top: 76px; }
+.cp-side h1 { font: 500 13px/1.5 var(--cp-font); letter-spacing: .05em; margin: 0 0 10px; text-wrap: balance; }
+.cp-side .cp-meta { margin: 0 0 24px; }
+.cp-side .cp-body { font-size: 12.5px; line-height: 1.7; color: color-mix(in srgb, var(--cp-ink) 82%, var(--cp-paper)); }
+.cp-side .cp-body > p { margin: 0 0 1.1em; }
+.cp-side .cp-body :is(h1, h2, h3, h4, h5, h6) { font: 500 10.5px/1.6 var(--cp-mono); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--cp-dim); margin: 2em 0 .6em; text-wrap: balance; }
+.cp-side .cp-body > :first-child { margin-top: 0; }
+.cp-side .cp-body :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) { margin-top: 0; }
+.cp-side .cp-body :is(strong, b) { font-weight: 500; color: var(--cp-ink); }
+.cp-side .cp-body :is(ul, ol) { padding-left: 1.1em; margin: 0 0 1.1em; }
+@media (max-width: 860px) { .cp-side.stick { position: static; } }

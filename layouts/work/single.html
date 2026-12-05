@@ -27,6 +27,11 @@
     </nav>
   </div>
 </article>
+<script>
+  // the text panel stays put while you scroll the photos, but only if it fits on the screen
+  (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
+    const fit = () => s.classList.toggle('stick', s.scrollHeight < innerHeight - 100); fit(); addEventListener('resize', fit); })();
+</script>
 {{ if $plates }}
 <div class="cp-view" role="dialog" aria-label="Photo viewer" hidden>
   <button class="x" aria-label="Close">Close</button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button>
