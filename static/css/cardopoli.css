@@ -212,3 +212,26 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-side .cp-body :is(strong, b) { font-weight: 500; color: var(--cp-ink); }
 .cp-side .cp-body :is(ul, ol) { padding-left: 1.1em; margin: 0 0 1.1em; }
 @media (max-width: 860px) { .cp-side.stick { position: static; } }
+
+/* INFO + (5 Dec 2026): the text waits until asked for. Title and filters always show; on a computer the text fades in
+   while the pointer is over the left column (the column keeps its width, so nothing under the cursor moves);
+   INFO + opens it for good, on any screen; Esc closes. */
+.cp-side .cp-acts { display: flex; gap: 18px; align-items: baseline; margin: 0 0 22px; }
+.cp-side .cp-acts .cp-close { margin: 0; }
+.cp-info { font: 500 11px/1 var(--cp-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cp-ink); background: none;
+  border: 0; padding: 0; cursor: pointer; }
+.cp-info span { display: inline-block; width: 1ch; margin-left: 4px; }
+.cp-info:focus-visible { outline: 1px solid var(--cp-ink); outline-offset: 3px; }
+.cp-post.has-text .cp-side .cp-body { opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity .35s var(--cp-ease), transform .35s var(--cp-ease), visibility 0s linear .35s; }
+.cp-post.has-text .cp-side.open .cp-body { opacity: 1; visibility: visible; transform: none; transition: opacity .35s var(--cp-ease), transform .35s var(--cp-ease); }
+@media (hover: hover) and (min-width: 861px) {
+  .cp-post.has-text .cp-side:hover .cp-body, .cp-post.has-text .cp-side:focus-within .cp-body { opacity: 1; visibility: visible; transform: none;
+    transition: opacity .35s var(--cp-ease), transform .35s var(--cp-ease); }
+}
+@media (max-width: 860px) {   /* stacked above the photos: closed text takes no room */
+  .cp-post.has-text .cp-side .cp-body { display: none; }
+  .cp-post.has-text .cp-side.open .cp-body { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .cp-post.has-text .cp-side .cp-body { transition: none; transform: none; } }
+.cp-post:not(.has-text) .cp-side .cp-acts { margin: 0 0 0 auto; }

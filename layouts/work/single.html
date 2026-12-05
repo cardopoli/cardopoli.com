@@ -15,8 +15,9 @@
   <aside class="cp-side">
     {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
     <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
-    {{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}
-    <a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a>
+    {{- /* the text stays out of the way: INFO + shows it (hover on a computer, tap anywhere); title and filters always show */}}
+    <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info <span aria-hidden="true">+</span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
+    {{ with $text }}<div class="cp-body" id="cp-text">{{ . | safeHTML }}</div>{{ end }}
   </aside>
   <div class="cp-main">
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
@@ -30,6 +31,10 @@
 <script>
   // the text panel stays put while you scroll the photos, but only if it fits on the screen
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
+    const b = s.querySelector('.cp-info');
+    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = open ? '−' : '+'; };
+    b.addEventListener('click', () => set(!s.classList.contains('open')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
     const fit = () => s.classList.toggle('stick', s.scrollHeight < innerHeight - 100); fit(); addEventListener('resize', fit); })();
 </script>
 {{ if $plates }}
