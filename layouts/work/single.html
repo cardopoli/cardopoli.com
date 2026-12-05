@@ -11,10 +11,10 @@
 {{- $text = trim $text " \n" -}}
 {{- $projects := .Params.projects | default slice -}}
 <article class="cp-post{{ if $text }} has-text{{ end }}">
-  {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, date, text, credits) and the photos on the right */ -}}
+  {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, text, credits; no date: a portfolio, not an archive) and the photos on the right */ -}}
   <aside class="cp-side">
     {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
-    <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}{{ if $projects }} · {{ end }}{{ .Date.Format "Jan 2006" }}</p>
+    <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
     {{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}
     <a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a>
   </aside>
