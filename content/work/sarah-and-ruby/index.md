@@ -1,8 +1,8 @@
 ---
 title: "SARAH & RUBY"
 date: 2026-08-04T17:33:00
-projects: ["people"]
-tags: ["people", "sarah", "ruby"]
+projects: ["personal", "people"]
+tags: ["personal", "people", "sarah", "ruby"]
 cover: "01.jpg"
 tumblr_id: "824035205301059584"
 aliases: ["/post/824035205301059584/", "/work/people-2026-08-3/"]
