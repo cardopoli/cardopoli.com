@@ -23,3 +23,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Helen Graham behind a laptop in the kitchen - Helen Graham, chef at Bubala, London](07.jpg)
 ![Tray of roasted blackberries - Helen Graham, chef at Bubala, London](08.jpg)
 ![Hand reaching into a baking tin - Helen Graham, chef at Bubala, London](09.jpg)
+
+Chef [Helen Graham](https://www.helengraham.co.uk/) at Bubala, the vegetarian restaurant in London where she was executive chef.

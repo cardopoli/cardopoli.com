@@ -12,3 +12,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
 ![Leonardo Ulian's circuit-board mandala - artwork by Leonardo Ulian, photographed by Enrico Policardo](01.jpg)
+
+A technological mandala by [Leonardo Ulian](https://www.artsy.net/artist/leonardo-ulian), the London-based Italian artist who builds mandalas from electronic components.

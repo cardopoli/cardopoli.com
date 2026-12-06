@@ -22,3 +22,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Smiley-face sculpture in the studio rafters - Paul Insect in his studio for Avant Arte](06.jpg)
 ![Paul Insect in a mask before a large painting - Paul Insect in his studio for Avant Arte](07.jpg)
 ![Monster chair among paint pots - Paul Insect in his studio for Avant Arte](08.jpg)
+
+Paul Insect in his studio, for [Avant Arte](https://avantarte.com/), his long-time print publisher. British artist who came up through the London street art scene in the 1990s.

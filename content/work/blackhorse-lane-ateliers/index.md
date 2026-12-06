@@ -19,3 +19,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Pattern card tucked into raw selvedge denim - still life for Blackhorse Lane Ateliers, London](03.jpg)
 ![Jeans buttons, rivets and thread scattered on denim - still life for Blackhorse Lane Ateliers, London](04.jpg)
 ![Blackhorse Lane Ateliers label on raw denim jeans - still life for Blackhorse Lane Ateliers, London](05.jpg)
+
+For [Blackhorse Lane Ateliers](https://blackhorselane.com/), the denim workshop in Walthamstow, London, founded in 2016.
