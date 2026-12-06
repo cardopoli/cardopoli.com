@@ -229,6 +229,9 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .client-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:24px 0;color:var(--dim)}
 .client-footer a,.crumb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.project-ref .btn{margin-left:0}.client-section .doc-top{flex-wrap:wrap}.client-section .doc-top .btn{flex:none}.manage-row .btn{flex:initial}.client-section .share-item .btn{width:100%}}
+
+.project-section-head,.project-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.project-section-head{margin:24px 0 12px}.project-section-head .sec{margin:0}.project-card-head{align-items:flex-start;margin-bottom:10px}.project-card-head h3{margin-top:0}.project-card-head .sub{margin-bottom:0}.project-card-head>.btn{flex:none}.project-ref{overflow-wrap:anywhere}
+@media(max-width:640px){.project-card-head,.project-section-head{align-items:flex-start}.project-card-head>.btn{margin-left:auto}.project-section-head>.btn{margin-left:auto}}
 </style>`;
 
 const SCRIPT = `(()=>{const L=LK,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
@@ -327,18 +330,18 @@ async function client(s){
   o+='<h2 class="sec">Client profile</h2><div class="card client-section">'
    +documentPanel('Client details',r.profile,c,'',base+'/profile')
    +shareSection('Share profile questionnaire',shareItem('Profile questionnaire','Ask the client to complete their details. Normally done once per client.',base+'/profile','profile',c))+'</div>';
-  o+='<h2 class="sec">Projects</h2>';
+  o+='<div class="project-section-head"><h2 class="sec">Projects</h2><a class="btn" href="'+h(base)+'" target="_blank" rel="noopener">Open all projects ↗</a></div>';
   o+=r.projects.length?r.projects.map(p=>{
     const path=base+'/'+p.slug;
-    return '<article class="card client-section project-card"><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+'</p>'
+    return '<article class="card client-section project-card"><div class="project-card-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+'</p></div><a class="btn primary" href="'+h(path)+'" target="_blank" rel="noopener">Open project ↗</a></div>'
      +'<div class="project-ref"><span class="note">Project number</span><span class="project-number">'+h(p.folder)+'</span><button class="btn small" data-copy="'+h(p.folder)+'">Copy project number</button></div>'
      +documentPanel('Brief',p.briefs,c,p.slug,path+'/brief')
-     +actionRow('Project files','Your working and deliverables folders in Dropbox.',p.dropbox,'Open project folder')
-     +actionRow('Deliverables','Finished files as the client sees them. Add finished work to the deliverables folder.',path,'Preview deliverables')
+     +actionRow('Project files','Working files and deliverables.',p.dropbox,'Open project folder')
+     +actionRow('Deliverables','Finished files in Dropbox.',p.dropbox+'/deliverables','Open deliverables folder')
      +shareSection('Share project with client',shareItem('Brief questionnaire','Ask the client to complete the requirements for '+p.title+'.',path+'/brief','brief',c,p.title)+shareItem('Deliverables','Send the client access to the finished files for '+p.title+'.',path,'deliverables',c,p.title))+'</article>';
   }).join(''):'<p class="empty">No projects yet.'+(r.codeSet?' Use + New project above.':' Give this client a code first.')+'</p>';
   o+='<h2 class="sec">Client access &amp; communication</h2><div class="card client-section">'
-   +actionRow('Client portal','The private page listing all this client’s projects.',base,'Preview portal')
+   +actionRow('Client portal','The private page listing all this client’s projects.',base,'Open all projects')
    +shareSection('Share client access',(r.passcode?'<div class="passcode-row"><div><b>Client passcode</b><p class="note">The same passcode opens this client’s portal, questionnaires and deliverables.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy client passcode</button></div>':'')+shareItem('Client portal','Send the private project directory. The prepared message includes the passcode when available.',base,'projects',c))
    +'<div class="line manage-row"><div class="what"><b>Email client</b><small>Prepare an editable email with portal access, questionnaires and project delivery links.</small></div><button class="btn small" id="em">Prepare email</button></div><div id="emp"></div></div>'
    +'<div class="client-footer"><a href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open client folder in Dropbox ↗</a><button class="btn small" data-help>Client management help</button></div>';

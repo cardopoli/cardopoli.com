@@ -27,3 +27,7 @@ Extended the existing backend favicon to all owner-viewed /studio/ HTML routes, 
 ## 6 December 2026 - Studio project navigation and photo viewer
 
 Added explicit All projects navigation, project brief, unconditional whole-project ZIP when files exist, and owner-only direct Dropbox deliverables/project/client folder links and Manage client. Client-facing views retain portal downloads without exposure of working folders. Viewer now sits above owner navigation, with visible Back to gallery, Download original, previous/next controls on all screen sizes, browser Back, Escape, keyboard focus restoration and focus containment. Existing deliverable access gate unchanged. Syntax checked; authenticated browser and real downloads still unverified.
+
+## 6 December 2026 - Client dashboard destination hierarchy
+
+Added Open all projects alongside Projects heading and primary Open project at the top of each project card, above Copy project number. Replaced redundant deliverables preview with direct Dropbox deliverables folder link. Kept sharing, brief, project number and existing access controls. Shortened helper text. Source committed; live visual verification pending.
