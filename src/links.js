@@ -240,7 +240,7 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
   const base='/studio/'+s;
   let o='<p class="crumb"><a class="btn small" href="#">‹ All clients</a></p>'
    +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code <span class="badge">'+h(r.code)+'</span>':'<span class="badge warn">No code yet</span>')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+(r.passcode?' · Passcode <span class="badge">'+h(r.passcode)+'</span> <button class="btn small" data-copy="'+h(r.passcode)+'">Copy passcode</button>':'')+'</p></div>'
-   +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></div></div>';
+   +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="em">Email everything</button></div></div><div id="emp"></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   o+='<h2 class="sec">Client pages</h2><div class="card">'
    +line('Projects page','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
@@ -252,8 +252,24 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
      +line('Deliverables','Here are your files: whatever is in this project\\'s deliverables folder',base+'/'+p.slug,'deliverables',c,p.title,7)+'</div>').join('')
    :'<p class="empty">No projects yet.'+(r.codeSet?' Press + New project.':' Give them a code first.')+'</p>';
   app.innerHTML=o;
+  $('#em').onclick=()=>emailPanel(c);
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c)}
+// ---------- one email with everything: their page, passcode, what to do, every job with its links (wording in Sveltia > Settings > Client links)
+function emailPanel(c){const p=$('#emp'),r=c.r,base=L.origin+'/studio/'+c.slug,key='cp-mail-'+c.slug;
+  const jobs=r.projects.length?'Your jobs:\\n'+r.projects.map(x=>'- '+x.title+'\\n  Brief: '+base+'/'+x.slug+'/brief\\n  Files: '+base+'/'+x.slug).join('\\n')+'\\n\\n':'';
+  const v={name:first(c.name),link:base,profile:base+'/profile',passcode:r.passcode||'',projects:jobs};
+  const subj=fill(L.msg.email_subject||'Your page with cardopoli',v),body=fill(L.msg.email||'Hi {name},\\n\\n{link}\\n\\nPasscode: {passcode}\\n\\n{projects}',v);
+  let to='';try{to=localStorage.getItem(key)||''}catch(e){}
+  p.innerHTML='<div class="panel"><h3>Email '+h(first(c.name))+' everything</h3><div class="grid"><label>To<input class="f" id="eto" type="email" placeholder="their email" value="'+h(to)+'"></label>'
+   +'<label>Subject<input class="f" id="esu" value="'+h(subj)+'"></label><label class="wide">Message (edit freely; the wording is in Sveltia > Settings > Client links)<textarea class="f" id="ebo" rows="16" style="font:inherit;line-height:1.5;padding:10px 12px">'+h(body)+'</textarea></label></div>'
+   +'<div class="pacts"><button class="btn primary" id="eop">Open in Mail</button><button class="btn" id="ecp">Copy message</button><button class="btn" id="ecx">Close</button><span class="note" id="emsg"></span></div></div>';
+  const to_=$('#eto',p),su=$('#esu',p),bo=$('#ebo',p);
+  to_.oninput=()=>{try{localStorage.setItem(key,to_.value.trim())}catch(e){}};
+  $('#eop',p).onclick=()=>{const u='mailto:'+encodeURIComponent(to_.value.trim())+'?subject='+encodeURIComponent(su.value)+'&body='+encodeURIComponent(bo.value);
+    if(u.length>1900)$('#emsg',p).textContent='Long message: if your mail app cuts it, use Copy message instead.';location.href=u};
+  $('#ecp',p).onclick=()=>navigator.clipboard.writeText(su.value+'\\n\\n'+bo.value).then(()=>{$('#emsg',p).textContent='Copied ✓ (subject on the first line)'});
+  $('#ecx',p).onclick=()=>p.innerHTML='';p.scrollIntoView({block:'start',behavior:'smooth'});bo.focus()}
 function newProject(c){const p=$('#npp'),r=c.r;
   p.innerHTML='<div class="panel"><h3>New project</h3><div class="grid"><label>Kind of work<select class="f" id="k"><option value="">None</option>'+L.kinds.map(k=>'<option value="'+h(k.code)+'">'+h(k.label)+' ('+h(k.code)+')</option>').join('')+'</select></label>'
    +'<label>Name (optional)<input class="f" id="n" maxlength="40" placeholder="e.g. Spring classes"></label>'

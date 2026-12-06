@@ -50,6 +50,8 @@
     "profile": "Hi {name}, before we start, could you tell me a bit about you and your work here? It takes about ten minutes and saves as you go: {link}",
     "brief": "Hi {name}, here is the brief for {project}. Fill in what you can, nothing is set in stone: {link}",
     "deliverables": "Hi {name}, your files for {project} are ready. Pictures, video and downloads all in one place: {link}",
-    "projects": "Hi {name}, all your projects with me live here: {link}"
+    "projects": "Hi {name}, all your projects with me live here: {link}",
+    "email_subject": "Your page with cardopoli",
+    "email": "Hi {name},\n\nEverything we do together lives on one page, just for you:\n{link}\n\nYour passcode: {passcode}\nThe page asks for it once on each phone or computer, then remembers you.\n\nWhat you'll find there:\n- Your profile: a short form about you and your work (about ten minutes, it saves as you go): {profile}\n- For each job: the brief (fill in what you can) and, when they're ready, your files to view and download\n\n{projects}Keep this email or bookmark the page: new jobs and files appear there as we go. Any questions, just reply.\n\nEnrico\ncardopoli.com"
   }
 }

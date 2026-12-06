@@ -275,6 +275,8 @@ collections:
               - { name: brief, label: Brief, widget: text }
               - { name: deliverables, label: Deliverables, widget: text }
               - { name: projects, label: All their projects, widget: text }
+              - { name: email_subject, label: "Email: subject", widget: string, required: false }
+              - { name: email, label: "Email: everything in one (the Email button on a client)", widget: text, required: false, hint: "Also {passcode} = their passcode, {profile} = their profile form, {projects} = the list of their jobs with links (filled in for you)." }
       - name: studio
         label: Tools
         file: static/tools/studio.json
