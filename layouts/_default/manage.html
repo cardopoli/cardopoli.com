@@ -229,7 +229,7 @@
             {{- $layout := partial "manage/layout.html" . }}
             {{- $base := .File.ContentBaseName }}{{ if eq .File.BaseFileName "_index" }}{{ $base = "_index" }}{{ end }}
             {{- $cms := index $fileEntry $file | default "" }}
-            {{- if and (not $cms) (ne $base "_index") }}{{ with index $folderCol (path.Dir $file) }}{{ $cms = printf "%s/entries/%s" . $base }}{{ end }}{{ end }}
+            {{- if and (not $cms) (ne .File.BaseFileName "_index") }}{{ range $folder, $collection := $folderCol }}{{ if hasPrefix $file (printf "%s/" $folder) }}{{ $entry := strings.TrimSuffix (path.Ext $file) (strings.TrimPrefix (printf "%s/" $folder) $file) }}{{ $cms = printf "%s/entries/%s" $collection $entry }}{{ end }}{{ end }}{{ end }}
         <div class="row" data-q="{{ lower (printf "%s %s %s %s" .Title .RelPermalink $file $layout) }}">
           <span class="t"><a href="{{ .RelPermalink }}">{{ .Title | default .File.ContentBaseName }}</a></span>
           <span class="p">{{ .RelPermalink }}</span>

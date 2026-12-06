@@ -61,10 +61,10 @@
      the back end (Posts, Overview, Tools or the website admin) - the admin still needs his GitHub sign-in. */ -}}
   {{- $edit := "" -}}
   {{- if .IsHome }}{{ $edit = "pages/entries/homepage" }}
-  {{- else if and .IsPage (eq .Section "work") .File }}{{ $edit = printf "work/entries/%s" (path.Base (strings.TrimSuffix "/" .File.Dir)) }}
+  {{- else if and .IsPage (eq .Section "work") .File }}{{ $edit = printf "work/entries/%s" (strings.TrimSuffix ".md" (strings.TrimPrefix "work/" .File.Path)) }}
   {{- else if and .File (eq .File.Path "info.md") }}{{ $edit = "pages/entries/info" }}
   {{- else if and .File (eq .File.Path "links.md") }}{{ $edit = "pages/entries/links" }}
-  {{- else if and .File (eq .Section "go") }}{{ $edit = printf "funnels/entries/%s" .File.ContentBaseName }}{{ end }}
+  {{- else if and .File (eq .Section "go") }}{{ $edit = printf "funnels/entries/%s" (strings.TrimSuffix ".md" (strings.TrimPrefix "go/" .File.Path)) }}{{ end }}
   <script>(() => { try { if (localStorage.getItem('cp-owner') !== '1') return; } catch (e) { return; }
     const e = {{ $edit }}, d = document.createElement('nav'); d.id = 'cp-edit'; d.setAttribute('aria-label', 'Owner');
     d.innerHTML = (e ? '<a href="/admin/#/collections/' + e + '">Edit this page</a>' : '') + '<a href="/manage/">Overview</a><a href="/admin/manage/">Posts</a><a href="/studio/links">Clients</a><a href="/manage/#workflow">Help</a>';

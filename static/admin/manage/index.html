@@ -208,7 +208,7 @@ async function load() {
   for (const sec of SECTIONS) for (const x of blobs) {
     if (!x.path.startsWith(sec.path + '/') || !x.path.endsWith('.md') || x.path.endsWith('/_index.md')) continue;
     const rel = x.path.slice(sec.path.length + 1), dir = x.path.slice(0, x.path.lastIndexOf('/'));
-    if (x.path.endsWith('/index.md')) found.push({ sec, path: x.path, entry: rel.slice(0, -9), slug: rel.slice(0, -9).split('/').pop() });
+    if (x.path.endsWith('/index.md')) found.push({ sec, path: x.path, entry: rel.slice(0, -3), slug: rel.slice(0, -9).split('/').pop() });
     else if (!bundles.has(dir) && ![...bundles].some(b => dir.startsWith(b + '/'))) found.push({ sec, path: x.path, entry: rel.slice(0, -3), slug: rel.slice(0, -3).split('/').pop() });
   }
   const texts = {};
@@ -231,7 +231,7 @@ async function load() {
   order = {};
   if (ORDER) { const d = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { order: object(expression: "${BRANCH}:${ORDER}") { ... on Blob { text } } } }`); order = parseOrder(d.repository.order ? d.repository.order.text : ''); }
 }
-const editUrl = p => `../#/collections/${encodeURIComponent(p.sec.collection)}/entries/${encodeURIComponent(p.entry)}`;
+const editUrl = p => `../#/collections/${encodeURIComponent(p.sec.collection)}/entries/${p.entry.split("/").map(encodeURIComponent).join("/")}`;
 const viewUrl = p => p.url || (p.sec.url || '/{slug}/').replace('{slug}', encodeURIComponent(p.slug));
 function parseOrder(text) { const o = {}; let k = null; for (const l of text.split('\n')) { if (/^\s*#/.test(l) || !l.trim()) continue; let m = /^([\w-]+):\s*(\[\s*\])?\s*$/.exec(l); if (m) { k = m[1]; o[k] = []; continue; } m = /^\s*-\s*(.+)$/.exec(l); if (m && k) o[k].push(unq(m[1])); } return o; }
 function orderText() { let t = '# Order of posts on the home page and on each project page, set in the Post manager (/admin/manage/).\n# Listed posts come first, in this order; the rest follow, newest first.\n'; for (const [k, v] of Object.entries(order)) { if (!v.length && k !== 'home') continue; t += `${k}:${v.length ? '' : ' []'}\n` + v.map(s => `  - ${s}\n`).join(''); } return t; }
