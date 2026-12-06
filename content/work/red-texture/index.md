@@ -3,7 +3,7 @@ title: "RED TEXTURE"
 date: 2026-01-09T19:05:00
 projects: ["commissions", "still-life"]
 discipline: ["photography"]
-client: ""
+client: "Personal"
 tags: ["commissions", "still life"]
 cover: "01.jpg"
 tumblr_id: "805291218888163328"

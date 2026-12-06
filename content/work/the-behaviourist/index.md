@@ -3,7 +3,7 @@ title: "THE BEHAVIOURIST"
 date: 2026-08-04T17:30:00
 projects: ["people"]
 discipline: ["photography"]
-client: ""
+client: "Personal"
 tags: ["people", "thebehaviourist"]
 cover: "01.jpg"
 tumblr_id: "824034994005639168"

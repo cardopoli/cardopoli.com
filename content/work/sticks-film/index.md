@@ -1,9 +1,9 @@
 ---
 title: "STICKS - FILM"
 date: 2020-06-02T00:08:00
-projects: []
+projects: ["still-life"]
 discipline: ["photography", "motion"]
-client: ""
+client: "Personal"
 tags: []
 cover: "01.jpg"
 tumblr_id: "619763873854144512"

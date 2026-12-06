@@ -3,7 +3,7 @@ title: "DOE PAORO"
 date: 2026-08-04T17:37:00
 projects: ["people"]
 discipline: ["photography"]
-client: ""
+client: "Personal"
 tags: ["people", "doe paoro"]
 cover: "01.jpg"
 tumblr_id: "824035476136755200"
