@@ -3,7 +3,10 @@ title: "MCWILLIAM"
 date: 2026-02-09T12:31:00
 projects: ["commissions", "ecom", "still-life"]
 discipline: ["photography"]
-client: "McWilliam"
+client: "3b1"
+credits:
+  - { role: "Client", name: "3b1", source: "Enrico, 6 Dec 2026" }
+  - { role: "Brand", name: "McWilliam Bags (3b1's client)", source: "Enrico, 6 Dec 2026" }
 tags: ["commissions", "mcwilliam", "still life", "ecom"]
 cover: "01.jpg"
 tumblr_id: "805285301018836992"
@@ -24,4 +27,4 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![McWilliam digital screen at a station - McWilliam campaign, Cork](08.jpg)
 ![McWilliam logo on wet black fabric - McWilliam campaign, Cork](09.jpg)
 
-For McWilliam Bags, handmade in Crosshaven, Co. Cork, since 1971.
+For McWilliam Bags, handmade in Crosshaven, Co. Cork, since 1971 - through 3b1.
