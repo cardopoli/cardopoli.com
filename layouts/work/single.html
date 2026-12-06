@@ -1,9 +1,13 @@
 {{ define "main" }}
 {{- /* A post: the photos first as a gallery (click one to see it large), then the text, then the neighbours.
-     Photos written in the text (![](01.jpg)) are gathered into the gallery; videos and embeds stay in the text. */ -}}
+     Photos written in the text (![](01.jpg)) are gathered into the gallery; videos and YouTube links are pulled out of
+     the text too and always show in the main column (the text itself can hide behind INFO +). */ -}}
 {{- $c := .Content -}}
 {{- $plates := findRE `<a class="plate"[^>]*>[\s\S]*?</a>` $c -}}
+{{- $mre := `<video class="clip"[\s\S]*?</video>|<a class="yt"[\s\S]*?</a>` -}}
+{{- $media := findRE $mre $c -}}
 {{- $text := replaceRE `<a class="plate"[^>]*>[\s\S]*?</a>` "" $c -}}
+{{- $text = replaceRE $mre "" $text -}}
 {{- $text = replaceRE `<p>(\s|<br\s*/?>)*</p>` "" $text -}}
 {{- $n := len $plates -}}
 {{- $cols := .Params.columns | default "" | string -}}
@@ -20,6 +24,7 @@
     {{ with $text }}<div class="cp-body" id="cp-text">{{ . | safeHTML }}</div>{{ end }}
   </aside>
   <div class="cp-main">
+    {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
