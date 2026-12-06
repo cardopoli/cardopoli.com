@@ -324,7 +324,3 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-post .cp-side .cp-lede { order: 3; }
 .cp-post .cp-side .cp-meta { order: 4; flex-basis: 100%; }
 .cp-post .cp-side .cp-meta:empty { display: none; }
-/* INFO now sits at the right, so the text strip comes in from the right too, next to the button that opens it */
-.cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body { left: auto; right: 0; padding: var(--cp-blanket-top, 140px) var(--cp-edge) 60px 36px; }
-.cp-post.has-text .cp-side .cp-unpin { left: auto; right: var(--cp-edge); }
-@media (max-width: 640px) { .cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body { padding-left: var(--cp-edge); } }
