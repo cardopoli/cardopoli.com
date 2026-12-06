@@ -14,3 +14,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Film still: But don't we need utopias? - This Was Tomorrow film](01.jpg)
 
 {{< youtube-lite id="X0tGY-LgxSc" title="This Was Tomorrow - a project by Enrico Policardo & Judith Martin" >}}
+
+Film for [This Was Tomorrow](https://thiswastomorrow.co.uk/), a project by Enrico Policardo and Judith Martin. The book: [This Was Tomorrow - Reimagined](https://enricopolicardo.com/work/this-was-tomorrow-reimagined/).

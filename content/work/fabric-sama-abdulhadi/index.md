@@ -12,3 +12,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
 {{< video src="02.mp4" poster="01.jpg" >}}
+
+Cover for [fabric presents Sama' Abdulhadi](https://store.fabriclondon.com/products/fabric-presents-sama-abdulhadi), fabric London.

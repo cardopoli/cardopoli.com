@@ -12,3 +12,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
 {{< video src="01.mp4" poster="cover.jpg" >}}
+
+Generative code study for [This Was Tomorrow](https://thiswastomorrow.co.uk/), made in Processing and JavaScript.

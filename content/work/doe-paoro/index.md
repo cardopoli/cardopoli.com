@@ -1,9 +1,9 @@
 ---
 title: "DOE PAORO"
 date: 2026-08-04T17:37:00
-projects: ["people"]
+projects: ["commissions", "people"]
 discipline: ["photography"]
-client: "Personal"
+client: "Doe Paoro"
 credits:
   - { role: "Client", name: "Doe Paoro", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
   - { role: "Use", name: "Album artwork (photo chosen Jun 2018; album not checked)", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
@@ -23,3 +23,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Doe Paoro against patterned wallpaper - portraits of Doe Paoro](04.jpg)
 ![Doe Paoro between bookshelves - portraits of Doe Paoro](05.jpg)
 ![Doe Paoro seated in a dim room - portraits of Doe Paoro](06.jpg)
+
+Portraits of [Doe Paoro](https://www.doepaoro.com/).

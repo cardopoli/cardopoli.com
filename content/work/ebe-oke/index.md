@@ -22,3 +22,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Ebe Oke in profile, looking up - portraits of Ebe Oke](06.jpg)
 ![Ebe Oke gazing upwards, hands raised - portraits of Ebe Oke](07.jpg)
 ![Ebe Oke, shirtless, turning from the light - portraits of Ebe Oke](01.jpg)
+
+Portraits of [Ebe Oke](https://ebeoke.be/), London-based artist and composer.

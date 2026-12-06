@@ -29,3 +29,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Dancer with curly hair in golden light - The Behaviourist club night](10.jpg)
 ![Woman in the crowd looking back - The Behaviourist club night](11.jpg)
 ![Crowded dance floor in black and white - The Behaviourist club night](12.jpg)
+
+From The Behaviourist, a photo series on how people behave together: clubs, crowds, gatherings. It ran as a series on The Ransom Note in 2018. More at [thebehaviourist.net](https://thebehaviourist.net/).

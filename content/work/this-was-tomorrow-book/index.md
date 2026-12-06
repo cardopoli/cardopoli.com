@@ -27,4 +27,6 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Signed yellow back cover - This Was Tomorrow book](11.jpg)
 ![This Was Tomorrow inserts and stickers - This Was Tomorrow book](12.jpg)
 
-More info [here](https://enricopolicardo.com/this-was-tomorrow/).
+A book on cement and social housing in London, with words by architectural conservationist and historian Judith Martin. Printed by [Sarsen Press](https://sarsenpress.com/), Winchester. Stocked at the [RIBA Bookshop](https://www.ribabooks.com/This-was-tomorrow-20th-century-architecture-in-the-21st-century_9781916722149) (ISBN 9781916722149).
+
+Third press, the UTOPIA edition (April 2025): [This Was Tomorrow - Reimagined](https://enricopolicardo.com/work/this-was-tomorrow-reimagined/). More at [thiswastomorrow.co.uk](https://thiswastomorrow.co.uk/).

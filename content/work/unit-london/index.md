@@ -1,9 +1,9 @@
 ---
 title: "UNIT LONDON"
 date: 2026-08-04T17:26:00
-projects: ["people"]
+projects: ["commissions", "people"]
 discipline: ["photography"]
-client: "Personal"
+client: "Unit London"
 credits:
   - { role: "Client", name: "Unit London", link: "https://unitlondon.com", source: "Invoice email, paid 17 Jul 2018" }
   - { role: "Contact", name: "Roxanne Tahbaz", source: "Invoice email, Jul 2018" }
@@ -19,3 +19,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 <!--more-->
 
 ![Two men looking at phones in the Unit London gallery - Unit London gallery](02.jpg)
+
+For [Unit London](https://unitlondon.com/), the contemporary art gallery in Mayfair, 2018.
