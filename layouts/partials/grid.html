@@ -13,7 +13,7 @@
 {{ if $pages }}
 <ul class="cp-grid" id="grid">
   {{- range $pages }}
-  {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
+  {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.discipline | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
   {{- /* home: false (Sveltia "Show on the homepage" off, or Posts > Off the homepage): out of "All", still under its filters */}}
   {{- $off := eq .Params.home false }}
   <li data-tags=" {{ delimit $t " " }} "{{ if $off }} data-home="0" hidden{{ end }}>
