@@ -13,11 +13,13 @@
 {{- $cols := .Params.columns | default "" | string -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
+{{- $lede := "" -}}{{ with findRESubmatch `<p>([\s\S]*?)</p>` $text 1 }}{{ $lede = index (index . 0) 1 | plainify | htmlUnescape | truncate 140 }}{{ end -}}
 {{- $projects := .Params.projects | default slice -}}
 <article class="cp-post{{ if $text }} has-text{{ end }}">
   {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, text, credits; no date: a portfolio, not an archive) and the photos on the right */ -}}
   <aside class="cp-side">
     {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
+    {{ with $lede }}<p class="cp-lede">{{ . }}</p>{{ end }}
     <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
     {{- /* the text stays out of the way: INFO + shows it (hover on a computer, tap anywhere); title and filters always show */}}
     <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info <span aria-hidden="true">+</span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
@@ -66,9 +68,26 @@
   // the text panel stays put while you scroll the photos, but only if it fits on the screen
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
     const b = s.querySelector('.cp-info');
-    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = open ? '−' : '+'; };
-    b.addEventListener('click', () => set(!s.classList.contains('open')));
+    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = open ? '−' : '+';
+      try { localStorage.setItem('cp-pin', open ? '1' : ''); } catch (e) {} };   // a reader who pins the text keeps it pinned on the next post
+    b.addEventListener('click', () => { if (typeof place === 'function') place(); set(!s.classList.contains('open')); });
+    // pointing at INFO + lays the blanket (the strip down the left side) down; leaving the strip lifts it again (unless pinned)
+    const body = s.querySelector('.cp-body'); let t;
+    // the text starts just under INFO + and rises to the top of the screen as the page scrolls
+    const place = () => { const y = b.getBoundingClientRect().bottom; s.style.setProperty('--cp-blanket-top', Math.max(116, y + 28) + 'px'); s.classList.toggle('away', y < 80); };
+    // pinned, the blanket carries its own close button: INFO + may have scrolled away (and phones have no Esc)
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.setAttribute('aria-label', 'Close the text'); x.textContent = 'Close ×';
+    x.addEventListener('click', () => { set(false); s.classList.remove('peek'); }); body.prepend(x);
+    place(); addEventListener('scroll', () => requestAnimationFrame(place), { passive: true }); addEventListener('resize', place);
+    const peek = on => { clearTimeout(t); if (on) t = setTimeout(() => { place(); s.classList.add('peek'); }, 150); else t = setTimeout(() => s.classList.remove('peek'), 200); };
+    if (matchMedia('(hover: hover)').matches) {
+      b.addEventListener('mouseenter', () => peek(true));
+      body.addEventListener('mouseenter', () => peek(true));
+      body.addEventListener('mouseleave', e => { if (e.relatedTarget !== b && !b.contains(e.relatedTarget)) peek(false); });
+      b.addEventListener('mouseleave', e => { if (!body.contains(e.relatedTarget) && e.relatedTarget !== body) peek(false); });
+    }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    try { if (localStorage.getItem('cp-pin') === '1') { place(); set(true); } } catch (e) {}
     const fit = () => s.classList.toggle('stick', s.scrollHeight < innerHeight - 100); fit(); addEventListener('resize', fit); })();
 </script>
 {{ if $plates }}

@@ -257,3 +257,46 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-slidebar button { all: unset; cursor: pointer; font-size: 18px; padding: 8px 12px; border-radius: 999px; }
 .cp-slidebar button:hover, .cp-slidebar button:focus-visible { background: var(--cp-soft, #eee); outline: none; }
 .cp-slidecount { min-width: 5ch; text-align: center; color: var(--cp-dim, #777); }
+
+/* Post panel, take 3 (6 Dec 2026, Enrico's spec): the post uses the same width as the header - from the "c" of
+   cardopoli to the "s" of Links - and the photos sit centred in it. Title and a small INFO + sit above them.
+   The text is a "blanket" like enricopolicardo.com's sidebar: a frosted, see-through strip down the whole left side,
+   over the photos. Pointing at INFO + lays it down; leaving the strip lifts it; clicking pins it, so you can read and scroll
+   the photos underneath; ×, INFO -, Esc or clicking INFO again lifts it. On touch screens a tap pins. */
+.cp-post, .cp-post.has-text { display: block; max-width: none; margin: 0; padding: 8px var(--cp-edge) 96px; }
+.cp-post .cp-main { width: auto; margin: 0; }
+.cp-post .cp-side, .cp-post.has-text .cp-side, .cp-side.stick { position: relative; top: auto; z-index: 5; width: auto; max-height: none; overflow: visible;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 0 0 18px; padding: 0; }
+.cp-post .cp-side > :not(.cp-body) { position: relative; z-index: 2; }
+.cp-post .cp-side h1 { margin: 0; flex-basis: 100%; }
+.cp-post .cp-side .cp-meta { margin: 0; }
+.cp-post .cp-side .cp-acts, .cp-post:not(.has-text) .cp-side .cp-acts { margin: 0; gap: 18px; }
+.cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1; width: min(calc(var(--cp-edge) + 330px), 100%); max-height: none; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--cp-blanket-top, 140px) 36px 60px var(--cp-edge); margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: color-mix(in srgb, var(--cp-paper) 72%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  font-size: 13.5px; line-height: 1.75;
+  opacity: 0; visibility: hidden; transform: none; transition: opacity .3s var(--cp-ease), visibility 0s linear .3s; }
+.cp-post.has-text .cp-side .cp-body > :not(.cp-unpin) { max-width: 46ch; }
+.cp-post.has-text .cp-side:is(.peek, .open) .cp-body { opacity: 1; visibility: visible; transition: opacity .3s var(--cp-ease); }
+@media (prefers-reduced-motion: reduce) { .cp-post.has-text .cp-side .cp-body { transition: none !important; } }
+.cp-unpin { display: none; position: absolute; top: calc(var(--cp-blanket-top, 140px) - 34px); left: var(--cp-edge); margin: 0;
+  font: 500 11px/1 var(--cp-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cp-ink);
+  background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.cp-unpin:hover, .cp-unpin:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+.cp-post.has-text .cp-side.open.away .cp-unpin { display: block; }   /* only once INFO - has scrolled out of view */
+
+/* finishing (6 Dec 2026): a quieter title line, the post's first line as a caption, solid text strip on phones */
+.cp-post .cp-side h1 { font: 500 12px/1.4 var(--cp-font); letter-spacing: .06em; }
+.cp-post .cp-side .cp-meta, .cp-post .cp-side .cp-acts, .cp-post .cp-side .cp-acts .cp-close, .cp-info { font-size: 10px; letter-spacing: .11em; }
+.cp-post .cp-side { gap: 4px 16px; margin-bottom: 16px; }
+.cp-lede { flex-basis: 100%; margin: 0 0 2px; max-width: none; font-size: 12px; line-height: 1.5; color: var(--cp-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-post.has-text .cp-side.open .cp-lede, .cp-post.has-text .cp-side.peek .cp-lede { visibility: hidden; }   /* the full text is showing */
+@media (max-width: 640px) {
+  .cp-lede { white-space: normal; }
+  .cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body {
+    width: 100%; padding-right: var(--cp-edge); background: color-mix(in srgb, var(--cp-paper) 97%, transparent);
+    -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .cp-post.has-text .cp-side .cp-body { background: var(--cp-paper) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
