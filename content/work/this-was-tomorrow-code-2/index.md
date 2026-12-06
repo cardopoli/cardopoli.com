@@ -5,10 +5,10 @@ projects: ["personal"]
 discipline: ["motion"]
 client: "This Was Tomorrow"
 tags: ["personal", "this was tomorrow", "processing", "javascript", "coding"]
-cover: ""
+cover: "cover.jpg"
 tumblr_id: "805627834438664192"
 aliases: ["/post/805627834438664192/", "/work/personal-2026-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
-{{< video src="01.mp4" >}}
+{{< video src="01.mp4" poster="cover.jpg" >}}
