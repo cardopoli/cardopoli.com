@@ -286,15 +286,11 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-unpin:hover, .cp-unpin:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
 
 
-/* finishing (6 Dec 2026): a quieter title line, the post's first line as a caption, solid text strip on phones */
+/* finishing (6 Dec 2026): a quieter title line, solid text strip on phones */
 .cp-post .cp-side h1 { font: 500 12px/1.4 var(--cp-font); letter-spacing: .06em; }
 .cp-post .cp-side .cp-meta, .cp-post .cp-side .cp-acts, .cp-post .cp-side .cp-acts .cp-close, .cp-info { font-size: 10px; letter-spacing: .11em; }
 .cp-post .cp-side { gap: 4px 16px; margin-bottom: 16px; }
-.cp-lede { flex-basis: 100%; margin: 0 0 2px; max-width: none; font-size: 12px; line-height: 1.5; color: var(--cp-dim);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cp-post.has-text .cp-side.open .cp-lede, .cp-post.has-text .cp-side.peek .cp-lede { visibility: hidden; }   /* the full text is showing */
 @media (max-width: 640px) {
-  .cp-lede { white-space: normal; }
   .cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body {
     width: 100%; padding-right: var(--cp-edge); background: color-mix(in srgb, var(--cp-paper) 97%, transparent);
     -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -321,7 +317,6 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-post .cp-side h1 { order: 1; flex: 1 1 100%; }
 .cp-post .cp-side .cp-acts, .cp-post:not(.has-text) .cp-side .cp-acts { order: 2; flex: 1 1 100%; margin: 0; }
 .cp-post .cp-side .cp-acts .cp-close { margin-left: auto; }
-.cp-post .cp-side .cp-lede { order: 3; }
 .cp-post .cp-side .cp-meta { order: 4; flex-basis: 100%; }
 .cp-post .cp-side .cp-meta:empty { display: none; }
 
@@ -332,7 +327,9 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-post.has-text .cp-side .cp-unpin, .cp-post.has-text .cp-side:not(.away) .cp-unpin {
   position: sticky; top: 0; left: auto; display: block; margin: 0 0 14px; padding: 8px 0;
 }
-.cp-post.has-text .cp-side.open .cp-lede { visibility: visible; }
 @media (max-width: 640px) {
   .cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body { padding-right: var(--cp-edge); }
 }
+
+/* One source of project description, controlled exclusively by INFO. */
+.cp-post.has-text .cp-side .cp-body[hidden] { display: none !important; }

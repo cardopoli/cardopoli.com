@@ -15,3 +15,7 @@ Future updates: follow https://github.com/cardopoli/hugo-site-kit/blob/main/docs
 ## 6 December 2026 - Back-end favicon
 
 Added a site-specific pink/yellow dithered C SVG for Admin, Posts, Overview, Tools, and authenticated Clients and Contact sheet. Public favicon unchanged. Candidate optional Kit convention: separate back-end icon asset, scoped to management routes rather than public/client pages. Source only; live browser and cache verification pending.
+
+## 6 December 2026 - Single project description
+
+Removed automatically generated first-paragraph caption from the shared work template. The original linked body is the sole project description, displayed only on deliberate INFO activation, and hidden on close. Removed obsolete lede CSS and guarded optional header measurement. Titles, explicit subtitles, filters, gallery, video and All work navigation preserved. Embedded script syntax checked; live layout pending. Site-originated UX lesson: do not render derived summaries alongside the same full content unless explicitly intended.

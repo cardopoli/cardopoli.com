@@ -13,18 +13,17 @@
 {{- $cols := .Params.columns | default "" | string -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
-{{- $lede := "" -}}{{ with findRESubmatch `<p>([\s\S]*?)</p>` $text 1 }}{{ $lede = index (index . 0) 1 | plainify | htmlUnescape | truncate 140 }}{{ end -}}
+
 {{- $projects := .Params.projects | default slice -}}
 <article class="cp-post{{ if $text }} has-text{{ end }}">
   {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, text, credits; no date: a portfolio, not an archive) and the photos on the right */ -}}
   <aside class="cp-side">
     {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
-    {{ with $lede }}<p class="cp-lede">{{ . }}</p>{{ end }}
     {{- $kinds := slice }}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if in (slice "still-life" "people" "ecom" "motion" "creative-direction") . }}{{ $kinds = $kinds | append . }}{{ end }}{{ end -}}
     <p class="cp-meta">{{ range $i, $p := $kinds }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
-    {{- /* the text stays out of the way: INFO + shows it (hover on a computer, tap anywhere); title and filters always show */}}
+    {{- /* Project description appears once, behind INFO; title and filters always show */}}
     <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info<span aria-hidden="true"></span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
-    {{ with $text }}<div class="cp-body" id="cp-text">{{ . | safeHTML }}</div>{{ end }}
+    {{ with $text }}<div class="cp-body" id="cp-text" hidden>{{ . | safeHTML }}</div>{{ end }}
   </aside>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
@@ -70,8 +69,8 @@
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
     const b = s.querySelector('.cp-info'), body = s.querySelector('.cp-body');
     const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.textContent = 'Close'; body.prepend(x);
-    const place = () => { const header = document.querySelector('.cp-head'); const y = Math.max(header.getBoundingClientRect().bottom, s.getBoundingClientRect().bottom); s.style.setProperty('--cp-panel-top', Math.max(0,y) + 'px'); };
-    const set = open => { place(); s.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); };
+    const place = () => { const header = document.querySelector('.cp-head'); const y = Math.max(header?.getBoundingClientRect().bottom || 0, s.getBoundingClientRect().bottom); s.style.setProperty('--cp-panel-top', Math.max(0,y) + 'px'); };
+    const set = open => { place(); body.hidden = !open; s.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); };
     b.addEventListener('click', () => set(!s.classList.contains('open')));
     x.addEventListener('click', () => { set(false); b.focus({preventScroll:true}); });
     addEventListener('scroll', () => { if(s.classList.contains('open')) requestAnimationFrame(place); }, {passive:true});
