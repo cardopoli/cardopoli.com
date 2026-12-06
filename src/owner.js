@@ -44,7 +44,8 @@ export function bar(pathname) {
     a('/admin/', 'Website admin', p[0] === 'admin' && !p[1]), a('/', 'Website'),
     '<small>Only you see this bar</small>',
   ].filter(Boolean);
-  return `<style>${BAR_CSS}</style><nav id="cp-owner" aria-label="Owner">${items.join('')}</nav>`;
+  // remember this browser as Enrico's, so the public pages show him an "Edit this page" pill (layouts/_default/baseof.html)
+  return `<style>${BAR_CSS}</style><nav id="cp-owner" aria-label="Owner">${items.join('')}</nav><script>try{localStorage.setItem('cp-owner','1')}catch(e){}</script>`;
 }
 
 // Sveltia fills the whole window, so there the bar is a small floating pill instead
@@ -52,7 +53,7 @@ export function floatBar() {
   const a = (href, label) => `<a href="${href}">${label}</a>`;
   return `<style>#cp-float{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;gap:4px;padding:5px;border-radius:999px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1 "Inter Tight",system-ui,sans-serif}
 #cp-float a{color:#fff;text-decoration:none;padding:6px 10px;border-radius:999px}#cp-float a:hover{background:rgba(255,255,255,.18)}</style>
-<nav id="cp-float" aria-label="Owner">${a('/studio/links', 'Clients')}${a('/admin/manage/', 'Posts')}${a('/manage/', 'Overview')}${a('/tools/studio.html', 'Tools')}${a('/', 'Website')}</nav>`;
+<script>try{localStorage.setItem('cp-owner','1')}catch(e){}</script><nav id="cp-float" aria-label="Owner">${a('/studio/links', 'Clients')}${a('/admin/manage/', 'Posts')}${a('/manage/', 'Overview')}${a('/tools/studio.html', 'Tools')}${a('/', 'Website')}</nav>`;
 }
 
 // add the bar to an HTML response (and refresh the cookie so it covers all of /studio)

@@ -57,6 +57,20 @@
     </nav>
   </header>
   <main>{{ block "main" . }}{{ end }}</main>
+{{- /* "Edit this page" for Enrico: the Sveltia entry for this page. The pill only appears in a browser that has opened
+     the back end (Posts, Overview, Tools or the website admin) - the admin still needs his GitHub sign-in. */ -}}
+  {{- $edit := "" -}}
+  {{- if .IsHome }}{{ $edit = "pages/entries/homepage" }}
+  {{- else if and .IsPage (eq .Section "work") .File }}{{ $edit = printf "work/entries/%s" (path.Base (strings.TrimSuffix "/" .File.Dir)) }}
+  {{- else if and .File (eq .File.Path "info.md") }}{{ $edit = "pages/entries/info" }}
+  {{- else if and .File (eq .File.Path "links.md") }}{{ $edit = "pages/entries/links" }}
+  {{- else if and .File (eq .Section "go") }}{{ $edit = printf "funnels/entries/%s" .File.ContentBaseName }}{{ end }}
+  <script>(() => { try { if (localStorage.getItem('cp-owner') !== '1') return; } catch (e) { return; }
+    const e = {{ $edit }}, d = document.createElement('nav'); d.id = 'cp-edit'; d.setAttribute('aria-label', 'Owner');
+    d.innerHTML = (e ? '<a href="/admin/#/collections/' + e + '">Edit this page</a>' : '') + '<a href="/admin/manage/">Posts</a><a href="/studio/links">Clients</a>';
+    const st = document.createElement('style'); st.textContent = '#cp-edit{position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:2px;padding:4px;border-radius:999px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1 "Inter Tight",system-ui,sans-serif}#cp-edit a{color:#fff;text-decoration:none;padding:7px 11px;border-radius:999px}#cp-edit a:hover,#cp-edit a:focus-visible{background:rgba(255,255,255,.2);outline:none}@media print{#cp-edit{display:none}}';
+    document.head.append(st); document.body.append(d); })();</script>
+
   {{ if $embeds }}{{ partial "lightbox.html" . }}{{ end }}
 </body>
 </html>
