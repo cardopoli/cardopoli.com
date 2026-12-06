@@ -10,7 +10,7 @@ window.POSTS = {
   dates: false,
   // Organise tab: discipline > genre > client > project (organising only, not shown on the site)
   organise: { levels: [
-    { field: 'discipline', names: { photography: 'Photography', motion: 'Motion', 'creative-direction': 'Creative direction' }, only: ['photography', 'motion', 'creative-direction'] },
+    { field: 'discipline', names: {"photography":"Photography","motion":"Motion / video","creative-direction":"Creative / art direction","graphic-design":"Graphic design","brand-strategy":"Brand strategy","marketing-strategy":"Marketing strategy","digital-marketing":"Digital marketing","web-design":"Website design","website-management":"Website management","consultation":"Consultation"}, only: ["photography","motion","creative-direction","graphic-design","brand-strategy","marketing-strategy","digital-marketing","web-design","website-management","consultation"] },
     { field: 'projects', names: { 'still-life': 'Still life', people: 'People', ecom: 'E-com' }, only: ['still-life', 'people', 'ecom'] },
     { field: 'client' },
   { field: 'project' },

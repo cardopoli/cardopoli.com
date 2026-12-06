@@ -51,8 +51,15 @@ collections:
       - { label: "Off the homepage", field: home, eq: false }
       - { label: "Hidden", field: draft, eq: true }
       - { label: "Discipline: Photography", field: discipline, pattern: "^photography$" }
-      - { label: "Discipline: Motion", field: discipline, pattern: "^motion$" }
-      - { label: "Discipline: Creative direction", field: discipline, pattern: "^creative-direction$" }
+      - { label: "Discipline: Motion / video", field: discipline, pattern: "^motion$" }
+      - { label: "Discipline: Creative / art direction", field: discipline, pattern: "^creative-direction$" }
+      - { label: "Discipline: Graphic design", field: discipline, pattern: "^graphic-design$" }
+      - { label: "Discipline: Brand strategy", field: discipline, pattern: "^brand-strategy$" }
+      - { label: "Discipline: Marketing strategy", field: discipline, pattern: "^marketing-strategy$" }
+      - { label: "Discipline: Digital marketing", field: discipline, pattern: "^digital-marketing$" }
+      - { label: "Discipline: Website design", field: discipline, pattern: "^web-design$" }
+      - { label: "Discipline: Website management", field: discipline, pattern: "^website-management$" }
+      - { label: "Discipline: Consultation", field: discipline, pattern: "^consultation$" }
     # group the list by client (pick it from the group menu)
     view_groups:
       - { label: "Client", field: client }
@@ -65,7 +72,7 @@ collections:
       - { name: columns, label: Photos per row, widget: select, options: [{ label: "Automatic", value: "" }, { label: "1 (one under the other, full width)", value: "1" }, { label: "2", value: "2" }, { label: "3", value: "3" }, { label: "Slideshow (one at a time, arrows)", value: "slide" }], required: false, default: "", hint: "How the post's photos sit: a mosaic (Automatic: 1 photo full width, 2 or 4 in two columns, more in three) or a slideshow." }
       - { name: projects, label: Projects, widget: list, required: false, hint: "Groups posts; also usable as a filter button." }
       # for organising only (not shown on the site): discipline > genre (the filters above) > client > project
-      - { name: discipline, label: Discipline, widget: select, multiple: true, required: false, options: [{ label: Photography, value: photography }, { label: Motion, value: motion }, { label: Creative direction, value: creative-direction }], hint: "For organising only - not shown on the site." }
+      - { name: discipline, label: Disciplines / types of work, widget: select, multiple: true, required: false, options: [{ label: "Photography", value: photography }, { label: "Motion / video", value: motion }, { label: "Creative / art direction", value: creative-direction }, { label: "Graphic design", value: graphic-design }, { label: "Brand strategy", value: brand-strategy }, { label: "Marketing strategy", value: marketing-strategy }, { label: "Digital marketing", value: digital-marketing }, { label: "Website design", value: web-design }, { label: "Website management", value: website-management }, { label: "Consultation", value: consultation }], hint: "Select every service you actually provided. Independent of public portfolio filters and descriptive tags." }
       - { name: client, label: Client, widget: string, required: false, hint: "For organising only. Same spelling every time (e.g. McWilliam, fabric, Farfetch & Browns); Personal for your own work." }
       - { name: project, label: Project (internal), widget: string, required: false, hint: "Group posts that belong to one job: type the same name on each (e.g. Billboards, Mallorca). For organising only - not shown on the site. Posts > Organise shows the groups." }
       - { name: tags, label: Tags, widget: list, required: false }

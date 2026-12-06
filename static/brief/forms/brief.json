@@ -24,6 +24,7 @@
             "Website design",
             "Website management",
             "Graphic design",
+            "Brand strategy",
             "Marketing strategy",
             "Digital marketing",
             "Consultation"
@@ -366,6 +367,32 @@
           "id": "notes",
           "type": "long",
           "label": "Anything else I should know?"
+        }
+      ]
+    },
+    {
+      "heading": "Brand strategy",
+      "when": [
+        "Brand strategy"
+      ],
+      "questions": [
+        {
+          "id": "brand_positioning",
+          "label": "How do you want your brand to be understood?",
+          "type": "long",
+          "required": false
+        },
+        {
+          "id": "brand_audience",
+          "label": "Who are you trying to reach?",
+          "type": "long",
+          "required": false
+        },
+        {
+          "id": "brand_challenge",
+          "label": "What needs to change about your brand?",
+          "type": "long",
+          "required": false
         }
       ]
     }

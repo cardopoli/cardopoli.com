@@ -3,17 +3,17 @@
     {
       "code": "PH",
       "word": "photo",
-      "label": "Photo"
+      "label": "Photography"
     },
     {
       "code": "VID",
       "word": "video",
-      "label": "Video"
+      "label": "Motion / video"
     },
     {
       "code": "AD",
       "word": "art-direction",
-      "label": "Art direction"
+      "label": "Creative / art direction"
     },
     {
       "code": "WEB",
@@ -23,7 +23,7 @@
     {
       "code": "WC",
       "word": "website-care",
-      "label": "Website care"
+      "label": "Website management"
     },
     {
       "code": "GD",
@@ -44,6 +44,11 @@
       "code": "CON",
       "word": "consultation",
       "label": "Consultation"
+    },
+    {
+      "code": "BS",
+      "word": "brand-strategy",
+      "label": "Brand strategy"
     }
   ],
   "messages": {
