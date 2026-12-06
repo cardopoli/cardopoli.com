@@ -66,33 +66,18 @@
   });
 </script>
 <script>
-  // the text panel stays put while you scroll the photos, but only if it fits on the screen
+  // Project details: deliberate click/tap only, no hover or remembered open state.
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
-    const b = s.querySelector('.cp-info');
-    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = ''; if (window.cpKeep) cpKeep.textContent = open ? 'Close ×' : 'Keep open';
-      try { localStorage.setItem('cp-pin', open ? '1' : ''); } catch (e) {} };   // a reader who pins the text keeps it pinned on the next post
-    b.addEventListener('click', () => { if (typeof place === 'function') place(); set(!s.classList.contains('open')); });
-    // pointing at INFO + lays the blanket (the strip down the left side) down; leaving the strip lifts it again (unless pinned)
-    const body = s.querySelector('.cp-body'); let t;
-    // the text starts just under INFO + and rises to the top of the screen as the page scrolls
-    const place = () => { const y = b.getBoundingClientRect().bottom; s.style.setProperty('--cp-blanket-top', Math.max(124, y + 46) + 'px'); s.classList.toggle('away', y < 80); };
-    // pinned, the blanket carries its own close button: INFO + may have scrolled away (and phones have no Esc)
-    // the strip says what it does: "Keep open" while it is only showing on hover, "Close" once kept open
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.textContent = 'Keep open'; window.cpKeep = x;
-    let shut = false;   // after Close, stay closed until the pointer has left the strip
-    x.addEventListener('click', () => { const keep = !s.classList.contains('open'); set(keep); if (!keep) { clearTimeout(t); s.classList.remove('peek'); shut = true; } }); body.prepend(x);
-    place(); addEventListener('scroll', () => requestAnimationFrame(place), { passive: true }); addEventListener('resize', place);
-    const peek = on => { clearTimeout(t); if (on && shut) return; if (on) t = setTimeout(() => { place(); s.classList.add('peek'); }, 150); else t = setTimeout(() => s.classList.remove('peek'), 200); };
-    if (matchMedia('(hover: hover)').matches) {
-      b.addEventListener('mouseenter', () => peek(true));
-      body.addEventListener('mouseenter', () => peek(true));
-      body.addEventListener('mouseleave', () => { shut = false; });
-      body.addEventListener('mouseleave', e => { if (e.relatedTarget !== b && !b.contains(e.relatedTarget)) peek(false); });
-      b.addEventListener('mouseleave', e => { if (!body.contains(e.relatedTarget) && e.relatedTarget !== body) peek(false); });
-    }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-    try { if (localStorage.getItem('cp-pin') === '1') { place(); set(true); } } catch (e) {}
-    const fit = () => s.classList.toggle('stick', s.scrollHeight < innerHeight - 100); fit(); addEventListener('resize', fit); })();
+    const b = s.querySelector('.cp-info'), body = s.querySelector('.cp-body');
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.textContent = 'Close'; body.prepend(x);
+    const place = () => { const header = document.querySelector('.cp-head'); const y = Math.max(header.getBoundingClientRect().bottom, s.getBoundingClientRect().bottom); s.style.setProperty('--cp-panel-top', Math.max(0,y) + 'px'); };
+    const set = open => { place(); s.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); };
+    b.addEventListener('click', () => set(!s.classList.contains('open')));
+    x.addEventListener('click', () => { set(false); b.focus({preventScroll:true}); });
+    addEventListener('scroll', () => { if(s.classList.contains('open')) requestAnimationFrame(place); }, {passive:true});
+    addEventListener('resize', place);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && s.classList.contains('open') && document.querySelector('.cp-view')?.hidden !== false) { e.preventDefault(); e.stopImmediatePropagation(); set(false); b.focus({preventScroll:true}); } });
+  })();
 </script>
 {{ if $plates }}
 <div class="cp-view" role="dialog" aria-label="Photo viewer" hidden>
