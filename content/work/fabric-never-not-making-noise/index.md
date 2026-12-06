@@ -2,6 +2,8 @@
 title: "FABRIC - NEVER NOT MAKING NOISE"
 date: 2026-08-04T17:55:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["people", "commissions", "fabric", "never not making noise", "london"]
 cover: "01.jpg"
 tumblr_id: "824036612679794688"

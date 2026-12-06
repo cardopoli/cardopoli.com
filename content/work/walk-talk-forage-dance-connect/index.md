@@ -2,6 +2,8 @@
 title: "WALK, TALK, FORAGE, DANCE, CONNECT"
 date: 2026-01-01T11:26:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "Pixxelpoint"
 tags: ["creative direction", "pixxelpoint", "nova gorica", "gorizia", "slovenia", "italy", "cross-border"]
 cover: "01.jpg"
 tumblr_id: "808795611627421696"

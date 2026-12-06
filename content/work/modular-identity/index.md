@@ -2,6 +2,8 @@
 title: "MODULAR - IDENTITY"
 date: 2025-01-01T13:53:00
 projects: ["commissions", "creative-direction"]
+discipline: ["creative-direction"]
+client: "Modular"
 tags: ["commissions", "art direction", "graphic design", "creative direction"]
 cover: "01.jpg"
 tumblr_id: "805633971622985728"

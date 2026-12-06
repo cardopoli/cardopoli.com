@@ -2,6 +2,8 @@
 title: "FARFETCH & BROWNS - STILL LIFE"
 date: 2026-01-09T22:14:00
 projects: ["commissions", "ecom", "still-life"]
+discipline: ["photography"]
+client: "Farfetch & Browns"
 tags: ["commissions", "farfetch", "browns fashion", "ecom", "still life", "audemar piguet", "bottega veneta"]
 cover: "01.jpg"
 tumblr_id: "805303071873826816"

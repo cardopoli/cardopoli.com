@@ -2,6 +2,8 @@
 title: "MUNARI"
 date: 2025-01-01T20:32:00
 projects: ["commissions", "personal", "still-life"]
+discipline: ["photography"]
+client: ""
 tags: ["commissions", "munari", "still life", "personal"]
 cover: "01.gif"
 tumblr_id: "805296675515138048"

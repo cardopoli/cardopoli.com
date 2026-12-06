@@ -2,6 +2,8 @@
 title: "DUNE LONDON - RPET COLLECTION"
 date: 2025-01-01T14:42:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "Dune London"
 tags: ["creative direction"]
 cover: "01.jpg"
 tumblr_id: "808807900963389440"

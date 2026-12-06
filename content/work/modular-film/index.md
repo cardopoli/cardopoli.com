@@ -2,6 +2,8 @@
 title: "MODULAR - FILM"
 date: 2025-01-01T14:21:00
 projects: ["commissions", "creative-direction"]
+discipline: ["motion", "creative-direction"]
+client: "Modular"
 tags: ["commissions", "art direction", "editing", "modular", "creative direction"]
 cover: "01.jpg"
 tumblr_id: "805635697999593472"

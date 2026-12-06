@@ -2,6 +2,8 @@
 title: "SHARED GROUNDS, SHARED FREQUENCIES"
 date: 2026-02-01T17:43:00
 projects: ["commissions", "creative-direction"]
+discipline: ["creative-direction"]
+client: "Pixxelpoint"
 tags: ["commissions", "creative direction", "Boštjan Vuga", "Sadar Vuga", "Peter Purg", "Slovenske Železnice", "Pixxelpoint", "ReTHinkable"]
 cover: "01.jpg"
 tumblr_id: "808728690778341376"

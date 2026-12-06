@@ -2,6 +2,8 @@
 title: "KIMI - FAUX NAÏF"
 date: 2026-01-12T16:44:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Faux Naïf"
 tags: ["commissions", "kimi", "faux naïf", "people"]
 cover: "01.jpg"
 tumblr_id: "805554137512181760"

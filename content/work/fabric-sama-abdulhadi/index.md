@@ -2,6 +2,8 @@
 title: "FABRIC - SAMA ABDULHADI"
 date: 2026-01-12T17:38:00
 projects: ["commissions", "still-life"]
+discipline: ["photography", "motion"]
+client: "fabric"
 tags: ["fabric", "commissions", "sama abdulhadi", "still life", "cement"]
 cover: "01.jpg"
 tumblr_id: "805557523211042816"

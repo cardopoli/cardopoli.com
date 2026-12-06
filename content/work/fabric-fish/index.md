@@ -2,6 +2,8 @@
 title: "FABRIC - FISH"
 date: 2026-01-13T13:10:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "still life", "fabric"]
 cover: "01.jpg"
 tumblr_id: "805631242295967744"

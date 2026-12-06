@@ -2,6 +2,8 @@
 title: "BOOKS"
 date: 2025-01-01T18:04:00
 projects: ["personal", "still-life"]
+discipline: ["photography"]
+client: "Personal"
 tags: ["personal", "still life", "books"]
 cover: "01.jpg"
 tumblr_id: "805559158170599424"

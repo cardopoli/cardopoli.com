@@ -7,5 +7,11 @@ window.POSTS = {
   tags: true,
   order: 'data/order.yml', homeLabel: 'Home page grid',
   homeSwitch: true,
-  dates: false,                     // a portfolio, not an archive: no Date column, posts A-Z                 // Off / On the homepage: off-homepage posts show only under a filter
+  dates: false,
+  // Organise tab: discipline > genre > client > project (organising only, not shown on the site)
+  organise: { levels: [
+    { field: 'discipline', names: { photography: 'Photography', motion: 'Motion', 'creative-direction': 'Creative direction' }, only: ['photography', 'motion', 'creative-direction'] },
+    { field: 'projects', names: { 'still-life': 'Still life', people: 'People', ecom: 'E-com' }, only: ['still-life', 'people', 'ecom'] },
+    { field: 'client' },
+  ] },                     // a portfolio, not an archive: no Date column, posts A-Z                 // Off / On the homepage: off-homepage posts show only under a filter
 };

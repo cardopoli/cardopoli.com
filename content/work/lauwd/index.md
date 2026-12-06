@@ -2,6 +2,8 @@
 title: "LAUWD"
 date: 2026-08-04T21:14:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Lauwd"
 tags: ["people", "commissions", "lauwd", "london", "peckham"]
 cover: "01.jpg"
 tumblr_id: "824049135357460480"

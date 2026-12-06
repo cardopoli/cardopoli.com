@@ -2,6 +2,8 @@
 title: "SARAH & RUBY"
 date: 2026-08-04T17:33:00
 projects: ["personal", "people"]
+discipline: ["photography"]
+client: "Personal"
 tags: ["personal", "people", "sarah", "ruby"]
 cover: "01.jpg"
 tumblr_id: "824035205301059584"

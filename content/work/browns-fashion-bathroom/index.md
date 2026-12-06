@@ -2,6 +2,8 @@
 title: "BROWNS FASHION - BATHROOM"
 date: 2026-01-09T20:37:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "Farfetch & Browns"
 tags: ["commissions", "browns fashion", "london", "still life"]
 cover: "01.jpg"
 tumblr_id: "805296960481476608"

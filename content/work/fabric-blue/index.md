@@ -2,6 +2,8 @@
 title: "FABRIC - BLUE"
 date: 2026-01-09T22:34:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric", "still life"]
 cover: "01.gif"
 tumblr_id: "805304332935364608"

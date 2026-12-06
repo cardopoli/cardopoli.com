@@ -2,6 +2,8 @@
 title: "FABRIC - MUSHROOMS"
 date: 2026-01-09T20:53:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric", "still life"]
 cover: "01.jpg"
 tumblr_id: "805297990143180800"

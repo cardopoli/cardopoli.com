@@ -2,6 +2,8 @@
 title: "MCWILLIAMS - DETAILS"
 date: 2026-02-08T13:01:00
 projects: ["commissions", "ecom", "still-life"]
+discipline: ["photography"]
+client: "McWilliams"
 tags: ["ecom", "commissions", "still life"]
 cover: "01.jpg"
 aliases: ["/post/807986213122424832/", "/work/commissions-2026-02-2/", "/work/mcwilliams-detail-blue/", "/post/807986247236796416/", "/work/commissions-2026-02-3/", "/work/mcwilliams-detail-green/", "/post/808078781838475264/", "/work/commissions-2026-02-4/", "/work/mcwilliams-detail-red/"]

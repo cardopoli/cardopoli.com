@@ -2,6 +2,8 @@
 title: "EBE OKE"
 date: 2026-08-04T17:48:00
 projects: ["people"]
+discipline: ["photography"]
+client: ""
 tags: ["people", "Ebe Oke"]
 cover: "01.jpg"
 tumblr_id: "824036143507128320"

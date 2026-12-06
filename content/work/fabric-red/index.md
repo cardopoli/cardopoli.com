@@ -2,6 +2,8 @@
 title: "FABRIC - RED"
 date: 2026-01-13T13:00:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric", "still life"]
 cover: "01.jpg"
 tumblr_id: "805630611881607168"

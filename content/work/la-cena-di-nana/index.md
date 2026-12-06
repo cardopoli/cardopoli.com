@@ -2,6 +2,8 @@
 title: "LA CENA DI NANÀ"
 date: 2025-01-01T15:41:00
 projects: ["motion", "personal"]
+discipline: ["motion"]
+client: "Personal"
 tags: ["motion", "personal", "Youtube"]
 cover: "01.jpg"
 tumblr_id: "808902226072551424"

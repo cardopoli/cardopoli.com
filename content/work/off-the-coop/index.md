@@ -2,6 +2,8 @@
 title: "(OFF THE) COOP"
 date: 2025-01-01T11:05:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "Off The Coop"
 tags: ["graphic design", "creative direction", "offthecoop", "london", "marketing"]
 cover: "01.jpg"
 tumblr_id: "808794281706979328"

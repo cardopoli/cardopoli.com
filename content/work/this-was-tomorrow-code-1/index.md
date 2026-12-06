@@ -2,6 +2,8 @@
 title: "THIS WAS TOMORROW - CODE 1"
 date: 2026-01-12T18:08:00
 projects: ["personal"]
+discipline: ["motion"]
+client: "This Was Tomorrow"
 tags: ["personal", "this was tomorrow", "processing", "javascript"]
 cover: ""
 tumblr_id: "805559418763804672"

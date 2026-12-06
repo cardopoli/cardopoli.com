@@ -2,6 +2,8 @@
 title: "FABRIC - FLOWER"
 date: 2026-01-09T21:32:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric", "still life"]
 cover: "01.gif"
 tumblr_id: "805300474021609472"

@@ -2,6 +2,8 @@
 title: "LEONARDO ULIAN"
 date: 2026-01-09T17:49:00
 projects: ["commissions"]
+discipline: ["photography"]
+client: "Leonardo Ulian"
 tags: ["commissions", "leonardo ulian"]
 cover: "01.jpg"
 tumblr_id: "805286444307447808"

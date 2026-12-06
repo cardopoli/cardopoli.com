@@ -2,6 +2,8 @@
 title: "MCWILLIAMS - BILLBOARD"
 date: 2026-02-09T13:39:00
 projects: ["commissions", "ecom", "still-life"]
+discipline: ["photography"]
+client: "McWilliams"
 tags: ["commissions", "still life", "mcwilliams", "corcaigh", "cork", "ireland", "BCORP", "advertising", "ecom"]
 cover: "01.jpg"
 tumblr_id: "808079184643686400"

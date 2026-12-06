@@ -2,6 +2,8 @@
 title: "UNIT LONDON"
 date: 2026-08-04T17:26:00
 projects: ["people"]
+discipline: ["photography"]
+client: ""
 tags: ["people", "unit london"]
 cover: "01.jpg"
 tumblr_id: "824034747535818752"

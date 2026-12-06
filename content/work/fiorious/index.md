@@ -2,6 +2,8 @@
 title: "FIORIOUS"
 date: 2026-08-04T17:59:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Fiorious"
 tags: ["commissions", "people", "fiorious", "london"]
 cover: "01.jpg"
 tumblr_id: "824036839644184576"

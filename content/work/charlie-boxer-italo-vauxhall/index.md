@@ -2,6 +2,8 @@
 title: "CHARLIE BOXER - ITALO VAUXHALL"
 date: 2026-08-04T17:36:00
 projects: ["people"]
+discipline: ["photography"]
+client: ""
 tags: ["people", "charlie boxer", "italo", "vauxhall", "london", "lambeth", "italo vauxhall"]
 cover: "01.jpg"
 tumblr_id: "824035380329431040"

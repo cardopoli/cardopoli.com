@@ -2,6 +2,8 @@
 title: "CORK MIDSUMMER FESTIVAL 2026"
 date: 2026-04-13T16:28:00
 projects: ["commissions"]
+discipline: ["creative-direction"]
+client: "Cork Midsummer Festival"
 tags: ["commissions"]
 cover: "01.jpg"
 tumblr_id: "813793670702743553"

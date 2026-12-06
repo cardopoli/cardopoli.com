@@ -2,6 +2,8 @@
 title: "PAUL INSECT - AVANT ARTE"
 date: 2026-08-04T17:34:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Avant Arte"
 tags: ["people", "avant arte", "paul insect", "commissions"]
 cover: "01.jpg"
 tumblr_id: "824035290343686144"

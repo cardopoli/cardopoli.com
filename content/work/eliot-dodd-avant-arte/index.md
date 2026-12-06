@@ -2,6 +2,8 @@
 title: "ELIOT DODD - AVANT ARTE"
 date: 2026-08-04T17:50:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Avant Arte"
 tags: ["people", "eliot dodd", "avant arte", "london", "commissions"]
 cover: "01.jpg"
 tumblr_id: "824036284175646720"

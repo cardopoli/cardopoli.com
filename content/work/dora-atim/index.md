@@ -2,6 +2,8 @@
 title: "DORA ATIM"
 date: 2026-08-04T17:46:00
 projects: ["people"]
+discipline: ["photography"]
+client: ""
 tags: ["people", "Dora Atim"]
 cover: "01.jpg"
 tumblr_id: "824036012727648256"

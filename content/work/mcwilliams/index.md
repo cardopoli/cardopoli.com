@@ -2,6 +2,8 @@
 title: "MCWILLIAMS"
 date: 2026-02-09T12:31:00
 projects: ["commissions", "ecom", "still-life"]
+discipline: ["photography"]
+client: "McWilliams"
 tags: ["commissions", "mcwilliams", "still life", "ecom"]
 cover: "01.jpg"
 tumblr_id: "805285301018836992"

@@ -2,6 +2,8 @@
 title: "MINOR FIGURES"
 date: 2026-01-09T20:24:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "Minor Figures"
 tags: ["commissions", "minor figures", "still life"]
 cover: "01.jpg"
 tumblr_id: "805296178643238912"

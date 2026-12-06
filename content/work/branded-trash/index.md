@@ -2,6 +2,8 @@
 title: "BRANDED TRASH"
 date: 2025-01-01T17:18:00
 projects: ["personal"]
+discipline: ["photography"]
+client: "Personal"
 tags: ["personal", "branded trash", "book", "environment", "ecology", "climate crisis", "climateaction", "pollutiona", "waste"]
 cover: "01.jpg"
 tumblr_id: "805556249932546048"

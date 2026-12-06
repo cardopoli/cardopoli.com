@@ -2,6 +2,8 @@
 title: "FARFETCH & BROWNS - ART DIRECTION"
 date: 2025-01-01T14:37:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "Farfetch & Browns"
 tags: ["creative direction", "farfetch", "browns fashion"]
 cover: "01.jpg"
 tumblr_id: "808807693033848832"

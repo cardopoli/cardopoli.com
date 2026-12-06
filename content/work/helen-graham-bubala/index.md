@@ -2,6 +2,8 @@
 title: "HELEN GRAHAM - BUBALA"
 date: 2026-08-04T18:00:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Bubala"
 tags: ["commissions", "people", "helen graham", "chef", "bubala", "london"]
 cover: "01.jpg"
 tumblr_id: "824036925860167680"

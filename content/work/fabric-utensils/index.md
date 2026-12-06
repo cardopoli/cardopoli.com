@@ -2,6 +2,8 @@
 title: "FABRIC - UTENSILS"
 date: 2026-01-09T21:08:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric", "still life"]
 cover: "01.jpg"
 tumblr_id: "805298942298537984"

@@ -59,6 +59,13 @@
   td, th { border-bottom: 1px solid #e6e6e6; padding: 10px 12px; }
   tr:last-child td { border-bottom: 0; }
   .chip { border-radius: 6px; } .chip.p { background: #eef0fa; }
+  #tree details { margin: 0 0 2px; } #tree summary { cursor: pointer; padding: 6px 0; list-style: none; }
+  #tree summary::-webkit-details-marker { display: none; } #tree summary::before { content: '▸'; display: inline-block; width: 1.1em; color: #999; transition: transform .15s; }
+  #tree details[open] > summary::before { transform: rotate(90deg); }
+  #tree .tl0 > summary { font: 500 11px/1.4 var(--mono, monospace); letter-spacing: .1em; text-transform: uppercase; padding: 10px 0; border-top: 1px solid #e6e6e6; }
+  #tree .tl1 { margin-left: 18px; } #tree .tl1 > summary { font-weight: 500; }
+  #tree .tl2 { margin-left: 18px; } #tree .tleaf { margin: 0 0 6px 36px; padding: 0; list-style: none; } #tree .tleaf li { padding: 3px 0; }
+  #tree .tleaf a:first-child { color: inherit; } #tree .tleaf .muted { margin-left: 6px; }
   tr.changed td:first-child { box-shadow: inset 3px 0 var(--tool); }
   .actions { padding: 14px 24px; } .pending { border-radius: 12px; }
   .note { border-radius: 10px; }
@@ -80,6 +87,7 @@
     <button data-tab="posts" class="on">Posts</button>
     <button data-tab="tags">Tags</button>
     <button data-tab="order">Order on the site</button>
+    <button data-tab="organise" hidden>Organise</button>
     <button data-tab="check">Check</button>
   </nav>
 </header>
@@ -117,6 +125,10 @@
     <ol class="order" id="oRest"></ol>
   </section>
 
+  <section id="tab-organise" hidden>
+    <p class="muted small">Your material as a tree, for organising only (none of this shows on the site). A post can sit in more than one branch. Set the fields in the editor; "-" means not set yet.</p>
+    <div id="tree"></div>
+  </section>
   <section id="tab-check" hidden><div id="checks"></div></section>
 </main>
 
@@ -211,7 +223,7 @@ async function load() {
   posts = found.map(e => {
     const s = texts[e.path] != null && split(texts[e.path]); if (!s) return null;
     const date = getField(s.fm, 'date') || getField(s.fm, 'visit_date') || '';
-    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, home: !(getField(s.fm, 'home') === 'false' || getField(s.fm, 'home') === false), body: s.body };
+    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), fm: s.fm, draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, home: !(getField(s.fm, 'home') === 'false' || getField(s.fm, 'home') === false), body: s.body };
     p.photos = (p.body.match(/!\[/g) || []).length + (s.fm.match(/^\s*- image:/gm) || []).length; return p;
   }).filter(Boolean).sort((a, b) => (S.dates === false ? 0 : b.date.localeCompare(a.date)) || (a.title || a.slug).localeCompare(b.title || b.slug));
   order = {};
@@ -341,7 +353,28 @@ function render() {
   const n = [...ops.values()].filter(l => l.length).length;
   $('pending').classList.toggle('show', n > 0 || orderDirty);
   $('pendList').innerHTML = [...ops].filter(([, l]) => l.length).map(([s, l]) => `<li>${esc(nameOf(posts.find(p => p.id === s) || { slug: s }))}: ${l.map(o => esc(words[o.t](o.v))).join(', ')}</li>`).join('') + (orderDirty ? '<li>Order on the site changed</li>' : '');
-  renderOrder(); renderChecks();
+  renderOrder(); renderChecks(); renderTree();
+}
+/* Organise: a tree of the material by the levels in settings.js (organise.levels), e.g. discipline > genre > client.
+   Each level: { field, label, names: { value: 'Shown name' }, only: [values to use] }. Posts go under every value they have. */
+function renderTree() {
+  const O = S.organise; if (!O || !$('tree')) return;
+  const vals = (p, L) => {
+    let v = L.field === 'projects' ? p.projects : L.field === 'tags' ? p.tags : getField(p.fm, L.field);
+    v = Array.isArray(v) ? v : asList(v);
+    if (L.only) v = v.filter(x => L.only.includes(x));
+    return v.length ? v : ['-'];
+  };
+  const name = (L, v) => v === '-' ? '-' : (L.names && L.names[v]) || v;
+  const order = (L, a, b) => a === '-' ? 1 : b === '-' ? -1 : L.only ? L.only.indexOf(a) - L.only.indexOf(b) : String(name(L, a)).localeCompare(String(name(L, b)));
+  const build = (list, depth) => {
+    if (depth === O.levels.length) return '<ul class="tleaf">' + list.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(p => `<li><a href="${editUrl(p)}" target="_blank" rel="noopener">${esc(nameOf(p))}</a>${p.draft ? ' <span class="chip hid">hidden</span>' : ''}${S.homeSwitch && !p.home ? ' <span class="chip hid">off the homepage</span>' : ''} <a class="muted small" href="${viewUrl(p)}" target="_blank" rel="noopener">View</a></li>`).join('') + '</ul>';
+    const L = O.levels[depth], groups = new Map();
+    for (const p of list) for (const v of vals(p, L)) (groups.get(v) || groups.set(v, []).get(v)).push(p);
+    if (groups.size === 1 && groups.has('-')) return build(list, depth + 1);   // nothing set at this level here: skip it
+    return [...groups.keys()].sort((a, b) => order(L, a, b)).map(v => `<details class="tl${depth}"${depth === 0 ? ' open' : ''}><summary>${esc(name(L, v))} <span class="muted small">${groups.get(v).length}</span></summary>${build(groups.get(v), depth + 1)}</details>`).join('');
+  };
+  $('tree').innerHTML = build(posts.map(view), 0);
 }
 function renderOrder() {
   const key = $('oKey').value || 'home';
@@ -410,6 +443,7 @@ addEventListener('beforeunload', e => { if ([...ops.values()].some(l => l.length
 if (!G) { $('fProject').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.gcol{display:none!important}</style>'); }
 if (!TAGS) { $('fTag').hidden = true; document.querySelector('[data-tab=tags]').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.tcol{display:none!important}</style>'); }
 if (!ORDER) document.querySelector('[data-tab=order]').hidden = true;
+if (S.organise) document.querySelector('[data-tab=organise]').hidden = false;
 if (S.dates === false) document.head.insertAdjacentHTML('beforeend', '<style>.dcol{display:none!important}</style>');
 if (S.homeSwitch) $('homeBtns').hidden = false; else $('fHidden').querySelector('[value=offhome]').remove();
 if (!REPO) note('This site has no settings.js for Posts yet (see hugo-site-kit docs/backend.md).', true);

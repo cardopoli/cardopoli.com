@@ -2,6 +2,8 @@
 title: "DALSTON DRINKS"
 date: 2026-01-12T17:30:00
 projects: ["commissions", "ecom", "still-life"]
+discipline: ["photography"]
+client: "Dalston's"
 tags: ["commissions", "still life", "ecom", "dalston drinks"]
 cover: "01.gif"
 tumblr_id: "805557034757095424"

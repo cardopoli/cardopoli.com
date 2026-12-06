@@ -2,6 +2,8 @@
 title: "BARBICAN"
 date: 2026-01-09T21:29:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "Barbican"
 tags: ["commissions", "barbican", "still life"]
 cover: "01.gif"
 tumblr_id: "805300269735886848"

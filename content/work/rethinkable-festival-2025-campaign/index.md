@@ -2,6 +2,8 @@
 title: "RETHINKABLE FESTIVAL 2025 - CAMPAIGN"
 date: 2025-01-01T14:31:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "ReThinkable"
 tags: ["creative direction", "social media", "marketing campaign", "communication", "Youtube", "rethinkable festival"]
 cover: "01.png"
 tumblr_id: "808807229937664001"

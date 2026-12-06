@@ -2,6 +2,8 @@
 title: "THIS WAS TOMORROW - FILM"
 date: 2025-01-01T17:16:00
 projects: ["personal"]
+discipline: ["motion"]
+client: "This Was Tomorrow"
 tags: ["personal", "this was tomorrow", "Youtube"]
 cover: "01.jpg"
 tumblr_id: "805556155887812609"

@@ -2,6 +2,8 @@
 title: "BLACKHORSE LANE ATELIERS"
 date: 2026-01-09T22:27:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "Blackhorse Lane Ateliers"
 tags: ["commissions", "blackhorse road", "still life", "ecom", "blackhorse lane atelier"]
 cover: "01.jpg"
 tumblr_id: "805303907634085888"

@@ -2,6 +2,8 @@
 title: "RE THINKABLE FESTIVAL"
 date: 2026-02-01T16:57:00
 projects: ["creative-direction"]
+discipline: ["creative-direction"]
+client: "ReThinkable"
 tags: ["creative direction", "Rethinkable Festival", "Pixxelpoint", "community", "transformative economies"]
 cover: "01.jpg"
 tumblr_id: "808725804327567360"

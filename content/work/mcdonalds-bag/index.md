@@ -2,6 +2,8 @@
 title: "MCDONALD'S BAG"
 date: 2025-01-01T13:52:00
 projects: ["personal"]
+discipline: ["motion"]
+client: "Personal"
 tags: ["personal"]
 cover: "01.gif"
 tumblr_id: "805271488555040768"

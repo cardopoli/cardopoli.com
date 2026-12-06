@@ -2,6 +2,8 @@
 title: "PURE REASON REVOLUTION"
 date: 2026-08-04T18:07:00
 projects: ["commissions", "people"]
+discipline: ["photography"]
+client: "Pure Reason Revolution"
 tags: ["people", "commissions", "pure reason revolution"]
 cover: "01.jpg"
 tumblr_id: "824037356690702336"

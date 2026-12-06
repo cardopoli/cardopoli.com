@@ -2,6 +2,8 @@
 title: "FABRIC - BUBBLES"
 date: 2026-01-13T12:50:00
 projects: ["commissions", "still-life"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "still life", "fabric", "bubbles"]
 cover: "01.jpg"
 tumblr_id: "805629979565146112"

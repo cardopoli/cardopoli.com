@@ -2,6 +2,8 @@
 title: "FABRIC RECORDS"
 date: 2026-01-09T19:22:00
 projects: ["commissions"]
+discipline: ["photography"]
+client: "fabric"
 tags: ["commissions", "fabric records"]
 cover: "01.jpg"
 tumblr_id: "805292238003372032"
