@@ -4,6 +4,8 @@ date: 2026-01-13T12:37:00
 projects: ["commissions", "still-life"]
 discipline: ["photography"]
 client: "Afterlife"
+credits:
+  - { role: "Year", name: "2022", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2022/Afterlife" }
 tags: ["still life", "commissions", "afterlife", "anyma", "life & death", "plusyes"]
 cover: "01.jpg"
 tumblr_id: "805629155723067393"

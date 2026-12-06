@@ -4,6 +4,8 @@ date: 2026-08-04T17:48:00
 projects: ["people"]
 discipline: ["photography"]
 client: "Personal"
+credits:
+  - { role: "Year", name: "2018", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2018/Ebe" }
 tags: ["people", "Ebe Oke"]
 cover: "01.jpg"
 tumblr_id: "824036143507128320"

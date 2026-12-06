@@ -4,6 +4,8 @@ date: 2026-08-04T21:14:00
 projects: ["commissions", "people"]
 discipline: ["photography"]
 client: "Lauwd"
+credits:
+  - { role: "Year", name: "2020", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2020/LAUWD" }
 tags: ["people", "commissions", "lauwd", "london", "peckham"]
 cover: "01.jpg"
 tumblr_id: "824049135357460480"

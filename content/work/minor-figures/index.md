@@ -4,6 +4,8 @@ date: 2026-01-09T20:24:00
 projects: ["commissions", "still-life"]
 discipline: ["photography"]
 client: "Minor Figures"
+credits:
+  - { role: "Year", name: "2019 and 2020", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2019/Minor Figures_Jpegs, 2020/2020_MINOF FIGURES_YELLOW" }
 tags: ["commissions", "minor figures", "still life"]
 cover: "01.jpg"
 tumblr_id: "805296178643238912"

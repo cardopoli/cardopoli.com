@@ -4,6 +4,8 @@ date: 2026-01-09T22:27:00
 projects: ["commissions", "still-life"]
 discipline: ["photography"]
 client: "Blackhorse Lane Ateliers"
+credits:
+  - { role: "Year", name: "2019 and 2024", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2019/BLA, 2024/Blackhorse Lane Ateliers" }
 tags: ["commissions", "blackhorse road", "still life", "ecom", "blackhorse lane atelier"]
 cover: "01.jpg"
 tumblr_id: "805303907634085888"

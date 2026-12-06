@@ -4,6 +4,8 @@ date: 2026-08-04T17:50:00
 projects: ["commissions", "people"]
 discipline: ["photography"]
 client: "Avant Arte"
+credits:
+  - { role: "Year", name: "23 May 2018", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2018/Anat Arte_Elliot_Dodd_23_05_18" }
 tags: ["people", "elliot dodd", "avant arte", "london", "commissions"]
 cover: "01.jpg"
 tumblr_id: "824036284175646720"

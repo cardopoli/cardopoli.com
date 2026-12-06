@@ -5,6 +5,7 @@ projects: ["commissions", "people"]
 discipline: ["photography"]
 client: "Sony Music"
 credits:
+  - { role: "Year", name: "Dec 2019", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2019/Pure Reason Revolution_HI RES" }
   - { role: "Client", name: "Sony Music", source: "Enrico, 6 Dec 2026" }
   - { role: "Contact", name: "Chloe Alper (band)", source: "Email 'Pure Reason Revolution - photo selects', Dec 2019" }
 tags: ["people", "commissions", "pure reason revolution"]

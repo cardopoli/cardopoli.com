@@ -4,6 +4,8 @@ date: 2026-08-04T18:04:00
 projects: ["commissions", "people"]
 discipline: ["photography"]
 client: "Avant Arte"
+credits:
+  - { role: "Year", name: "5 Jul 2018", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2018/Avant Arte_Henry Hudson_050718" }
 tags: ["people", "commissions", "henry hudson", "avant arte"]
 cover: "01.jpg"
 tumblr_id: "824037159014170624"

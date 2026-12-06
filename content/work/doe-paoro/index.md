@@ -5,6 +5,7 @@ projects: ["commissions", "people"]
 discipline: ["photography"]
 client: "Doe Paoro"
 credits:
+  - { role: "Year", name: "2018", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2018/ISABELLLAHHH & DOE PAORO" }
   - { role: "Client", name: "Doe Paoro", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
   - { role: "Use", name: "Album artwork (photo chosen Jun 2018; album not checked)", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
 tags: ["people", "doe paoro"]

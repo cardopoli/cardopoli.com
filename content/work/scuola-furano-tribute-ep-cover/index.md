@@ -5,6 +5,8 @@ projects: ["commissions", "still-life"]
 discipline: ["photography"]
 columns: "slide"
 client: "Scuola Furano"
+credits:
+  - { role: "Year", name: "2018", source: "Dropbox /00_Images/00_Photos/COMMISSIONS/2018/BORUT JPEG" }
 tags: ["commissions", "still life"]
 cover: "01.jpg"
 tumblr_id: "805295742604525568"
