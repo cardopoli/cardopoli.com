@@ -10,7 +10,7 @@ title = "Cardopoli"
 disableKinds = ["taxonomy", "term"]
 
 [params]
-  description = "Cardopoli."
+  description = "Enrico Policardo, photographer and art director, London / Europe."   # his words, from the Info page
   publisher = "Cardopoli"
   section_label = "Work"        # what the main section is called in links (Work, Catalogue, Projects...)
   more_label = "More"           # heading for the related entries under each entry

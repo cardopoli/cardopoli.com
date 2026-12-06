@@ -3,13 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
-  {{- $desc := site.Params.description -}}{{- with .Params.description }}{{- $desc = . -}}{{- end }}
+  <title>{{ if .IsHome }}{{ site.Title }} · Enrico Policardo, photographer and art director{{ else }}{{ .Title }} · Enrico Policardo{{ end }}</title>
+  {{- $desc := site.Params.description -}}
+  {{- /* a post without its own description: the cover photo's alt text + who made it (facts only) */ -}}
+  {{- if and (eq .Section "work") .IsPage (not .Params.description) }}{{- $pg := . }}{{ $alt := "" }}{{ with .Params.cover }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}{{ if not $alt }}{{ with findRESubmatch `!\[([^\]]+)\]\(` $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}{{ $desc = printf "%s. %s" (cond (ne $alt "") $alt .Title) site.Params.description }}{{ end }}
+  {{- with .Params.description }}{{- $desc = . -}}{{- end }}
   <meta name="description" content="{{ $desc }}">
   <link rel="canonical" href="{{ .Permalink }}">
   {{- if .Params.noindex }}<meta name="robots" content="noindex">{{ end }}
   <meta property="og:site_name" content="{{ site.Title }}">
   <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  <meta property="og:locale" content="en_GB">
+  {{- /* structured data: who Enrico is, and each post as his work (for search results) */ -}}
+  {{- $person := dict "@type" "Person" "name" "Enrico Policardo" "jobTitle" "Photographer and Art Director" "url" site.BaseURL "email" "mailto:info@cardopoli.com" "address" (dict "@type" "PostalAddress" "addressLocality" "London" "addressCountry" "GB") "sameAs" (slice "https://enricopolicardo.com/" "https://www.instagram.com/cardopoli/" "https://www.linkedin.com/in/enricopolicardo/") -}}
+  {{- if .IsHome }}
+  <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice (merge $person (dict "@id" (print site.BaseURL "#enrico"))) (dict "@type" "WebSite" "name" site.Title "url" site.BaseURL "author" (dict "@id" (print site.BaseURL "#enrico")))) | jsonify | safeJS }}</script>
+  {{- else if and .IsPage (eq .Section "work") }}
+  {{- $ld := dict "@context" "https://schema.org" "@type" "CreativeWork" "name" .Title "url" .Permalink "description" $desc "creator" $person "inLanguage" "en-GB" -}}
+  {{- with partial "cover.html" (dict "page" . "width" 1200) }}{{ $ld = merge $ld (dict "image" .Permalink) }}{{ end }}
+  {{- $kw := slice }}{{ range (.Params.discipline | default slice) }}{{ $kw = $kw | append (humanize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ if in (slice "still-life" "people" "ecom") . }}{{ $kw = $kw | append (humanize .) }}{{ end }}{{ end }}
+  {{- with $kw }}{{ $ld = merge $ld (dict "keywords" (delimit . ", ")) }}{{ end }}
+  <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- end }}
   <meta property="og:description" content="{{ $desc }}">
   <meta property="og:url" content="{{ .Permalink }}">
   {{- with partial "cover.html" (dict "page" . "width" 1200) }}<meta property="og:image" content="{{ .Permalink }}"><meta name="twitter:card" content="summary_large_image">{{ end }}

@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /manage/
+
+Sitemap: https://cardopoli.com/sitemap.xml
