@@ -25,10 +25,10 @@ const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wr
 function menu(path,pill=false) {
   const p=path.split('/').filter(Boolean);
   const sheet=p[0]==='studio'&&p[1]==='sheet';
-  const now=sheet?'sheet':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
+  const now=sheet?'posts':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
   const a=(href,label,key)=>'<a href="'+href+'"'+(now===key?' class="here" aria-current="page"':'')+(pill?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
   const group=(label,items)=>'<span class="cp-navgroup"><span class="cp-navlabel">'+label+'</span>'+items+'</span>';
-  return a('/manage/','Overview','overview')+group('Content',a('/studio/sheet','Contact sheet','sheet')+a('/admin/manage/','Posts','posts'))+group('Business',a('/studio/links','Clients','clients'))+group('Website',(pill?'':a('/admin/','Admin','admin'))+a('/tools/studio.html','Tools','tools'))+'<span class="sp"></span>'+a('/manage/#workflow','Help','help')+a('/','Website','public');
+  return a('/manage/','Overview','overview')+group('Content',a('/admin/manage/','Posts','posts'))+group('Business',a('/studio/links','Clients','clients'))+group('Website',(pill?'':a('/admin/','Admin','admin'))+a('/tools/studio.html','Tools','tools'))+'<span class="sp"></span>'+a('/manage/#workflow','Help','help')+a('/','Website','public');
 }
 const GROUP_CSS='#cp-owner .cp-navgroup,#cp-float .cp-navgroup{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;border-left:1px solid #444;padding-left:8px}#cp-owner .cp-navlabel,#cp-float .cp-navlabel{color:#bcbcbc;font:10px/1.2 monospace;text-transform:uppercase}#cp-float{max-width:calc(100vw - 24px);flex-wrap:wrap;box-sizing:border-box}';
 export function bar(pathname) {
@@ -43,9 +43,9 @@ export async function withBar(response, request, env) {
   if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
   const path = new URL(request.url).pathname;
   // which tool this is (for its colour); client pages and forms have none
-  const tool = /^\/studio\/sheet\/?$/.test(path) ? 'sheet' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
+  const tool = /^\/studio\/sheet\/?$/.test(path) ? 'posts' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
-  const out = new HTMLRewriter().on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); if (admin) el.append(floatBar(), { html: true }); else el.prepend(bar(path), { html: true }); } }).transform(response);
+  const out = new HTMLRewriter().on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); if (admin) el.append(floatBar(), { html: true }); else el.prepend(bar(path), { html: true }); if (tool === 'posts' && !/^\/studio\/sheet/.test(path)) el.setAttribute('data-owner', 'true'); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));
   r.headers.set('cache-control', 'no-store');
