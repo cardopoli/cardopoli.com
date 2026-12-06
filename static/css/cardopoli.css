@@ -324,3 +324,15 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-post .cp-side .cp-lede { order: 3; }
 .cp-post .cp-side .cp-meta { order: 4; flex-basis: 100%; }
 .cp-post .cp-side .cp-meta:empty { display: none; }
+
+/* Project details: below the metadata, not on top of its controls. */
+.cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body {
+  top: var(--cp-panel-top, 160px); padding: 18px 36px 36px var(--cp-edge);
+}
+.cp-post.has-text .cp-side .cp-unpin, .cp-post.has-text .cp-side:not(.away) .cp-unpin {
+  position: sticky; top: 0; left: auto; display: block; margin: 0 0 14px; padding: 8px 0;
+}
+.cp-post.has-text .cp-side.open .cp-lede { visibility: visible; }
+@media (max-width: 640px) {
+  .cp-post.has-text .cp-side .cp-body, .cp-post.has-text .cp-side:is(:hover, :focus-within) .cp-body { padding-right: var(--cp-edge); }
+}
