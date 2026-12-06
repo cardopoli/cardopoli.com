@@ -39,6 +39,7 @@ export function page(title, body, extraHead = '') {
   return new Response(`<!doctype html><html lang="en-gb"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>${esc(title)} · cardopoli</title>
+<link rel="icon" href="/favicon-backend.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/cardopoli.css">${extraHead}<link rel="stylesheet" href="/css/backend.css">

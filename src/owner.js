@@ -45,9 +45,9 @@ export async function withBar(response, request, env) {
   // which tool this is (for its colour); client pages and forms have none
   const tool = /^\/studio\/sheet\/?$/.test(path) ? 'posts' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
-  const backendIcon = /^\/studio\/(?:links|sheet)(?:\/|$)/.test(path);
+  const backendIcon = /^\/studio(?:\/|$)/.test(path);
   const rewriter = new HTMLRewriter();
-  if (backendIcon) rewriter.on('link[rel~="icon"]', {element(el){el.remove();}}).on('head', {element(el){el.append('<link rel="icon" href="/favicon-backend.svg?v=1" type="image/svg+xml">',{html:true});}});
+  if (backendIcon) rewriter.on('link[rel~="icon"]', {element(el){el.remove();}}).on('head', {element(el){el.append('<link rel="icon" href="/favicon-backend.svg?v=2" type="image/svg+xml">',{html:true});}});
   const out = rewriter.on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); if (admin) el.append(floatBar(), { html: true }); else el.prepend(bar(path), { html: true }); if (tool === 'posts' && !/^\/studio\/sheet/.test(path)) el.setAttribute('data-owner', 'true'); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));

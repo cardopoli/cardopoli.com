@@ -19,3 +19,7 @@ Added a site-specific pink/yellow dithered C SVG for Admin, Posts, Overview, Too
 ## 6 December 2026 - Single project description
 
 Removed automatically generated first-paragraph caption from the shared work template. The original linked body is the sole project description, displayed only on deliberate INFO activation, and hidden on close. Removed obsolete lede CSS and guarded optional header measurement. Titles, explicit subtitles, filters, gallery, video and All work navigation preserved. Embedded script syntax checked; live layout pending. Site-originated UX lesson: do not render derived summaries alongside the same full content unless explicitly intended.
+
+## 6 December 2026 - Studio favicon coverage
+
+Extended the existing backend favicon to all owner-viewed /studio/ HTML routes, not only links and sheet. Added the same icon directly to the shared client/project studio HTML renderer, including the project access screen and client-facing project pages. Authentication and public portfolio favicon unchanged. Cache-busting version 2 on studio routes. Source syntax checked; live deployment and browser tab display pending.
