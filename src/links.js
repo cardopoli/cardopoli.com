@@ -7,7 +7,7 @@
 import { page, esc } from './studio.js';
 import { hash, isOwner, ownerCookie } from './owner.js';
 import { passcode } from './gate.js';
-import { settings, projects, listAll, api, writeText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
+import { settings, projects, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
@@ -42,9 +42,34 @@ export async function links(request, env, url) {
     const c = bySlug((url.searchParams.get('c') || '').toLowerCase());
     if (!c) return json({ error: 'No such client' }, 404);
     const { code, set: codeSet } = await clientCode(env, c);
-    const list = projects(await listAll(env, c.path_display) || [], set.kinds).reverse();
-    return json({ code, codeSet, passcode: await passcode(env, clientSlug(c.name)), dropbox: dbxLink(c.path_display), projects: list.map(p => ({
-      folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path) })) });
+    const entries = await listAll(env, c.path_display);
+    if (!entries) return json({ error: 'Could not read client folder' }, 502);
+    const list = projects(entries, set.kinds).reverse();
+    const profile = documents(entries, 'profile');
+    const rows = await Promise.all(list.map(async p => ({
+      folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
+      briefs: documents(await listAll(env, p.path), 'brief')
+    })));
+    return json({ code, codeSet, passcode: await passcode(env, clientSlug(c.name)), dropbox: dbxLink(c.path_display), profile, projects: rows });
+  }
+
+  // Owner-only preview: resolve the document from actual Dropbox entries.
+  if (doing === 'document' && request.method === 'GET') {
+    const c = bySlug(url.searchParams.get('c') || '');
+    if (!c) return json({error:'No such client'}, 404);
+    const project = url.searchParams.get('p');
+    const entries = await listAll(env, c.path_display);
+    if (!entries) return json({error:'Could not read client folder'}, 502);
+    const p = project ? projects(entries, set.kinds).find(x => x.slug === project) : null;
+    if (project && !p) return json({error:'No such project'}, 404);
+    const folder = p ? p.path : c.path_display;
+    const docs = documents(p ? await listAll(env, folder) : entries, p ? 'brief' : 'profile');
+    if (docs === null) return json({error:'Could not read document list'}, 502);
+    const name = url.searchParams.get('name');
+    if (!docs.some(d => d.name === name)) return json({error:'Document not found'}, 404);
+    const text = await readText(env, folder + '/' + name);
+    if (text === null) return json({error:'Could not read document'}, 502);
+    return json({text});
   }
 
   // ---- set a client's code
@@ -103,6 +128,14 @@ export async function links(request, env, url) {
   };
   return page('Clients', `<div id="app"></div>${GUIDE}
     <script>window.LK=${JSON.stringify(data).replace(/</g, '\\u003c')};</script><script>${SCRIPT}</script>`, STYLE);
+}
+
+// Current file and dated submissions; null means Dropbox could not be read.
+function documents(entries, type) {
+  if (!entries) return null;
+  return entries.filter(e => e['.tag'] === 'file' && (e.name === type + '.md' || (e.name.startsWith(type + '-') && e.name.endsWith('.md'))))
+    .map(e => ({name:e.name, modified:e.server_modified || ''}))
+    .sort((a,b) => (type === 'profile' ? Number(b.name === 'profile.md') - Number(a.name === 'profile.md') : 0) || b.modified.localeCompare(a.modified) || b.name.localeCompare(a.name));
 }
 
 // another client already using this code? (reads each code.txt; only when saving a code)
@@ -174,6 +207,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:500 11px/1 var(--cp-font);margin-right:8px;vertical-align:1px}
 .how .n{margin:1px 0 0}.n.inv{background:#fff;color:var(--ink)}
 @media(max-width:640px){.how{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
+.doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--soft);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
 </style>`;
 
 const SCRIPT = `(()=>{const L=LK,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
@@ -186,6 +220,19 @@ const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=t;b.classList.remove('done')},1500)})}
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
 // one shareable page: name, address, View / Copy link / Copy message
+function documentPanel(label,docs,c,project,formPath){
+  const status=docs===null?'Could not check Dropbox':docs.length?'Submitted':'Not filled';
+  const options=(docs||[]).map(d=>'<option value="'+h(d.name)+'">'+h(d.name+(d.modified?' · '+d.modified.slice(0,10):''))+'</option>').join('');
+  return '<section class="doc-panel"><div class="doc-top"><div><b>'+h(label)+'</b><small>'+h(status)+'</small></div>'
+    +(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View answers</button>':'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Fill form</a>')+'</div>'
+    +(options?'<div class="doc-content" hidden><label>Submission <select class="f doc-select">'+options+'</select></label><pre class="doc-text" data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Fill a new form</a></div>':'')+'</section>';
+}
+async function loadDocument(panel){
+  const out=$('.doc-text',panel), select=$('.doc-select',panel);out.textContent='Loading…';
+  try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const r=await fetch('/studio/links?'+q);const data=await r.json();out.textContent=data.error||data.text||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View answers':'Close answers';if(!content.hidden)loadDocument(panel)});
+document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
 function line(label,hint,path,kind,c,project,step){const link=L.origin+path,pc=(c.r&&c.r.passcode)||'',t=L.msg[kind]||'{link}';
   // the passcode goes in every message: where {passcode} is in the wording, otherwise on its own line at the end
   const text=fill(t.includes('{passcode}')||!pc?t:t+'\\n\\nPasscode: {passcode}',{name:first(c.name),link,project:project||'',passcode:pc});
@@ -213,7 +260,7 @@ function home(){document.title='Clients · cardopoli';
     :'<div class="row"><span class="who"><b>'+h(c.name)+'</b><small>Rename this folder in Dropbox: letters, numbers, spaces and hyphens only</small></span></div>').join('');
   const leads=L.leads.map((l,i)=>'<div class="row"><span class="who"><b>'+h(l.who)+'</b><small>'+h([l.biz,l.form&&('form: '+l.form),l.day].filter(Boolean).join(' · '))+'</small></span><button class="btn small" data-lead="'+i+'"><span class="n">2</span>Make client</button></div>').join('');
   app.innerHTML='<div class="top"><div><h1>Clients</h1><p class="sub">'+L.clients.length+' client'+(L.clients.length===1?'':'s')+'</p></div><div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="nc">+ New client</button></div></div>'
-   +HOW+'<div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
+   + '<details class="share-doc"><summary>How it works</summary>'+HOW+'</details><div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
    +'<h2 class="sec">New leads <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></h2>'
    +(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new leads.</p>');
@@ -244,11 +291,11 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   o+='<h2 class="sec">Client pages</h2><div class="card">'
    +line('Projects page','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
-   +line('Profile form','Who they are, their taste. Send once per client',base+'/profile','profile',c,'',3)+'</div>';
+   +documentPanel('Client profile',r.profile,c,'',base+'/profile')+'<details class="share-doc"><summary>Send profile form</summary>'+line('Profile form','Send once per client',base+'/profile','profile',c,'',3)+'</details></div>';
   o+='<h2 class="sec">Projects '+(r.codeSet?'<button class="btn small primary" id="np"><span class="n inv">4</span>+ New project</button>':'')+'</h2><div id="npp"></div>';
   o+=r.projects.length?r.projects.map(p=>'<div class="card"><h3>'+h(p.title)+'</h3><div class="meta"><span class="badge">'+h(p.folder)+'</span><span>'+h(p.when)+'</span>'
      +'<button class="btn small" data-copy="'+h(p.folder)+'">Copy number</button><a class="btn small" href="'+h(p.dropbox)+'" target="_blank" rel="noopener"><span class="n">6</span>Open in Dropbox ↗</a></div>'
-     +line('Brief','What this job is. Optional',base+'/'+p.slug+'/brief','brief',c,p.title,5)
+     +documentPanel('Project brief',p.briefs,c,p.slug,base+'/'+p.slug+'/brief')+'<details class="share-doc"><summary>Send brief form</summary>'+line('Brief','Optional',base+'/'+p.slug+'/brief','brief',c,p.title,5)+'</details>'
      +line('Deliverables','Here are your files: whatever is in this project\\'s deliverables folder',base+'/'+p.slug,'deliverables',c,p.title,7)+'</div>').join('')
    :'<p class="empty">No projects yet.'+(r.codeSet?' Press + New project.':' Give them a code first.')+'</p>';
   app.innerHTML=o;
