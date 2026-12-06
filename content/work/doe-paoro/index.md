@@ -4,6 +4,9 @@ date: 2026-08-04T17:37:00
 projects: ["people"]
 discipline: ["photography"]
 client: "Personal"
+credits:
+  - { role: "Client", name: "Doe Paoro", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
+  - { role: "Use", name: "Album artwork (photo chosen Jun 2018; album not checked)", source: "Email from Sonia Kreitzer, 2 Jun 2018" }
 tags: ["people", "doe paoro"]
 cover: "01.jpg"
 tumblr_id: "824035476136755200"

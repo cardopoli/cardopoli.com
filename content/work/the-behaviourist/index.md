@@ -4,6 +4,9 @@ date: 2026-08-04T17:30:00
 projects: ["people"]
 discipline: ["photography"]
 client: "Personal"
+credits:
+  - { role: "Publication", name: "The Ransom Note - Behaviourist series (editor Alasdair King)", source: "Email thread 'Behaviourist Piece', 11 Jun 2018" }
+  - { role: "Commission", name: "Corsica Studios - club night shoot, 5 Oct 2018 (booked by Matt Wickings)", source: "Email thread 'The Behaviourist at Corsica Studios', Sep-Oct 2018" }
 tags: ["people", "thebehaviourist"]
 cover: "01.jpg"
 tumblr_id: "824034994005639168"
