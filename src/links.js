@@ -146,9 +146,9 @@ async function taken(env, others, code) {
 
 const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn" data-close>Close</button></div>
 <h3>New client</h3><ol>
-<li>An enquiry arrives under <b>New leads</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox).</li>
+<li>An enquiry arrives under <b>Enquiries</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox).</li>
 <li>Press <b>Make client</b> next to it, or <b>+ New client</b>. Give the full name and a short code (3-4 letters; it goes on project numbers and invoices).</li>
-<li>On the client page, next to <b>Profile form</b>: <b>Copy message</b> and send it. Their answers arrive in their folder as profile.md.</li></ol>
+<li>On the client page, next to <b>Client profile</b>: <b>Copy message</b> and send it. Their answers arrive in their folder as profile.md.</li></ol>
 <h3>New project</h3><ol>
 <li>Client page › <b>+ New project</b>: kind of work, a name if you like, the month › <b>Create project</b>.</li>
 <li>The folder appears in Dropbox with deliverables and working inside. Its name is the project number: <b>Copy number</b> for the invoice.</li>
@@ -157,7 +157,7 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <li><b>Open in Dropbox</b> › put finished files in the project's <b>deliverables</b> folder. Each subfolder (Photos, Video, Selects…) becomes a section; loose files show first as Files.</li>
 <li>Next to <b>Deliverables</b>: <b>View</b> to check, then <b>Copy message</b> and send. Adding or removing files later updates the page by itself.</li></ol>
 <h3>Good to know</h3><ul>
-<li>Two bookmarks: this page, and <b>Website admin</b> (/admin/), where Settings › Client links holds the message wording and kinds of work.</li>
+<li>Two bookmarks: this page, and <b>Admin</b> (/admin/), where Settings › Client links holds the message wording and kinds of work.</li>
 <li>Clients only see their own pages. The black bar at the top is only shown to you.</li>
 <li>Don't rename a project folder after sending its links: the address comes from the folder name.</li></ul>
 </dialog>`;
@@ -243,10 +243,10 @@ function line(label,hint,path,kind,c,project,step){const link=L.origin+path,pc=(
 
 // ---------- How it works (always on the Clients page; the numbers match the buttons on each client's page)
 const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
- +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>New leads</b> below.</span></li>'
+ +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>Enquiries</b> below.</span></li>'
  +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
- +'<li><span class="n">3</span><span>Send the <b>Profile form</b> (Copy message). They fill it in once: who they are, their taste.</span></li></ol>'
- +'<p class="keep">Their own page, to keep: <b>Projects page</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every Copy message already includes it).</p></div>'
+ +'<li><span class="n">3</span><span>Send the <b>Client profile</b> (Copy message). They fill it in once: who they are, their taste.</span></li></ol>'
+ +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every Copy message already includes it).</p></div>'
  +'<div><h2>Every new job</h2><ol start="4">'
  +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
  +'<li><span class="n">5</span><span>Send the <b>Brief</b> (optional, skip it if you have talked it through).</span></li>'
@@ -262,7 +262,7 @@ function home(){document.title='Clients · cardopoli';
   app.innerHTML='<div class="top"><div><h1>Clients</h1><p class="sub">'+L.clients.length+' client'+(L.clients.length===1?'':'s')+'</p></div><div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="nc">+ New client</button></div></div>'
    + '<details class="share-doc"><summary>How it works</summary>'+HOW+'</details><div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
-   +'<h2 class="sec">New leads <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></h2>'
+   +'<h2 class="sec">Enquiries <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></h2>'
    +(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new leads.</p>');
   $('.search').oninput=e=>{const q=e.target.value.toLowerCase().trim();$$('#cl .row').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))};
   $('#nc').onclick=()=>newClient();$$('[data-lead]').forEach(b=>b.onclick=()=>newClient(L.leads[b.dataset.lead]))}
@@ -290,8 +290,8 @@ async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home
    +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="em">Email everything</button></div></div><div id="emp"></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   o+='<h2 class="sec">Client pages</h2><div class="card">'
-   +line('Projects page','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
-   +documentPanel('Client profile',r.profile,c,'',base+'/profile')+'<details class="share-doc"><summary>Send profile form</summary>'+line('Profile form','Send once per client',base+'/profile','profile',c,'',3)+'</details></div>';
+   +line('Client portal','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
+   +documentPanel('Client profile',r.profile,c,'',base+'/profile')+'<details class="share-doc"><summary>Send profile form</summary>'+line('Client profile','Send once per client',base+'/profile','profile',c,'',3)+'</details></div>';
   o+='<h2 class="sec">Projects '+(r.codeSet?'<button class="btn small primary" id="np"><span class="n inv">4</span>+ New project</button>':'')+'</h2><div id="npp"></div>';
   o+=r.projects.length?r.projects.map(p=>'<div class="card"><h3>'+h(p.title)+'</h3><div class="meta"><span class="badge">'+h(p.folder)+'</span><span>'+h(p.when)+'</span>'
      +'<button class="btn small" data-copy="'+h(p.folder)+'">Copy number</button><a class="btn small" href="'+h(p.dropbox)+'" target="_blank" rel="noopener"><span class="n">6</span>Open in Dropbox ↗</a></div>'
