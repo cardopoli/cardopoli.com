@@ -34,6 +34,16 @@
   </div>
 </article>
 <script>
+  // each video: framed to fit the screen, with a big play button until it starts
+  document.querySelectorAll('.cp-media video').forEach(v => {
+    const w = document.createElement('div'); w.className = 'cp-vid'; v.before(w); w.append(v);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-play'; b.setAttribute('aria-label', 'Play video');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
+    b.addEventListener('click', () => v.play()); w.append(b);
+    v.addEventListener('play', () => w.classList.add('playing'));
+  });
+</script>
+<script>
   // the text panel stays put while you scroll the photos, but only if it fits on the screen
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
     const b = s.querySelector('.cp-info');

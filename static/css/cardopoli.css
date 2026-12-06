@@ -236,3 +236,13 @@ body.calm a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .cp-post.has-text .cp-side .cp-body { transition: none; transform: none; } }
 .cp-post:not(.has-text) .cp-side .cp-acts { margin: 0 0 0 auto; }
 .cp-media .clip { margin: 0 0 16px !important; } .cp-media .yt { margin: 0 0 16px !important; }
+
+/* videos fit the screen, controls included, with a clear play button until it starts (6 Dec 2026) */
+.cp-media .cp-vid { position: relative; display: inline-block; max-width: 100%; margin: 0 0 16px; vertical-align: top; }
+.cp-media .cp-vid video { display: block; width: auto !important; max-width: 100%; max-height: calc(100svh - 150px); margin: 0 !important; background: #000; }
+.cp-media .cp-play { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(17,17,17,.72); color: #fff; display: grid; place-items: center; transition: transform .2s var(--cp-ease), background .2s; }
+.cp-media .cp-play:hover { transform: scale(1.06); background: rgba(17,17,17,.9); }
+.cp-media .cp-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.cp-media .cp-play svg { width: 22px; height: 22px; margin-left: 4px; }
+.cp-media .cp-vid.playing .cp-play { display: none; }
