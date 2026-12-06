@@ -19,3 +19,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Fish and herbs arranged on a baking tray - still life artwork for fabric London](03.jpg)
 ![Measuring spoons, honey dipper and sieve on a tray - still life artwork for fabric London](04.jpg)
 ![Red cabbage, aubergine and wooden spoons on a tray - still life artwork for fabric London](05.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).

@@ -21,3 +21,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Bream in a cloud of red smoke - still life artwork for fabric London](05.jpg)
 ![Pile of fish on a dark plate - still life artwork for fabric London](06.jpg)
 ![Gurnard twisting out of white smoke - still life artwork for fabric London](07.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).

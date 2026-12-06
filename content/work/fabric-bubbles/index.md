@@ -19,3 +19,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Bubble with a smoke trail on black - still life artwork for fabric London](03.jpg)
 ![Rows of bubbles with one red bead - still life artwork for fabric London](04.jpg)
 ![Stacked iridescent bubbles - still life artwork for fabric London](05.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).

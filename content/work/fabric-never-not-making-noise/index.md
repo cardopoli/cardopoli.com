@@ -31,3 +31,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Back print of a fabric tee on a Tube escalator - fabric London Never Not Making Noise campaign](15.jpg)
 ![Shaved head from behind in a crowded carriage - fabric London Never Not Making Noise campaign](16.jpg)
 ![Holding a yellow grab handle on the Tube - fabric London Never Not Making Noise campaign](17.jpg)
+
+Never Not Making Noise, for [fabric London](https://www.fabriclondon.com/).

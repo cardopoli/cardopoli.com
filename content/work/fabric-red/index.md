@@ -22,3 +22,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Red and blue ink swirls - still life artwork for fabric London](06.jpg)
 ![Ink cloud falling through turquoise water - still life artwork for fabric London](07.jpg)
 ![Red and black ink splash on white - still life artwork for fabric London](08.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).

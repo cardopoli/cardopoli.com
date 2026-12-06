@@ -23,3 +23,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Crack running through grey cement - still life artwork for fabric London](07.jpg)
 ![Square hollow in red pigment - still life artwork for fabric London](08.jpg)
 ![Pyramid point rising from grey dust - still life artwork for fabric London](09.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).

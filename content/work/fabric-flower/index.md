@@ -19,3 +19,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Wild flowers with paint splashes - still life artwork for fabric London](03.jpg)
 ![Yellow flowers in streaks of blue paint - still life artwork for fabric London](04.jpg)
 ![Lilac wild flowers against blurred brushwork - still life artwork for fabric London](05.jpg)
+
+Still life artwork for [fabric London](https://www.fabriclondon.com/).
