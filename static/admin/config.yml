@@ -56,6 +56,7 @@ collections:
     # group the list by client (pick it from the group menu)
     view_groups:
       - { label: "Client", field: client }
+      - { label: "Project", field: project }
     fields:
       - { name: title, label: Title, widget: string }
       - { name: subtitle, label: Subtitle, widget: string, required: false, hint: "e.g. the client" }
@@ -66,6 +67,7 @@ collections:
       # for organising only (not shown on the site): discipline > genre (the filters above) > client > project
       - { name: discipline, label: Discipline, widget: select, multiple: true, required: false, options: [{ label: Photography, value: photography }, { label: Motion, value: motion }, { label: Creative direction, value: creative-direction }], hint: "For organising only - not shown on the site." }
       - { name: client, label: Client, widget: string, required: false, hint: "For organising only. Same spelling every time (e.g. McWilliam, fabric, Farfetch & Browns); Personal for your own work." }
+      - { name: project, label: Project (internal), widget: string, required: false, hint: "Group posts that belong to one job: type the same name on each (e.g. Billboards, Mallorca). For organising only - not shown on the site. Posts > Organise shows the groups." }
       - { name: tags, label: Tags, widget: list, required: false }
       - name: credits
         label: Credits (internal)

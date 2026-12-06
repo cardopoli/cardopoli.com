@@ -13,5 +13,6 @@ window.POSTS = {
     { field: 'discipline', names: { photography: 'Photography', motion: 'Motion', 'creative-direction': 'Creative direction' }, only: ['photography', 'motion', 'creative-direction'] },
     { field: 'projects', names: { 'still-life': 'Still life', people: 'People', ecom: 'E-com' }, only: ['still-life', 'people', 'ecom'] },
     { field: 'client' },
+  { field: 'project' },
   ] },                     // a portfolio, not an archive: no Date column, posts A-Z                 // Off / On the homepage: off-homepage posts show only under a filter
 };
