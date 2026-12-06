@@ -1,60 +1,21 @@
-/* hugo-site-kit back end: the black bar on every back-end page, and the small pill inside Sveltia (/admin/).
-   Same names, same order, same look on every site. Which tools a site has comes from /backend.json:
-     { "site": "This Was Tomorrow", "tools": ["posts", "design", "overview", "tools"], "clients": false }
-   ("bar": "worker" leaves the bar to the site's worker, which shows it to the owner only - cardopoli.com.)
-   Load it on a back-end page with <script src="/js/backend.js" defer></script> and give the page its tool:
-   <body data-tool="posts">  (clients · posts · design · overview · tools · admin). The colours are in /css/backend.css.
-   If the site's own worker has already put a bar on the page (cardopoli.com, owner-only), this one stays out. */
-(function () {
-  var ALL = [
-    ['clients', '/studio/links', 'Clients'],
-    ['posts', '/admin/manage/', 'Posts'],
-    ['design', '/admin/design/', 'Design'],
-    ['overview', '/manage/', 'Overview'],
-    ['tools', '/tools/studio.html', 'Tools'],
-  ];
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function pick(cfg) {
-    var on = cfg.tools || ['posts', 'overview', 'tools'];
-    return ALL.filter(function (t) { return t[0] === 'clients' ? cfg.clients : on.indexOf(t[0]) >= 0; });
+/* Hugo Site Kit: navigation grouped by activity. Worker-managed sites supply their authenticated navigation. */
+(function(){
+  const defaults={tools:['posts','overview','tools']};
+  const groups=[['Content',[['sheet','/studio/sheet','Contact sheet'],['posts','/admin/manage/','Posts']]],['Business',[['clients','/studio/links','Clients']]],['Website',[['admin','/admin/','Admin'],['design','/admin/design/','Design'],['tools','/tools/studio.html','Tools']]]];
+  const enabled=(c,t)=>t==='sheet'?c.contact_sheet:t==='clients'?c.clients:t==='admin'?true:(c.tools||defaults.tools).includes(t);
+  const here=p=>/^\/studio\/sheet\/?$/.test(p)?'sheet':/^\/studio\//.test(p)?'clients':/^\/admin\/manage(?:\/|$)/.test(p)?'posts':/^\/admin\/design(?:\/|$)/.test(p)?'design':/^\/admin(?:\/|$)/.test(p)?'admin':/^\/manage(?:\/|$)/.test(p)?'overview':/^\/tools\//.test(p)?'tools':'';
+  const a=(href,label,on,pill)=>'<a href="'+href+'"'+(on?' class="here" aria-current="page"':'')+(pill?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
+  function run(c){
+    const now=here(location.pathname),b=document.body,pill=now==='admin',id=pill?'cp-float':'cp-owner';
+    if(c.bar==='worker'||document.getElementById(id))return;
+    if(now&&!b.dataset.tool&&!pill)b.dataset.tool=now;
+    const n=document.createElement('nav');n.id=id;n.setAttribute('aria-label','Back end');
+    n.innerHTML=a('/manage/','Overview',now==='overview',pill)+groups.map(([name,items])=>{
+      const links=items.filter(t=>enabled(c,t[0])&&(!pill||t[0]!=='admin')).map(t=>a(t[1],t[2],t[0]===now,pill)).join('');
+      return links?'<span class="cp-navgroup"><span class="cp-navlabel">'+name+'</span>'+links+'</span>':'';
+    }).join('')+'<span class="sp"></span>'+a('/manage/#workflow','Help',false,pill)+a('/','Website',false,pill);
+    pill?b.appendChild(n):b.prepend(n);
   }
-  function here(path) {
-    if (/^\/studio\/links/.test(path)) return 'clients';
-    if (/^\/admin\/manage/.test(path)) return 'posts';
-    if (/^\/admin\/design/.test(path)) return 'design';
-    if (/^\/manage/.test(path)) return 'overview';
-    if (/^\/tools\//.test(path)) return 'tools';
-    if (/^\/admin\/?(index\.html)?$/.test(path)) return 'admin';
-    return '';
-  }
-  function bar(cfg) {
-    var now = here(location.pathname), b = document.body;
-    if (!b.getAttribute('data-tool') && now && now !== 'admin') b.setAttribute('data-tool', now);
-    if (cfg.bar === 'worker') return; // the worker supplies both authenticated navigation variants
-    if (now === 'admin') return pill(cfg);
-    if (document.getElementById('cp-owner')) return;   // a server-side bar is already there
-    if (cfg.bar === 'worker') return;                      // the site's worker draws it, for the owner only (cardopoli.com)
-    var a = function (href, label, on) { return '<a href="' + href + '"' + (on ? ' class="here"' : '') + '>' + esc(label) + '</a>'; };
-    var html = '<button type="button" onclick="history.back()" title="Back">‹ Back</button>'
-      + '<button type="button" onclick="history.forward()" title="Forward">Forward ›</button><span class="div"></span>'
-      + pick(cfg).map(function (t) { return a(t[1], t[2], t[0] === now); }).join('')
-      + '<span class="sp"></span>' + a('/admin/', 'Website admin', false) + a('/', 'Website', false);
-    var nav = document.createElement('nav');
-    nav.id = 'cp-owner'; nav.setAttribute('aria-label', 'Back end'); nav.innerHTML = html;
-    b.insertBefore(nav, b.firstChild);
-  }
-  // Sveltia fills the window, so there it is a small pill, bottom left, opening each tool in a new tab
-  function pill(cfg) {
-    if (document.getElementById('cp-float')) return;
-    var a = function (href, label) { return '<a href="' + href + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; };
-    var nav = document.createElement('nav');
-    nav.id = 'cp-float'; nav.setAttribute('aria-label', 'Back end');
-    nav.innerHTML = pick(cfg).map(function (t) { return a(t[1], t[2]); }).join('') + a('/', 'Website');
-    document.body.appendChild(nav);
-  }
-  function go() {
-    fetch('/backend.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; })
-      .catch(function () { return {}; }).then(bar);
-  }
-  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  const go=()=>fetch('/backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():defaults).catch(()=>defaults).then(run);
+  document.body?go():document.addEventListener('DOMContentLoaded',go);
 })();
