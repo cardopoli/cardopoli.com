@@ -12,6 +12,8 @@
 
 import { accessToken } from './inbox.js';
 import { links } from './links.js';
+import { isOwner } from './owner.js';
+const dbxFolder = path => 'https://www.dropbox.com/home' + path.split('/').map(encodeURIComponent).join('/');
 import { settings, projects as projectList, findClient } from './projects.js';
 
 const IMG = /\.(jpe?g|png|gif|webp|heic|tiff?)$/i;
@@ -70,19 +72,37 @@ export function page(title, body, extraHead = '') {
 .st-list{list-style:none;margin:0;padding:0;max-width:720px}.st-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #eee}
 .st-list span{color:var(--cp-dim)}.st-list .st-t{color:var(--cp-ink)}.st-t small{display:block;font-size:12px;color:var(--cp-dim);margin-top:2px}
 .st-crumb{font-size:13px;color:var(--cp-dim);margin:0 0 10px}.st-crumb a:hover{color:var(--cp-ink)}.st-empty{color:var(--cp-dim)}
+
+/* Studio navigation and viewer: controls must stay above the owner bar. */
+.st-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
+.st-action{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--cp-dim,#777);border-radius:4px;font:500 13px/1.3 var(--cp-font,system-ui);color:var(--cp-ink,#111);text-decoration:none;box-sizing:border-box}
+.st-action.st-primary{background:var(--cp-ink,#111);color:var(--cp-paper,#fff);border-color:var(--cp-ink,#111)}
+.st-action:focus-visible,.st-view button:focus-visible,.st-view a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.st-head .st-meta{margin-bottom:18px}.st-jump{margin:0 0 24px}.st-bottom{margin-top:32px}
+.st-crumb a{display:inline-block;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.st-view{z-index:2147483100;background:var(--cp-paper,#fff);color:var(--cp-ink,#111);height:100dvh}
+.st-view[hidden]{display:none!important}
+.st-view .st-view-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.st-view .st-view-top button,.st-view .st-view-top a,.st-view .st-controls button{position:static;transform:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;font:500 13px/1.2 var(--cp-font,system-ui);text-decoration:none;cursor:pointer}
+.st-view figure{padding:8px 16px;overflow:hidden}.st-view img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.st-view .st-bar{flex:none;align-items:center;flex-wrap:wrap;padding:8px 16px max(16px,env(safe-area-inset-bottom));gap:8px;color:inherit}
+.st-view .n{overflow-wrap:anywhere;min-width:0;flex:1 1 180px}.st-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-controls button:disabled{opacity:.45;cursor:default}
 </style></head><body class="calm"><header class="cp-head"><a class="cp-logo" href="/">cardopoli.</a></header>
-<main class="st-wrap">${body}</main><script src="/js/palette.js" defer></script>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+<main class="st-wrap" id="top">${body}</main><script src="/js/palette.js" defer></script>${body.includes('st-grid') ? VIEWER : ''}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 const SHOW = 36;   // pictures shown per section before "Show more"
-const VIEWER = `<div class="st-view" role="dialog" aria-label="Picture viewer"><button class="x" aria-label="Close">×</button><button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button><figure><img alt=""></figure><div class="st-bar"><span class="n"></span><span><span class="c"></span> · <a class="d" href="">Download</a></span></div></div>
-<script>(()=>{const v=document.querySelector('.st-view'),im=v.querySelector('img');let set=[],i=0,x0=null;
-function show(){const b=set[i];im.src=b.dataset.big;v.querySelector('.n').textContent=b.dataset.name;v.querySelector('.c').textContent=(i+1)+' of '+set.length;v.querySelector('.d').href=b.dataset.file;const n=set[(i+1)%set.length];if(n)(new Image).src=n.dataset.big}
-function go(d){i=(i+d+set.length)%set.length;show()}function close(){v.classList.remove('on');im.src='';document.body.style.overflow=''}
-document.addEventListener('click',e=>{const b=e.target.closest('.st-grid button');if(b){set=[...b.closest('.st-grid').querySelectorAll('button')];i=set.indexOf(b);v.classList.add('on');document.body.style.overflow='hidden';show()}
+const VIEWER = `<div class="st-view" role="dialog" aria-modal="true" aria-label="Picture viewer" hidden><div class="st-view-top"><button type="button" class="x">← Back to gallery</button><a class="d" href="">Download original</a></div><figure><img alt=""></figure><div class="st-bar"><span class="n"></span><div class="st-controls"><button type="button" class="pv" aria-label="Previous photo">‹ Previous</button><span class="c" aria-live="polite"></span><button type="button" class="nx" aria-label="Next photo">Next ›</button></div></div></div>
+<script>(()=>{const v=document.querySelector('.st-view'),im=v.querySelector('img'),exit=v.querySelector('.x'),prev=v.querySelector('.pv'),next=v.querySelector('.nx');let set=[],i=0,x0=null,trigger=null,oldOverflow='',pushed=false;
+function show(){const b=set[i];if(!b)return;im.src=b.dataset.big;im.alt=b.dataset.name;v.querySelector('.n').textContent=b.dataset.name;v.querySelector('.c').textContent=(i+1)+' of '+set.length;v.querySelector('.d').href=b.dataset.file;prev.disabled=next.disabled=set.length<2;const n=set[(i+1)%set.length];if(n&&n!==b)(new Image).src=n.dataset.big}
+function go(d){if(set.length<2)return;i=(i+d+set.length)%set.length;show()}
+function hide(){if(v.hidden)return;v.classList.remove('on');v.hidden=true;im.removeAttribute('src');document.body.style.overflow=oldOverflow;trigger?.focus({preventScroll:true});trigger=null;pushed=false}
+function close(){if(v.hidden)return;if(pushed&&history.state?.studioPhoto===true){history.back();hide()}else hide()}
+window.addEventListener('popstate',()=>{if(!v.hidden)hide()});
+document.addEventListener('click',e=>{const b=e.target.closest('.st-grid button');if(b){trigger=b;set=[...b.closest('.st-grid').querySelectorAll('button')];i=set.indexOf(b);oldOverflow=document.body.style.overflow;v.hidden=false;v.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({...history.state,studioPhoto:true},'',location.href);pushed=true}catch{}show();exit.focus({preventScroll:true})}
 const m=e.target.closest('.st-more');if(m){const g=m.previousElementSibling,h=[...g.querySelectorAll('li[hidden]')];h.slice(0,${SHOW * 2}).forEach(l=>l.hidden=false);const left=h.length-${SHOW * 2};if(left>0)m.textContent='Show more ('+left+')';else m.remove()}});
-v.querySelector('.x').onclick=close;v.querySelector('.pv').onclick=()=>go(-1);v.querySelector('.nx').onclick=()=>go(1);
-document.addEventListener('keydown',e=>{if(!v.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
-v.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});v.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(d<0?1:-1);x0=null});})();</script>`;
+exit.onclick=close;prev.onclick=()=>go(-1);next.onclick=()=>go(1);v.querySelector('figure').addEventListener('click',e=>{if(e.target.tagName!=='IMG')close()});
+document.addEventListener('keydown',e=>{if(v.hidden)return;if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else if(e.key==='Tab'){const items=[...v.querySelectorAll('button:not(:disabled),a[href]')],first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+v.querySelector('figure').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});v.querySelector('figure').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(d<0?1:-1);x0=null});})();</script>`;
 const notFound = () => page('Not found', '<p class="st-empty" style="padding:20vh 0">This page isn\'t here. Check the link you were sent.</p>');
 
 export async function studio(request, env, url) {
@@ -97,11 +117,14 @@ export async function studio(request, env, url) {
   const projs = projectList(await list(env, client.path_display) || [], kinds);
   const cname = client.name.toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
   const base = `/studio/${encodeURIComponent(code)}`;
+  const owner = !!(await isOwner(request, env));
+  const folderLink = (path,label) => `<a class="st-action" href="${esc(dbxFolder(path))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+  const manage = owner ? `<a class="st-action" href="/studio/links#${encodeURIComponent(code)}">Manage client</a>` : '';
 
   // ---- the client's projects
   if (parts.length === 2) {
     const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${esc(p.folder)}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
-    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p></div>
+    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Client actions"><a class="st-action" href="${base}/profile">Client profile</a>${owner ? folderLink(client.path_display, "Open client folder in Dropbox") : ""}${manage}</nav></div>
       ${items ? `<ul class="st-list">${items}</ul>` : '<p class="st-empty">No projects yet.</p>'}`);
   }
 
@@ -170,8 +193,8 @@ export async function studio(request, env, url) {
   }).join('');
   const count = list => { const p = list.filter(f => IMG.test(f.name)).length, v = list.filter(f => VID.test(f.name)).length, o = list.length - p - v;
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
-  const jump = order.length > 1 ? `<nav class="st-jump">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}${files.length > 1 ? `<a class="st-zipbtn" href="${zip('')}">Download everything (zip)</a>` : ''}</nav>` : '';
-  return page(proj.title, `<div class="st-head"><p class="st-crumb"><a href="${base}">${esc(cname)}</a> › ${esc(proj.title)}</p><h1>${esc(proj.title)}</h1>
-    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p></div>
-    ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}`);
+  const jump = order.length > 1 ? `<nav class="st-jump" aria-label="Deliverable sections">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}</nav>` : '';
+  return page(proj.title, `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">← All projects · ${esc(cname)}</a></nav><h1>${esc(proj.title)}</h1>
+    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Project brief</a>${owner ? folderLink(dRoot,'Open deliverables in Dropbox') + folderLink(proj.path,'Open project folder in Dropbox') : ''}${manage}</nav></div>
+    ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}<nav class="st-actions st-bottom" aria-label="Project navigation"><a class="st-action" href="${base}">← All projects</a><a class="st-action" href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></nav>`);
 }

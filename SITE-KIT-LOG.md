@@ -23,3 +23,7 @@ Removed automatically generated first-paragraph caption from the shared work tem
 ## 6 December 2026 - Studio favicon coverage
 
 Extended the existing backend favicon to all owner-viewed /studio/ HTML routes, not only links and sheet. Added the same icon directly to the shared client/project studio HTML renderer, including the project access screen and client-facing project pages. Authentication and public portfolio favicon unchanged. Cache-busting version 2 on studio routes. Source syntax checked; live deployment and browser tab display pending.
+
+## 6 December 2026 - Studio project navigation and photo viewer
+
+Added explicit All projects navigation, project brief, unconditional whole-project ZIP when files exist, and owner-only direct Dropbox deliverables/project/client folder links and Manage client. Client-facing views retain portal downloads without exposure of working folders. Viewer now sits above owner navigation, with visible Back to gallery, Download original, previous/next controls on all screen sizes, browser Back, Escape, keyboard focus restoration and focus containment. Existing deliverable access gate unchanged. Syntax checked; authenticated browser and real downloads still unverified.
