@@ -1,4 +1,4 @@
-// Portfolio contact sheet (6 Dec 2026): /studio/sheet - Enrico only (owner cookie), never clients or visitors.
+// Contact sheet (6 Dec 2026): /studio/sheet - Enrico only (owner cookie), never clients or visitors.
 // Every job in Dropbox /00_Images/00_Photos/COMMISSIONS/<year>/<job>, newest year first, with a sample of frames
 // (thumbnails come straight from Dropbox through this worker - nothing is shared or made public).
 // For each job Enrico picks: New post / Add frames (to the post already on the site) / Skip, and can click frames to
@@ -77,7 +77,7 @@ export async function sheet(request, env, url) {
     <h2><span>${esc(j.name)} <small>${esc(j.year)}</small></span>${j.site ? `<a class="sh-on" href="/work/${esc(j.site)}/" target="_blank" rel="noopener">On the site ↗</a>` : '<span class="sh-new">Not on the site</span>'}</h2>
     <ul class="sh-frames"><li class="sh-wait">Loading frames…</li></ul>
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
-  const body = `<div class="st-head"><h1>Portfolio contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
+  const body = `<div class="st-head"><h1>Contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
   <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
@@ -115,5 +115,5 @@ document.getElementById('sh-hide').onchange=e=>document.body.classList.toggle('s
 document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?'Saved to Dropbox ✓':'Not saved: '+r.error)};
 addEventListener('beforeunload',e=>{if(document.getElementById('sh-msg').textContent==='Not saved yet'){e.preventDefault();e.returnValue=''}});
 })();</script>`;
-  return page('Portfolio contact sheet', body + script, head);
+  return page('Contact sheet', body + script, head);
 }
