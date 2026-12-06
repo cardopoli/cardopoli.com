@@ -148,14 +148,14 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>New client</h3><ol>
 <li>An enquiry arrives under <b>Enquiries</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox).</li>
 <li>Press <b>Make client</b> next to it, or <b>+ New client</b>. Give the full name and a short code (3-4 letters; it goes on project numbers and invoices).</li>
-<li>On the client page, next to <b>Client profile</b>: <b>Copy message</b> and send it. Their answers arrive in their folder as profile.md.</li></ol>
+<li>On the client page, expand <b>Share profile questionnaire</b> and copy the prepared message. Their answers arrive in their folder as profile.md and can be read using View profile.</li></ol>
 <h3>New project</h3><ol>
 <li>Client page › <b>+ New project</b>: kind of work, a name if you like, the month › <b>Create project</b>.</li>
-<li>The folder appears in Dropbox with deliverables and working inside. Its name is the project number: <b>Copy number</b> for the invoice.</li>
-<li>Want a brief? Next to <b>Brief</b>: <b>Copy message</b> and send it. The answers arrive in the project folder as brief.md.</li></ol>
+<li>The folder appears in Dropbox with deliverables and working inside. Its name is the project number: <b>Copy project number</b> for the invoice.</li>
+<li>Want a brief? Expand <b>Share project with client</b> and copy the brief questionnaire message. The answers arrive in the project folder as brief.md.</li></ol>
 <h3>Delivering</h3><ol>
-<li><b>Open in Dropbox</b> › put finished files in the project's <b>deliverables</b> folder. Each subfolder (Photos, Video, Selects…) becomes a section; loose files show first as Files.</li>
-<li>Next to <b>Deliverables</b>: <b>View</b> to check, then <b>Copy message</b> and send. Adding or removing files later updates the page by itself.</li></ol>
+<li><b>Open project folder</b> › put finished files in the project's <b>deliverables</b> folder. Each subfolder (Photos, Video, Selects…) becomes a section; loose files show first as Files.</li>
+<li>Use <b>Preview deliverables</b> to check, then expand <b>Share project with client</b> to copy the deliverables message. Adding or removing files later updates the page by itself.</li></ol>
 <h3>Good to know</h3><ul>
 <li>Two bookmarks: this page, and <b>Admin</b> (/admin/), where Settings › Client links holds the message wording and kinds of work.</li>
 <li>Clients only see their own pages. The black bar at the top is only shown to you.</li>
@@ -208,6 +208,27 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .how .n{margin:1px 0 0}.n.inv{background:#fff;color:var(--ink)}
 @media(max-width:640px){.how{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
 .doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--soft);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
+
+/* Client management: information, actions, then communication. */
+.client-section{padding:16px 18px}
+.client-section>.doc-panel:first-child,.client-section>.manage-row:first-child{border-top:0;padding-top:0}
+.client-section .doc-top{align-items:flex-start}
+.doc-status{font-weight:500;margin-top:8px!important;color:var(--ink)!important}
+.project-ref{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 16px}
+.project-number{overflow-wrap:anywhere;font:12px/1.5 var(--cp-mono,monospace)}
+.project-ref .btn{margin-left:auto}
+.share-section{border-top:1px solid var(--line);margin:0;padding:10px 0}
+.share-section summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:500;padding:5px 0}
+.share-inner{padding:8px 0 0}
+.share-item{padding:12px;background:var(--soft);border-radius:8px;margin:8px 0}
+.share-item .note,.passcode-row .note{margin:4px 0 8px}
+.share-url{font:12px/1.5 var(--cp-mono,monospace);overflow-wrap:anywhere;color:var(--dim)}
+.share-item .pacts{margin-top:10px}
+.share-item .btn{white-space:normal;text-align:left;min-height:36px;padding:7px 12px}
+.passcode-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.client-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:24px 0;color:var(--dim)}
+.client-footer a,.crumb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.project-ref .btn{margin-left:0}.client-section .doc-top{flex-wrap:wrap}.client-section .doc-top .btn{flex:none}.manage-row .btn{flex:initial}.client-section .share-item .btn{width:100%}}
 </style>`;
 
 const SCRIPT = `(()=>{const L=LK,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
@@ -221,37 +242,48 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
 // one shareable page: name, address, View / Copy link / Copy message
 function documentPanel(label,docs,c,project,formPath){
-  const status=docs===null?'Could not check Dropbox':docs.length?'Submitted':'Not filled';
+  const status=docs===null?'Could not check Dropbox - try reloading':docs.length?'Submitted':'Not completed';
+  const type=project?'brief':'profile';
+  const description=project?'Requirements and creative direction for this project.':'Contact details, preferences and creative requirements.';
   const options=(docs||[]).map(d=>'<option value="'+h(d.name)+'">'+h(d.name+(d.modified?' · '+d.modified.slice(0,10):''))+'</option>').join('');
-  return '<section class="doc-panel"><div class="doc-top"><div><b>'+h(label)+'</b><small>'+h(status)+'</small></div>'
-    +(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View answers</button>':'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Fill form</a>')+'</div>'
-    +(options?'<div class="doc-content" hidden><label>Submission <select class="f doc-select">'+options+'</select></label><pre class="doc-text" data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Fill a new form</a></div>':'')+'</section>';
+  return '<section class="doc-panel"><div class="doc-top"><div><b>'+h(label)+'</b><small>'+h(description)+'</small><small class="doc-status">'+h(status)+'</small></div>'
+    +(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View '+h(type)+'</button>':'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Complete '+h(type)+'</a>')+'</div>'
+    +(options?'<div class="doc-content" hidden><label>Submission <select class="f doc-select">'+options+'</select></label><pre class="doc-text" data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Submit a new '+h(type)+'</a></div>':'')+'</section>';
 }
 async function loadDocument(panel){
   const out=$('.doc-text',panel), select=$('.doc-select',panel);out.textContent='Loading…';
   try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const r=await fetch('/studio/links?'+q);const data=await r.json();out.textContent=data.error||data.text||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View answers':'Close answers';if(!content.hidden)loadDocument(panel)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View '+($('.doc-text',panel).dataset.project?'brief':'profile'):'Close answers';if(!content.hidden)loadDocument(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
-function line(label,hint,path,kind,c,project,step){const link=L.origin+path,pc=(c.r&&c.r.passcode)||'',t=L.msg[kind]||'{link}';
-  // the passcode goes in every message: where {passcode} is in the wording, otherwise on its own line at the end
-  const text=fill(t.includes('{passcode}')||!pc?t:t+'\\n\\nPasscode: {passcode}',{name:first(c.name),link,project:project||'',passcode:pc});
-  return '<div class="line"><div class="what"><b>'+(step?'<span class="n">'+step+'</span>':'')+h(label)+'</b><small>'+h(hint)+'</small></div>'
-   +'<a class="btn small" href="'+h(path)+'" target="_blank" rel="noopener">View ↗</a>'
-   +'<button class="btn small" data-copy="'+h(link)+'">Copy link</button>'
-   +'<button class="btn small primary" data-copy="'+h(text)+'">Copy message</button></div>'}
+// Sharing is deliberately separate from opening and editing a document.
+function shareItem(label,hint,path,kind,c,project){
+  const link=L.origin+path,pc=(c.r&&c.r.passcode)||'',t=L.msg[kind]||'{link}';
+  const message=fill(t.includes('{passcode}')||!pc?t:t+'\\n\\nPasscode: {passcode}',{name:first(c.name),link,project:project||'',passcode:pc});
+  const subject=label.toLowerCase();
+  return '<div class="share-item"><b>'+h(label)+'</b><p class="note">'+h(hint)+'</p>'
+   +'<div class="share-url">'+h(link)+'</div><div class="pacts">'
+   +'<button class="btn small" data-copy="'+h(link)+'">Copy '+h(subject)+' link</button>'
+   +'<button class="btn small" data-copy="'+h(message)+'">Copy '+h(subject)+' message'+(pc?' + passcode':'')+'</button></div></div>';
+}
+function shareSection(label,content){
+  return '<details class="share-doc share-section"><summary>'+h(label)+'</summary><div class="share-inner">'+content+'</div></details>';
+}
+function actionRow(label,hint,path,action){
+  return '<div class="line manage-row"><div class="what"><b>'+h(label)+'</b><small>'+h(hint)+'</small></div><a class="btn small" href="'+h(path)+'" target="_blank" rel="noopener">'+h(action)+' ↗</a></div>';
+}
 
 // ---------- How it works (always on the Clients page; the numbers match the buttons on each client's page)
 const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>Enquiries</b> below.</span></li>'
  +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
- +'<li><span class="n">3</span><span>Send the <b>Client profile</b> (Copy message). They fill it in once: who they are, their taste.</span></li></ol>'
- +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every Copy message already includes it).</p></div>'
+ +'<li><span class="n">3</span><span>Use <b>Share profile questionnaire</b> to copy a prepared message. They fill it in once: who they are, their taste.</span></li></ol>'
+ +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every prepared message already includes it).</p></div>'
  +'<div><h2>Every new job</h2><ol start="4">'
  +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
- +'<li><span class="n">5</span><span>Send the <b>Brief</b> (optional, skip it if you have talked it through).</span></li>'
- +'<li><span class="n">6</span><span>Put the finished files in that project\\'s <b>deliverables</b> folder in Dropbox (Open in Dropbox).</span></li>'
- +'<li><span class="n">7</span><span>Send the <b>Deliverables</b> link. Done. Next job: back to 4.</span></li></ol>'
+ +'<li><span class="n">5</span><span>Complete the brief or share its questionnaire under <b>Share project with client</b>.</span></li>'
+ +'<li><span class="n">6</span><span>Put the finished files in that project\\'s <b>deliverables</b> folder in Dropbox (Open project folder).</span></li>'
+ +'<li><span class="n">7</span><span>Preview deliverables and share their link or prepared message. Done. Next job: back to 4.</span></li></ol>'
  +'<p class="keep">Profile = who they are · Brief = what this job is · Deliverables = here are your files.</p></div></div>';
 
 // ---------- Clients
@@ -280,37 +312,50 @@ function newClient(lead){const p=$('#ncp');const name=lead?nice(lead.who):'';
   p.scrollIntoView({block:'start',behavior:'smooth'})}
 
 // ---------- One client
-async function client(s){const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
-  app.innerHTML='<p class="crumb"><a class="btn small" href="#">‹ All clients</a></p><div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading…</p></div></div>';
-  const r=await (await fetch('/studio/links?do=client&c='+encodeURIComponent(s))).json();if(location.hash.slice(1)!==s)return;
+async function client(s){
+  const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
+  app.innerHTML='<p class="crumb"><a href="#">‹ All clients</a></p><div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading client…</p></div></div>';
+  let r;
+  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s));r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load client. Reload to try again.';return;}
+  if(location.hash.slice(1)!==s)return;
   if(r.error){$('.sub').textContent=r.error;return}c.r=r;
   const base='/studio/'+s;
-  let o='<p class="crumb"><a class="btn small" href="#">‹ All clients</a></p>'
-   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code <span class="badge">'+h(r.code)+'</span>':'<span class="badge warn">No code yet</span>')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+(r.passcode?' · Passcode <span class="badge">'+h(r.passcode)+'</span> <button class="btn small" data-copy="'+h(r.passcode)+'">Copy passcode</button>':'')+'</p></div>'
-   +'<div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="em">Email everything</button></div></div><div id="emp"></div>';
-  if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
-  o+='<h2 class="sec">Client pages</h2><div class="card">'
-   +line('Client portal','Their own page with their name: all their jobs, one link to keep',base,'projects',c)
-   +documentPanel('Client profile',r.profile,c,'',base+'/profile')+'<details class="share-doc"><summary>Send profile form</summary>'+line('Client profile','Send once per client',base+'/profile','profile',c,'',3)+'</details></div>';
-  o+='<h2 class="sec">Projects '+(r.codeSet?'<button class="btn small primary" id="np"><span class="n inv">4</span>+ New project</button>':'')+'</h2><div id="npp"></div>';
-  o+=r.projects.length?r.projects.map(p=>'<div class="card"><h3>'+h(p.title)+'</h3><div class="meta"><span class="badge">'+h(p.folder)+'</span><span>'+h(p.when)+'</span>'
-     +'<button class="btn small" data-copy="'+h(p.folder)+'">Copy number</button><a class="btn small" href="'+h(p.dropbox)+'" target="_blank" rel="noopener"><span class="n">6</span>Open in Dropbox ↗</a></div>'
-     +documentPanel('Project brief',p.briefs,c,p.slug,base+'/'+p.slug+'/brief')+'<details class="share-doc"><summary>Send brief form</summary>'+line('Brief','Optional',base+'/'+p.slug+'/brief','brief',c,p.title,5)+'</details>'
-     +line('Deliverables','Here are your files: whatever is in this project\\'s deliverables folder',base+'/'+p.slug,'deliverables',c,p.title,7)+'</div>').join('')
-   :'<p class="empty">No projects yet.'+(r.codeSet?' Press + New project.':' Give them a code first.')+'</p>';
+  let o='<p class="crumb"><a href="#">‹ All clients</a></p>'
+   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Client code: '+h(r.code):'No client code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
+   +'<div class="acts">'+(r.codeSet?'<button class="btn primary" id="np">+ New project</button>':'')+'</div></div><div id="npp"></div>';
+  if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
+  o+='<h2 class="sec">Client profile</h2><div class="card client-section">'
+   +documentPanel('Client details',r.profile,c,'',base+'/profile')
+   +shareSection('Share profile questionnaire',shareItem('Profile questionnaire','Ask the client to complete their details. Normally done once per client.',base+'/profile','profile',c))+'</div>';
+  o+='<h2 class="sec">Projects</h2>';
+  o+=r.projects.length?r.projects.map(p=>{
+    const path=base+'/'+p.slug;
+    return '<article class="card client-section project-card"><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+'</p>'
+     +'<div class="project-ref"><span class="note">Project number</span><span class="project-number">'+h(p.folder)+'</span><button class="btn small" data-copy="'+h(p.folder)+'">Copy project number</button></div>'
+     +documentPanel('Brief',p.briefs,c,p.slug,path+'/brief')
+     +actionRow('Project files','Your working and deliverables folders in Dropbox.',p.dropbox,'Open project folder')
+     +actionRow('Deliverables','Finished files as the client sees them. Add finished work to the deliverables folder.',path,'Preview deliverables')
+     +shareSection('Share project with client',shareItem('Brief questionnaire','Ask the client to complete the requirements for '+p.title+'.',path+'/brief','brief',c,p.title)+shareItem('Deliverables','Send the client access to the finished files for '+p.title+'.',path,'deliverables',c,p.title))+'</article>';
+  }).join(''):'<p class="empty">No projects yet.'+(r.codeSet?' Use + New project above.':' Give this client a code first.')+'</p>';
+  o+='<h2 class="sec">Client access &amp; communication</h2><div class="card client-section">'
+   +actionRow('Client portal','The private page listing all this client’s projects.',base,'Preview portal')
+   +shareSection('Share client access',(r.passcode?'<div class="passcode-row"><div><b>Client passcode</b><p class="note">The same passcode opens this client’s portal, questionnaires and deliverables.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy client passcode</button></div>':'')+shareItem('Client portal','Send the private project directory. The prepared message includes the passcode when available.',base,'projects',c))
+   +'<div class="line manage-row"><div class="what"><b>Email client</b><small>Prepare an editable email with portal access, questionnaires and project delivery links.</small></div><button class="btn small" id="em">Prepare email</button></div><div id="emp"></div></div>'
+   +'<div class="client-footer"><a href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open client folder in Dropbox ↗</a><button class="btn small" data-help>Client management help</button></div>';
   app.innerHTML=o;
   $('#em').onclick=()=>emailPanel(c);
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
-  else $('#np').onclick=()=>newProject(c)}
+  else $('#np').onclick=()=>newProject(c);
+}
 // ---------- one email with everything: their page, passcode, what to do, every job with its links (wording in Sveltia > Settings > Client links)
 function emailPanel(c){const p=$('#emp'),r=c.r,base=L.origin+'/studio/'+c.slug,key='cp-mail-'+c.slug;
   const jobs=r.projects.length?'Your jobs:\\n'+r.projects.map(x=>'- '+x.title+'\\n  Brief: '+base+'/'+x.slug+'/brief\\n  Files: '+base+'/'+x.slug).join('\\n')+'\\n\\n':'';
   const v={name:first(c.name),link:base,profile:base+'/profile',passcode:r.passcode||'',projects:jobs};
   const subj=fill(L.msg.email_subject||'Your page with cardopoli',v),body=fill(L.msg.email||'Hi {name},\\n\\n{link}\\n\\nPasscode: {passcode}\\n\\n{projects}',v);
   let to='';try{to=localStorage.getItem(key)||''}catch(e){}
-  p.innerHTML='<div class="panel"><h3>Email '+h(first(c.name))+' everything</h3><div class="grid"><label>To<input class="f" id="eto" type="email" placeholder="their email" value="'+h(to)+'"></label>'
+  p.innerHTML='<div class="panel"><h3>Email '+h(first(c.name))+'</h3><div class="grid"><label>To<input class="f" id="eto" type="email" placeholder="their email" value="'+h(to)+'"></label>'
    +'<label>Subject<input class="f" id="esu" value="'+h(subj)+'"></label><label class="wide">Message (edit freely; the wording is in Sveltia > Settings > Client links)<textarea class="f" id="ebo" rows="16" style="font:inherit;line-height:1.5;padding:10px 12px">'+h(body)+'</textarea></label></div>'
-   +'<div class="pacts"><button class="btn primary" id="eop">Open in Mail</button><button class="btn" id="ecp">Copy message</button><button class="btn" id="ecx">Close</button><span class="note" id="emsg"></span></div></div>';
+   +'<div class="pacts"><button class="btn primary" id="eop">Open in Mail</button><button class="btn" id="ecp">Copy email text</button><button class="btn" id="ecx">Close</button><span class="note" id="emsg"></span></div></div>';
   const to_=$('#eto',p),su=$('#esu',p),bo=$('#ebo',p);
   to_.oninput=()=>{try{localStorage.setItem(key,to_.value.trim())}catch(e){}};
   $('#eop',p).onclick=()=>{const u='mailto:'+encodeURIComponent(to_.value.trim())+'?subject='+encodeURIComponent(su.value)+'&body='+encodeURIComponent(bo.value);
