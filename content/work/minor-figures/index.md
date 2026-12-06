@@ -26,3 +26,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Minor Figures carton on a yellow chair - still life for Minor Figures](10.jpg)
 ![Minor Figures can in a drawer - still life for Minor Figures](11.jpg)
 ![Crushed Minor Figures latte can with iced coffee - still life for Minor Figures](12.jpg)
+
+For [Minor Figures](https://minorfigures.com/), the East London oat milk and coffee company.

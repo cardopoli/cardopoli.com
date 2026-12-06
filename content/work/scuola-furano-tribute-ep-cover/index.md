@@ -30,3 +30,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Billowing orange smoke at dusk - Scuola Furano Tribute EP cover shoot](14.jpg)
 ![Orange smoke cloud up close - Scuola Furano Tribute EP cover shoot](15.jpg)
 ![Orange smoke rolling over a dark ridge - Scuola Furano Tribute EP cover shoot](16.jpg)
+
+Cover shoot for Scuola Furano's Tribute EP.

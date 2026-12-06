@@ -3,7 +3,10 @@ title: "PURE REASON REVOLUTION"
 date: 2026-08-04T18:07:00
 projects: ["commissions", "people"]
 discipline: ["photography"]
-client: "Pure Reason Revolution"
+client: "Sony Music"
+credits:
+  - { role: "Client", name: "Sony Music", source: "Enrico, 6 Dec 2026" }
+  - { role: "Contact", name: "Chloe Alper (band)", source: "Email 'Pure Reason Revolution - photo selects', Dec 2019" }
 tags: ["people", "commissions", "pure reason revolution"]
 cover: "01.jpg"
 tumblr_id: "824037356690702336"
@@ -28,3 +31,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Pure Reason Revolution standing against a white wall - band portraits of Pure Reason Revolution](12.jpg)
 ![Pure Reason Revolution with long shadows - band portraits of Pure Reason Revolution](13.jpg)
 ![Pure Reason Revolution under a spotlight - band portraits of Pure Reason Revolution](14.jpg)
+
+Band portraits of Pure Reason Revolution, for Sony Music.

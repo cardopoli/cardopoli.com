@@ -65,7 +65,7 @@ collections:
       - { name: projects, label: Projects, widget: list, required: false, hint: "Groups posts; also usable as a filter button." }
       # for organising only (not shown on the site): discipline > genre (the filters above) > client > project
       - { name: discipline, label: Discipline, widget: select, multiple: true, required: false, options: [{ label: Photography, value: photography }, { label: Motion, value: motion }, { label: Creative direction, value: creative-direction }], hint: "For organising only - not shown on the site." }
-      - { name: client, label: Client, widget: string, required: false, hint: "For organising only. Same spelling every time (e.g. McWilliams, fabric, Farfetch & Browns); Personal for your own work." }
+      - { name: client, label: Client, widget: string, required: false, hint: "For organising only. Same spelling every time (e.g. McWilliam, fabric, Farfetch & Browns); Personal for your own work." }
       - { name: tags, label: Tags, widget: list, required: false }
       - name: credits
         label: Credits (internal)

@@ -3,7 +3,12 @@ title: "FIORIOUS"
 date: 2026-08-04T17:59:00
 projects: ["commissions", "people"]
 discipline: ["photography"]
-client: "Fiorious"
+client: "Defected"
+credits:
+  - { role: "Client", name: "Defected Records (Simon Dawson, head of marketing)", source: "Email 'Fiorious Photo Shoot, 21/2', Feb 2019" }
+  - { role: "Artist", name: "Fiorious", link: "https://defected.com/", source: "same thread" }
+  - { role: "Stylist", name: "Tahi Guy Roland", source: "same thread" }
+  - { role: "Date and place", name: "21 Feb 2019, fabric London", source: "Email 'Fiorious // 21/02/19 // Fabric London'" }
 tags: ["commissions", "people", "fiorious", "london"]
 cover: "01.jpg"
 tumblr_id: "824036839644184576"
@@ -28,3 +33,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Fiorious reaching up into darkness - portraits of Fiorious](12.jpg)
 ![Fiorious looking over his shoulder - portraits of Fiorious](13.jpg)
 ![Fiorious standing in a white jacket - portraits of Fiorious](14.jpg)
+
+Fiorious, shot for [Defected Records](https://defected.com/) at fabric London, February 2019.

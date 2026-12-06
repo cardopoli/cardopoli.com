@@ -29,3 +29,5 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Elevated studio e-commerce: boots and a quilted snow boot - art direction for Dune London's rPet Collection](13.jpg)
 ![Close-up e-commerce details of embroidered trainers and boots - art direction for Dune London's rPet Collection](14.jpg)
 ![Dune London thank-you slide on a sea background - art direction for Dune London's rPet Collection](15.jpg)
+
+Art direction for the [Dune London](https://www.dunelondon.com/) rPet Collection.
