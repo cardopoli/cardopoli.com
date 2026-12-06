@@ -18,7 +18,7 @@
 :root {
   --cp-paper: #fcfcfc;   /* the opener GIF's own background (Dec 2026) */
   --cp-ink: #111111;
-  --cp-dim: #8a8a8a;
+  --cp-dim: #6b6b6b;   /* 5:1 on the paper - passes WCAG AA for small text (was #8a8a8a, 3.4:1) */
   --cp-soft: #f3f3f1;
   --cp-gap: clamp(10px, 1.4vw, 22px);
   --cp-edge: clamp(16px, 3vw, 40px);
@@ -190,7 +190,7 @@ body.calm a { color: inherit; text-decoration: none; }
 
 /* option D labels: no block; the chosen filter at full strength with a small dot, the others faded back */
 .cp-tags .cp-ind { display: none; }
-.cp-tags a, .cp-tags:not(.js) a[aria-current] { color: var(--cp-ink); background: none; opacity: .4; transition: opacity .35s var(--cp-ease); }
+.cp-tags a, .cp-tags:not(.js) a[aria-current] { color: var(--cp-ink); background: none; opacity: .64;   /* .4 failed contrast (2.6:1); .64 passes AA */ transition: opacity .35s var(--cp-ease); }
 .cp-tags a:hover { opacity: .8; }
 .cp-tags a[aria-current] { opacity: 1; color: var(--cp-ink); background: none; }
 .cp-tags a[aria-current]::before { content: "\25CF"; font-size: 7px; position: relative; top: -2px; margin-right: 6px; }
@@ -284,7 +284,7 @@ body.calm a { color: inherit; text-decoration: none; }
   font: 500 11px/1 var(--cp-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cp-ink);
   background: none; border: 0; padding: 4px 0; cursor: pointer; }
 .cp-unpin:hover, .cp-unpin:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
-.cp-post.has-text .cp-side.open.away .cp-unpin { display: block; }   /* only once INFO - has scrolled out of view */
+
 
 /* finishing (6 Dec 2026): a quieter title line, the post's first line as a caption, solid text strip on phones */
 .cp-post .cp-side h1 { font: 500 12px/1.4 var(--cp-font); letter-spacing: .06em; }
@@ -300,3 +300,18 @@ body.calm a { color: inherit; text-decoration: none; }
     -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .cp-post.has-text .cp-side .cp-body { background: var(--cp-paper) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+
+/* UX/UI pass (6 Dec 2026) - nothing here changes the look:
+   headings for screen readers and search; bigger tap areas on small links; the whole opener picture on computers too;
+   "Keep open" / "Close" in the INFO strip (it is now always there, in the strip's own top line). */
+.cp-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.cp-nav a, .cp-post .cp-side .cp-meta a, .cp-info, .cp-close, .cp-tags a { position: relative; }
+.cp-nav a::after, .cp-post .cp-side .cp-meta a::after, .cp-info::after, .cp-close::after { content: ""; position: absolute; inset: -8px -4px; }
+.cp-post.has-text .cp-side .cp-unpin { display: block; position: absolute; top: calc(var(--cp-blanket-top, 140px) - 32px); left: var(--cp-edge);
+  font: 500 10px/1 var(--cp-mono); letter-spacing: .11em; text-transform: uppercase; color: var(--cp-ink); background: none; border: 0;
+  padding: 8px 0; margin: -8px 0; cursor: pointer; }
+.cp-post.has-text .cp-side .cp-unpin:hover, .cp-post.has-text .cp-side .cp-unpin:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+.cp-post.has-text .cp-side:not(.away) .cp-unpin { top: calc(var(--cp-blanket-top, 140px) - 30px); }
+.cp-post.has-text .cp-side.open .cp-info { text-decoration: underline; text-underline-offset: 3px; }
+.cp-opener img { object-fit: contain !important; }
+.cp-opener { height: 92svh; }

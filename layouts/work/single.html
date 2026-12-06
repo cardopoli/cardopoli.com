@@ -20,9 +20,10 @@
   <aside class="cp-side">
     {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
     {{ with $lede }}<p class="cp-lede">{{ . }}</p>{{ end }}
-    <p class="cp-meta">{{ range $i, $p := $projects }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
+    {{- $kinds := slice }}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if in (slice "still-life" "people" "ecom" "motion" "creative-direction") . }}{{ $kinds = $kinds | append . }}{{ end }}{{ end -}}
+    <p class="cp-meta">{{ range $i, $p := $kinds }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
     {{- /* the text stays out of the way: INFO + shows it (hover on a computer, tap anywhere); title and filters always show */}}
-    <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info <span aria-hidden="true">+</span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
+    <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info<span aria-hidden="true"></span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
     {{ with $text }}<div class="cp-body" id="cp-text">{{ . | safeHTML }}</div>{{ end }}
   </aside>
   <div class="cp-main">
@@ -68,21 +69,24 @@
   // the text panel stays put while you scroll the photos, but only if it fits on the screen
   (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
     const b = s.querySelector('.cp-info');
-    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = open ? '−' : '+';
+    const set = open => { s.classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.lastChild.textContent = ''; if (window.cpKeep) cpKeep.textContent = open ? 'Close ×' : 'Keep open';
       try { localStorage.setItem('cp-pin', open ? '1' : ''); } catch (e) {} };   // a reader who pins the text keeps it pinned on the next post
     b.addEventListener('click', () => { if (typeof place === 'function') place(); set(!s.classList.contains('open')); });
     // pointing at INFO + lays the blanket (the strip down the left side) down; leaving the strip lifts it again (unless pinned)
     const body = s.querySelector('.cp-body'); let t;
     // the text starts just under INFO + and rises to the top of the screen as the page scrolls
-    const place = () => { const y = b.getBoundingClientRect().bottom; s.style.setProperty('--cp-blanket-top', Math.max(116, y + 28) + 'px'); s.classList.toggle('away', y < 80); };
+    const place = () => { const y = b.getBoundingClientRect().bottom; s.style.setProperty('--cp-blanket-top', Math.max(124, y + 46) + 'px'); s.classList.toggle('away', y < 80); };
     // pinned, the blanket carries its own close button: INFO + may have scrolled away (and phones have no Esc)
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.setAttribute('aria-label', 'Close the text'); x.textContent = 'Close ×';
-    x.addEventListener('click', () => { set(false); s.classList.remove('peek'); }); body.prepend(x);
+    // the strip says what it does: "Keep open" while it is only showing on hover, "Close" once kept open
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.textContent = 'Keep open'; window.cpKeep = x;
+    let shut = false;   // after Close, stay closed until the pointer has left the strip
+    x.addEventListener('click', () => { const keep = !s.classList.contains('open'); set(keep); if (!keep) { clearTimeout(t); s.classList.remove('peek'); shut = true; } }); body.prepend(x);
     place(); addEventListener('scroll', () => requestAnimationFrame(place), { passive: true }); addEventListener('resize', place);
-    const peek = on => { clearTimeout(t); if (on) t = setTimeout(() => { place(); s.classList.add('peek'); }, 150); else t = setTimeout(() => s.classList.remove('peek'), 200); };
+    const peek = on => { clearTimeout(t); if (on && shut) return; if (on) t = setTimeout(() => { place(); s.classList.add('peek'); }, 150); else t = setTimeout(() => s.classList.remove('peek'), 200); };
     if (matchMedia('(hover: hover)').matches) {
       b.addEventListener('mouseenter', () => peek(true));
       body.addEventListener('mouseenter', () => peek(true));
+      body.addEventListener('mouseleave', () => { shut = false; });
       body.addEventListener('mouseleave', e => { if (e.relatedTarget !== b && !b.contains(e.relatedTarget)) peek(false); });
       b.addEventListener('mouseleave', e => { if (!body.contains(e.relatedTarget) && e.relatedTarget !== body) peek(false); });
     }

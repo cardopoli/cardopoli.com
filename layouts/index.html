@@ -1,4 +1,5 @@
 {{ define "main" }}
+<h1 class="cp-vh">Enrico Policardo - photographer and art director, London / Europe</h1>
 {{- /* the grid: posts pinned in the Post manager first (data/order.yml, key "home"), then newest first */ -}}
 {{- $all := partial "ordered.html" (dict "pages" (where site.RegularPages "Section" "work") "key" "home") -}}
 {{- /* The opener: one full-screen picture (Sveltia > Pages > Homepage > Opener picture), then the work. */ -}}
