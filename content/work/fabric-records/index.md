@@ -1,14 +1,30 @@
 ---
-title: "FABRIC RECORDS"
+aliases:
+  - /post/805292238003372032/
+  - /work/commissions-2026-01-3/
+title: FABRIC RECORDS
+subtitle: ''
 date: 2026-01-09T19:22:00
-projects: ["commissions"]
-discipline: ["photography"]
-client: "fabric"
-tags: ["commissions", "fabric records"]
-cover: "01.jpg"
-tumblr_id: "805292238003372032"
-aliases: ["/post/805292238003372032/", "/work/commissions-2026-01-3/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+cover: 02.webp
+columns: ''
+projects:
+  - commissions
+discipline:
+  - photography
+client: fabric
+project: ''
+tags:
+  - commissions
+  - fabric records
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
+tumblr_id: '805292238003372032'
 ---
 
 ![Cover of fabric presents Sama' Abdulhadi: cracked cement - album artwork for fabric London](01.jpg)
