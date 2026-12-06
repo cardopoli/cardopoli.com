@@ -1,9 +1,9 @@
 ---
 title: "DORA ATIM"
 date: 2026-08-04T17:46:00
-projects: ["people"]
+projects: ["commissions", "people"]
 discipline: ["photography"]
-client: "Personal"
+client: "Lauwd"
 tags: ["people", "Dora Atim"]
 cover: "01.jpg"
 tumblr_id: "824036012727648256"
