@@ -247,3 +247,13 @@ body.calm a { color: inherit; text-decoration: none; }
 .cp-media .cp-play svg { width: 22px; height: 22px; margin-left: 4px; }
 .cp-media .cp-vid.playing .cp-play { display: none; }
 .cp-media { text-align: center; } .cp-media .yt { text-align: left; }
+
+/* Slideshow posts: one photo at a time, fitted to the screen and centred */
+.cp-gallery.cp-slides { columns: 1 !important; margin: 0; }
+.cp-gallery.cp-slides .plate { display: none; margin: 0; text-align: center; }
+.cp-gallery.cp-slides .plate.on { display: block; }
+.cp-gallery.cp-slides img { width: auto; max-width: 100%; max-height: calc(100svh - 190px); margin: 0 auto; }
+.cp-slidebar { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 14px 0 40px; font: 12px/1 var(--cp-mono, ui-monospace, monospace); }
+.cp-slidebar button { all: unset; cursor: pointer; font-size: 18px; padding: 8px 12px; border-radius: 999px; }
+.cp-slidebar button:hover, .cp-slidebar button:focus-visible { background: var(--cp-soft, #eee); outline: none; }
+.cp-slidecount { min-width: 5ch; text-align: center; color: var(--cp-dim, #777); }

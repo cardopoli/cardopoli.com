@@ -25,7 +25,7 @@
   </aside>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
-    {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
       <a class="all" href="{{ "/" | relURL }}">All work</a>
@@ -33,6 +33,25 @@
     </nav>
   </div>
 </article>
+<script>
+  // Slideshow posts ("Photos per row: Slideshow"): one photo at a time, arrows, keys and swipe, no autoplay.
+  // Without JavaScript every photo simply shows one under the other.
+  (() => { const g = document.querySelector('.cp-gallery[data-slides]'); if (!g) return;
+    const ps = [...g.querySelectorAll('.plate')]; if (ps.length < 2) return;
+    g.classList.add('cp-slides'); let i = 0;
+    const bar = document.createElement('div'); bar.className = 'cp-slidebar';
+    const mk = (cls, label, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.textContent = txt; return b; };
+    const prev = mk('cp-prev', 'Previous photo', '←'), next = mk('cp-next', 'Next photo', '→');
+    const count = document.createElement('span'); count.className = 'cp-slidecount'; count.setAttribute('aria-live', 'polite');
+    bar.append(prev, count, next); g.after(bar);
+    const show = n => { i = (n + ps.length) % ps.length; ps.forEach((p, k) => { p.classList.toggle('on', k === i); p.querySelector('img').loading = 'eager'; }); count.textContent = (i + 1) + ' / ' + ps.length; };
+    prev.onclick = () => show(i - 1); next.onclick = () => show(i + 1);
+    window.cpSlide = d => show(i + d);   // the arrow keys (handled below with the post's other keys) step through the photos
+    let x0 = null; g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    g.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+    show(0);
+  })();
+</script>
 <script>
   // each video: framed to fit the screen, with a big play button until it starts
   document.querySelectorAll('.cp-media video').forEach(v => {
@@ -78,6 +97,7 @@
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea')) return;
     if (v && !v.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
+    if (window.cpSlide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { window.cpSlide(e.key === 'ArrowLeft' ? -1 : 1); return; }
     const nav = s => { const a = document.querySelector(s); if (a) location.href = a.href; };
     if (e.key === 'ArrowLeft') nav('.cp-pager .prev');
     if (e.key === 'ArrowRight') nav('.cp-pager .next');

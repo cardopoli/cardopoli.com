@@ -3,6 +3,7 @@ title: "SCUOLA FURANO - TRIBUTE EP COVER"
 date: 2026-01-09T20:17:00
 projects: ["commissions", "still-life"]
 discipline: ["photography"]
+columns: "slide"
 client: "Scuola Furano"
 tags: ["commissions", "still life"]
 cover: "01.jpg"
