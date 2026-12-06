@@ -30,6 +30,7 @@
   function bar(cfg) {
     var now = here(location.pathname), b = document.body;
     if (!b.getAttribute('data-tool') && now && now !== 'admin') b.setAttribute('data-tool', now);
+    if (cfg.bar === 'worker') return; // the worker supplies both authenticated navigation variants
     if (now === 'admin') return pill(cfg);
     if (document.getElementById('cp-owner')) return;   // a server-side bar is already there
     if (cfg.bar === 'worker') return;                      // the site's worker draws it, for the owner only (cardopoli.com)
