@@ -20,6 +20,7 @@
 
 import { inbox } from './inbox.js';
 import { studio } from './studio.js';
+import { sheet } from './sheet.js';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
 
@@ -137,6 +138,8 @@ export default {
     try {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
+      // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
+      if (/^\/studio\/sheet\/?$/.test(url.pathname)) return await withBar(await sheet(request, env, url), request, env);
       if (url.pathname.startsWith('/studio/')) { const g = await gate(request, env, url); if (g) return g; }
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
       if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);
