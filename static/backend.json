@@ -1,8 +1,13 @@
 {
   "site": "cardopoli",
-  "tools": ["posts", "overview", "tools"],
+  "tools": [
+    "posts",
+    "overview",
+    "tools"
+  ],
   "clients": true,
   "bar": "worker",
   "posts_line": "Titles, filters, tags, hide and show, order on the homepage - many posts at once.",
-  "_help": "Which back-end tools this site has, for the black bar, the pill in Sveltia and the Overview. bar: worker = the worker draws the bar, for the owner only. Same pack as every site: hugo-site-kit docs/backend.md."
+  "_help": "Which back-end tools this site has, for the black bar, the pill in Sveltia and the Overview. bar: worker = the worker draws the bar, for the owner only. Same pack as every site: hugo-site-kit docs/backend.md.",
+  "contact_sheet": true
 }
