@@ -8,6 +8,6 @@
   "clients": true,
   "bar": "worker",
   "posts_line": "Titles, filters, tags, hide and show, order on the homepage - many posts at once.",
-  "_help": "Which back-end tools this site has, for the black bar, the pill in Sveltia and the Overview. bar: worker = the worker draws the bar, for the owner only. Same pack as every site: hugo-site-kit docs/backend.md.",
+  "_help": "Optional modules: tools, clients, contact_sheet (contextual action within Posts, not global navigation). Worker sites supply authenticated navigation.",
   "contact_sheet": true
 }
