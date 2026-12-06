@@ -77,7 +77,7 @@ export async function sheet(request, env, url) {
     <h2><span>${esc(j.name)} <small>${esc(j.year)}</small></span>${j.site ? `<a class="sh-on" href="/work/${esc(j.site)}/" target="_blank" rel="noopener">On the site ↗</a>` : '<span class="sh-new">Not on the site</span>'}</h2>
     <ul class="sh-frames"><li class="sh-wait">Loading frames…</li></ul>
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
-  const body = `<div class="st-head"><h1>Contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
+  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
   <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
