@@ -1,0 +1,18 @@
+{
+  "version": "2026.12.06.1",
+  "source_commit": "6d52c78700d9520993fdddb7883be2786354d66b",
+  "status": "source-aligned",
+  "cms": "0.249.0",
+  "prefix": "",
+  "shared_files": [
+    "static/admin/manage/index.html",
+    "layouts/_default/manage.html",
+    "static/js/backend.js",
+    "static/css/backend.css"
+  ],
+  "verification": {
+    "build": "pending",
+    "deployment": "pending",
+    "functional": "pending"
+  }
+}
