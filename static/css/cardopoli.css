@@ -416,3 +416,21 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
  .cp-public .cp-project-categories{padding:16px 0 20px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.cp-project-panel,.cp-panel-tab svg{transition:none!important}}
+
+/* Project panel, refined (7 Dec 2026): lighter, quieter, sits like a label rather than a box. Remove this block to go back. */
+.cp-project-panel{background:color-mix(in srgb,var(--cp-paper) 86%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.08)}
+.cp-project-heading{min-height:0;padding:14px 18px 14px 20px;align-items:center}
+.cp-project-name h1{font-size:13px;letter-spacing:.02em}
+.cp-project-sub{font-size:10.5px;letter-spacing:.04em;margin-top:3px;color:var(--cp-dim)}
+.cp-project-sub a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.cp-toggle{width:36px;height:36px;margin:-6px -8px -6px 0;border-radius:50%;transition:background .2s}
+.cp-toggle:hover{background:rgba(0,0,0,.05)}
+.cp-cross{width:12px;height:12px}
+.cp-cross::before,.cp-cross::after{width:12px;height:1.25px;border-radius:0}
+.cp-project-inner{padding:0 20px}
+.cp-project-inner .cp-body{padding-top:4px;font-size:12.5px;line-height:1.6}
+.cp-project-categories{font-size:10.5px;letter-spacing:.04em;padding:6px 0 16px;color:var(--cp-dim)}
+.cp-project-categories a{color:inherit}
+@media (prefers-reduced-transparency:reduce){.cp-project-panel{background:var(--cp-paper);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.cp-project-panel{left:calc(var(--cp-edge) + 16px);width:min(300px,calc(100vw - 2*var(--cp-edge) - 32px))}
+.cp-project-expansion .cp-project-inner > :first-child.cp-project-categories{padding-top:0}
