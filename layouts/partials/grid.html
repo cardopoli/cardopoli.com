@@ -69,3 +69,14 @@
 {{ else }}
 <p class="cp-empty">Nothing here yet.</p>
 {{ end }}
+<script>
+// 7 Dec 2026: leave a trail for the post pages (see layouts/work/single.html): the visible projects in order, this
+// address (with its filter) and the tile clicked. Coming back via the logo centres that tile again.
+(()=>{const g=document.getElementById('grid');if(!g)return;
+  let y=null;try{y=sessionStorage.getItem('cp-return');sessionStorage.removeItem('cp-return')}catch{}
+  if(y!==null){const go=()=>{const a=g.querySelector('a[href="'+y+'"]');a?a.scrollIntoView({block:'center',behavior:'instant'}):0};go();addEventListener('load',go,{once:true})}
+  g.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;
+    const list=[...g.querySelectorAll('li:not([hidden]) a[href]')].map(x=>({h:new URL(x.href,location.href).pathname,t:x.querySelector('.cp-cap')?.textContent.trim()||'',i:x.querySelector('img')?.currentSrc||x.querySelector('img')?.src||''}));
+    try{sessionStorage.setItem('cp-trail',JSON.stringify({back:location.href,y:a.getAttribute('href'),list}))}catch{}});
+})();
+</script>

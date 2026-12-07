@@ -1,3 +1,5 @@
 email: 'info@cardopoli.com'
 # Quiet buttons above the photo grid; each filters by a tag or project (e.g. Still Life)
 featured_tags: [still life, people, ecom, motion, creative direction]
+# End of each post: one small 1-bit square linking to the next project (follows the filter the visitor came from). false = off
+next_project: true

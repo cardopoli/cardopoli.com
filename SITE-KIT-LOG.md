@@ -53,3 +53,7 @@ Claude Code commits f5c3366, 1c44180 and b1ae903 subsequently replaced the homep
 ## 7 December 2026 (evening) - Claude
 
 Panel solid white (see-through blur read grey over dark photos). Mobile panel now two stages like desktop (title +, then details); arrow tab hidden. Desktop-only drag: drag by title bar, position remembered (localStorage cp-panel-pos), double-click resets; phones never move it. Client line hidden when the title already starts with the client. Mobile audit at 390px on home, filtered grid, 4 post types, Info, Links, 404: no horizontal overflow, axe WCAG 2 A/AA clean, screenshots checked. Commits 5e4da09 and the one after.
+
+## 7 December 2026 (late) - Claude
+
+Post navigation without clutter: the logo returns to the grid at the tile you opened (same filter) when you came from the grid (sessionStorage cp-trail), otherwise the homepage. End of each post: one small 1-bit dithered square (canvas, Bayer 8x8, levels stretched) linking to the next project in the filter you came from; hover = Info/Links orange; title only as tooltip/aria-label. Switch: data/site.yml next_project: false. Old text pager hidden (arrow keys still use it). Panel fades out at the end. Focus ring only for keyboards. Note: class .cp-next belongs to the slideshow buttons - the new block uses .cp-steps/.cp-step. Tested desktop and 390px: axe clean, slideshow fine, no JS errors.
