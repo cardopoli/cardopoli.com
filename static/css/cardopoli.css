@@ -481,3 +481,7 @@ body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline
  .cp-page:has(> p > img) .cols{column-width:220px;margin:0}
 }
 .cp-page > .cp-vh + p:not(:has(> img)){margin:0 0 40px}
+/* 7 Dec 2026: pager hover = no underline, the text and icon nudge towards where you're going */
+.cp-pager a > *{transition:transform .25s var(--cp-ease),background .2s var(--cp-ease)}
+@media (hover:hover){.cp-pager a:hover .cp-pg-t{text-decoration:none}.cp-pager .prev:hover > *{transform:translateX(-4px)}.cp-pager .next:hover > *{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.cp-pager a > *{transition:none}.cp-pager a:hover > *{transform:none!important}}
