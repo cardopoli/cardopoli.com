@@ -20,7 +20,8 @@
 {{- $labels := dict "ecom" "E-commerce" "motion" "Motion" "creative-direction" "Creative direction" "web-design" "Website design" -}}
 <article class="cp-post cp-project">
   <aside class="cp-project-panel" aria-label="Project information">
-    <div class="cp-project-heading">
+    <button class="cp-panel-tab" type="button" aria-expanded="false" aria-controls="cp-project-heading" aria-label="Show project title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="cp-project-heading" id="cp-project-heading">
       <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with $client }}<p class="cp-project-sub"><a href="{{ "/" | relURL }}?client={{ urlize . }}#work">{{ replace . "-" " " }}</a></p>{{ end }}{{ with .Params.subtitle }}{{ if ne (urlize .) (urlize $client) }}<p class="cp-project-sub">{{ . }}</p>{{ end }}{{ end }}</div>
       {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
     </div>
@@ -65,15 +66,30 @@
   });
 </script>
 <script>
-  // Single, fixed information card. No duplicated description and no hover state.
-  (()=>{const panel=document.querySelector('.cp-project-panel'),header=document.querySelector('.cp-head'),button=panel.querySelector('.cp-toggle'),region=panel.querySelector('.cp-project-expansion');
+  // Desktop: compact / expanded. Mobile: tab / compact / expanded.
+  (()=>{const panel=document.querySelector('.cp-project-panel'),header=document.querySelector('.cp-head'),button=panel.querySelector('.cp-toggle'),region=panel.querySelector('.cp-project-expansion'),tab=panel.querySelector('.cp-panel-tab'),heading=panel.querySelector('.cp-project-heading'),mobile=matchMedia('(max-width:640px)');
     const position=()=>{const y=Math.ceil(header?.getBoundingClientRect().bottom||0)+'px';panel.style.setProperty('--panel-top',y);panel.closest('.cp-project').style.setProperty('--panel-top',y);};
     position();addEventListener('resize',position);if(header&&'ResizeObserver' in window)new ResizeObserver(position).observe(header);
-    if(!button||!region)return;
-    const set=open=>{if(!open&&region.contains(document.activeElement))button.focus({preventScroll:true});panel.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close project information':'Show project information');region.inert=!open;region.setAttribute('aria-hidden',String(!open));};
-    panel.classList.add('is-ready');set(false);
-    button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='true'));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'&&document.querySelector('.cp-view')?.hidden!==false){e.preventDefault();e.stopImmediatePropagation();set(false);button.focus({preventScroll:true});}});
+    let stage=1;
+    const set=(next,focus=false)=>{
+      if(!mobile.matches)next=Math.max(1,next);
+      if(!region&&next===2)next=1;
+      const retract=mobile.matches&&next===0,open=next===2;
+      if(retract&&panel.contains(document.activeElement)&&document.activeElement!==tab)tab.focus({preventScroll:true});
+      else if(!open&&region?.contains(document.activeElement))button?.focus({preventScroll:true});
+      stage=next;panel.classList.toggle('is-retracted',retract);panel.classList.toggle('is-open',open);
+      heading.inert=retract;heading.setAttribute('aria-hidden',String(retract));
+      tab.setAttribute('aria-expanded',String(!retract));tab.setAttribute('aria-label',retract?'Show project title':'Hide project panel');
+      if(button){button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close project information':'Show project information');}
+      if(region){region.inert=!open;region.setAttribute('aria-hidden',String(!open));}
+      if(focus){if(retract)tab.focus({preventScroll:true});else if(open)button?.focus({preventScroll:true});}
+    };
+    panel.classList.add('is-ready');set(mobile.matches?0:1);
+    tab.addEventListener('click',()=>set(stage===0?1:0));
+    button?.addEventListener('click',()=>set(stage===2?1:2));
+    const adapt=()=>set(mobile.matches?0:1);
+    if(mobile.addEventListener)mobile.addEventListener('change',adapt);else mobile.addListener(adapt);
+    document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('.cp-view')?.hidden===false)return;if(stage===2||(mobile.matches&&stage===1)){e.preventDefault();e.stopImmediatePropagation();set(stage-1,true);}});
   })();
 </script>
 {{ if $plates }}

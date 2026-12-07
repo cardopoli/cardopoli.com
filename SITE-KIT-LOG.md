@@ -41,3 +41,7 @@ Follow-up: visible fixed All work destination; remove repeated client suffix fro
 ## 7 December 2026 - Portfolio taxonomy navigation
 
 Removed both All work links from project pages. Client names link to exact client-filtered portfolio grids, and existing project categories and disciplines link to the existing tag filter. Curated homepage filters remain unchanged. Grid shows active filter, result count, Clear filter and empty state. Filter URLs and history-entry scroll positions support browser Back/Forward; explicit category links land at the grid, not the opener. Existing chronological previous/next links retained at bottom as secondary navigation. No new recommendations, metadata migration or backend changes. Source script syntax checked; Hugo build, browser history and live visual verification pending.
+
+## 7 December 2026 - Mobile portfolio refinement
+
+At <=640px, project info starts as 44px arrow tab, expands to compact title/client and then full details via plus/X. Retract arrow and Escape reverse states; accessible controls and responsive breakpoint reset. Panel width 260px max, title 12px, client 10px, body 12px. Mobile grid captions visually hidden (accessible text retained), 10px gutters, wordmark 20px. Desktop and operational backend unchanged. Source JS syntax checked; live iOS and desktop visual testing pending.

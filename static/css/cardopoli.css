@@ -391,3 +391,28 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
 .cp-public .cp-filter-reset{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 .cp-public .cp-filter-status[hidden],.cp-public .cp-filter-reset[hidden],.cp-public .cp-filter-empty[hidden],.cp-public .cp-grid li[hidden]{display:none!important}
 @media(max-width:640px){.cp-public .cp-project-panel{top:calc(var(--panel-top) + 22px);max-height:calc(100dvh - var(--panel-top) - 38px)}.cp-public .cp-filter-status{margin-bottom:16px}}
+
+/* Mobile portfolio: unobstructed media first; a three-state information panel. Desktop unchanged. */
+.cp-panel-tab{display:none}
+@media screen and (max-width:640px){
+ body.cp-public .cp-logo{font-size:20px}
+ .cp-public .cp-grid{column-gap:10px}
+ .cp-public .cp-grid li{margin-bottom:10px}
+ .cp-public .cp-grid .cp-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:0}
+ .cp-public .cp-project-panel{--panel-pad:14px;--panel-width:min(260px,calc(100vw - 32px));width:var(--panel-width);top:calc(var(--panel-top) + 22px);max-height:calc(100dvh - var(--panel-top) - 38px);transition:width .28s var(--cp-ease)}
+ .cp-public .cp-project-panel.is-ready .cp-panel-tab{display:grid;place-items:center;position:absolute;top:0;left:0;width:44px;height:44px;padding:0;background:none;border:0;color:inherit;cursor:pointer;z-index:1}
+ .cp-panel-tab svg{width:22px;height:22px;transition:transform .28s var(--cp-ease)}
+ .cp-project-panel.is-ready:not(.is-retracted) .cp-panel-tab svg{transform:rotate(180deg)}
+ .cp-public .cp-project-panel.is-ready .cp-project-heading{padding:10px 10px 10px 44px;gap:4px;min-height:54px;align-items:center}
+ .cp-public .cp-project-name h1{font-size:12px;line-height:1.25}
+ .cp-public .cp-project-sub{font-size:10px;line-height:1.3}
+ .cp-public .cp-project-panel .cp-toggle{width:44px;height:44px;margin:-5px -4px -5px 0}
+ .cp-public .cp-project-panel .cp-cross{scale:.85}
+ .cp-public .cp-project-panel.is-ready.is-retracted{width:44px;height:44px}
+ .cp-public .cp-project-panel.is-ready.is-retracted .cp-project-heading{visibility:hidden;pointer-events:none}
+ .cp-public .cp-project-panel.is-ready.is-retracted .cp-project-expansion{visibility:hidden}
+ .cp-public .cp-project-inner .cp-body{font-size:12px;line-height:1.5;padding-top:12px}
+ .cp-public .cp-project-inner .cp-body p{margin-bottom:12px}
+ .cp-public .cp-project-categories{padding:16px 0 20px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.cp-project-panel,.cp-panel-tab svg{transition:none!important}}
