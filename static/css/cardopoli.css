@@ -454,17 +454,13 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
 }
 
 /* 7 Dec 2026: end of post = the next project as one small dithered square at the right, arrow only (old text pager hidden, still used by arrow keys); panel fades out there; focus ring only for keyboards */
-.cp-project .cp-pager{display:none}
 body.cp-public :is(a,button):focus:not(:focus-visible){outline:none}
 body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline-offset:2px;border-radius:50%}
 .cp-project-panel{transition:opacity .3s var(--cp-ease)}.cp-project-panel.is-away{opacity:0;pointer-events:none}
-/* 7 Dec 2026 v4: previous / next as two small dithered squares at either end, arrow underneath, no titles */
-.cp-steps{display:flex;justify-content:flex-end;align-items:flex-end;margin:96px 0 0}
-.cp-step{display:grid;justify-items:start;gap:8px;color:var(--cp-ink);text-decoration:none}
-.cp-step.next{justify-items:end}
-.cp-step img,.cp-step canvas{grid-row:1;grid-column:1;width:96px;height:96px;object-fit:cover;border-radius:2px;image-rendering:pixelated}
-.cp-step canvas{position:relative;z-index:1;background:var(--cp-paper);transition:background .25s var(--cp-ease)}
-.cp-step.is-dithered img{opacity:0}
-.cp-step-arrow{font:400 14px/1 var(--cp-font);color:var(--cp-dim);transition:color .2s,transform .2s var(--cp-ease)}
-@media (hover:hover){.cp-step:hover canvas{background:var(--cp-accent)}.cp-step:hover .cp-step-arrow{color:var(--cp-ink)}.cp-step.prev:hover .cp-step-arrow{transform:translateX(-3px)}.cp-step.next:hover .cp-step-arrow{transform:translateX(3px)}}
-@media (max-width:640px){.cp-steps{margin-top:64px}.cp-step img,.cp-step canvas{width:80px;height:80px}}
+/* 7 Dec 2026 v5: the text pager is back (black now), each link with a small square 1-bit icon of that project - before "← previous", after "next →"; orange on hover */
+.cp-project .cp-pager{display:grid;color:var(--cp-ink)}
+.cp-pager a{display:inline-flex;align-items:center;gap:10px;color:var(--cp-ink)}
+.cp-pager .next{justify-content:flex-end}
+.cp-pager .cp-pg-ico{width:28px;height:28px;flex:none;object-fit:cover;border-radius:1px;image-rendering:pixelated;background:var(--cp-paper);transition:background .2s var(--cp-ease)}
+.cp-pager a.is-dithered img.cp-pg-ico{display:none}
+@media (hover:hover){.cp-pager a:hover canvas.cp-pg-ico{background:var(--cp-accent)}.cp-pager a:hover .cp-pg-t{text-decoration:underline;text-underline-offset:3px}}

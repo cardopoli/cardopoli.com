@@ -31,15 +31,10 @@
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     <nav class="cp-pager" aria-label="More">
-      {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
-      {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title | default "Next" }} →</a>{{ else }}<span></span>{{ end }}
+      {{ with .NextInSection }}{{ $n := . }}<a class="prev" href="{{ .RelPermalink }}">{{ with partial "cover.html" (dict "page" $n "width" 160) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-pg-t">← {{ $n.Title | default "Previous" }}</span></a>{{ else }}<span></span>{{ end }}
+      {{ with .PrevInSection }}{{ $n := . }}<a class="next" href="{{ .RelPermalink }}"><span class="cp-pg-t">{{ $n.Title | default "Next" }} →</span>{{ with partial "cover.html" (dict "page" $n "width" 160) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}</a>{{ else }}<span></span>{{ end }}
     </nav>
-    {{- /* 7 Dec 2026: one small 1-bit square for the next project at the right end of the page (data/site.yml next_project: false switches it off), arrows only (titles for screen readers and on hover). JS follows the filter you came from */}}
-    {{- if site.Data.site.next_project | default true }}
-    <nav class="cp-steps" aria-label="Next project">
-    {{- with .PrevInSection | default (index (where .Site.RegularPages "Section" "work") 0) }}{{ $n := . }}<a class="cp-step next" href="{{ .RelPermalink }}" aria-label="Next project: {{ .Title }}" title="{{ .Title }}">{{ with partial "cover.html" (dict "page" $n "width" 480) }}<img src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-step-arrow" aria-hidden="true">→</span></a>{{ end }}
-    </nav>
-    {{- end }}
+    {{- /* 7 Dec 2026: (removed: big next square; the text pager below carries small dithered icons instead), arrows only (titles for screen readers and on hover). JS follows the filter you came from */}}
   </div>
 </article>
 <script>
@@ -155,30 +150,28 @@
 // 7 Dec 2026: navigation that stays invisible. The grid leaves a "trail" (sessionStorage cp-trail): the projects you
 // were looking at, in order, plus where you were. Here: the logo takes you back to that exact spot, and "Next project"
 // follows the same filter. Arrived from Google or a link? Logo = homepage, next = the site's own order.
-(()=>{const nb=document.querySelector('.cp-steps'),pn=document.querySelector('.cp-project-panel');if(nb&&pn&&'IntersectionObserver' in window)new IntersectionObserver(es=>pn.classList.toggle('is-away',es[0].isIntersecting),{threshold:.15}).observe(nb)})();
+(()=>{const nb=document.querySelector('.cp-pager'),pn=document.querySelector('.cp-project-panel');if(nb&&pn&&'IntersectionObserver' in window)new IntersectionObserver(es=>pn.classList.toggle('is-away',es[0].isIntersecting),{threshold:.15}).observe(nb)})();
 (()=>{let t;try{t=JSON.parse(sessionStorage.getItem('cp-trail')||'null')}catch{}if(!t||!t.list)return;
   const here=location.pathname,i=t.list.findIndex(x=>x.h===here);if(i<0)return;
   const logo=document.querySelector('.cp-logo');
   logo?.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();try{sessionStorage.setItem('cp-return',String(t.y||0))}catch{}location.href=t.back});
-  const setStep=(sel,m,word)=>{const a=document.querySelector(sel);if(!a||!m||m.h===here)return;a.href=m.h;a.title=m.t;a.setAttribute('aria-label',word+' project: '+m.t);const im=a.querySelector('img');if(im&&m.i)im.src=m.i};
-  const n=t.list[(i+1)%t.list.length],pv=t.list[(i-1+t.list.length)%t.list.length];
-  setStep('.cp-step.next',n,'Next');if(!n||n.h===here)return;
-  const nx=document.querySelector('.cp-pager .next');if(nx)nx.href=n.h;const px=document.querySelector('.cp-pager .prev');if(px&&pv)px.href=pv.h;
+  const set=(sel,m,arrow)=>{const a=document.querySelector(sel);if(!a||!m||m.h===here)return;a.href=m.h;const t=a.querySelector('.cp-pg-t');if(t)t.textContent=arrow==='←'?'← '+m.t:m.t+' →';const im=a.querySelector('.cp-pg-ico');if(im&&m.i)im.src=m.i};
+  set('.cp-pager .next',t.list[(i+1)%t.list.length],'→');set('.cp-pager .prev',t.list[(i-1+t.list.length)%t.list.length],'←');
 })();
 </script>
 <script>
 // 7 Dec 2026: the "Next project" thumbnail as a square 1-bit ordered dither: black dots, light parts see-through
 // (paper, orange on hover - the Info/Links colour). Levels are stretched first so pale covers still read.
 const B=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
-document.querySelectorAll('.cp-step').forEach(a=>{const im=a.querySelector('img');if(!im)return;
-  const draw=()=>{const n=128,c=a.querySelector('canvas')||document.createElement('canvas');c.width=n;c.height=n;c.setAttribute('aria-hidden','true');
+document.querySelectorAll('.cp-pager a').forEach(a=>{const im=a.querySelector('.cp-pg-ico');if(!im)return;
+  const draw=()=>{const n=64,c=a.querySelector('canvas')||document.createElement('canvas');c.width=n;c.height=n;c.setAttribute('aria-hidden','true');
     const x=c.getContext('2d',{willReadFrequently:true}),s=Math.min(im.naturalWidth,im.naturalHeight);if(!s)return;
     x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,n,n);let d;try{d=x.getImageData(0,0,n,n)}catch{return}
     const p=d.data,L=new Float32Array(n*n);let lo=255,hi=0;
     for(let i=0;i<n*n;i++){const k=i*4,l=.3*p[k]+.59*p[k+1]+.11*p[k+2];L[i]=l;if(l<lo)lo=l;if(l>hi)hi=l}
     const r=Math.max(1,hi-lo);
     for(let i=0;i<n*n;i++){const k=i*4,l=(L[i]-lo)/r*255,t=(B[(i%n%8)+8*(Math.floor(i/n)%8)]+.5)*4,dark=l<=t;p[k]=p[k+1]=p[k+2]=17;p[k+3]=dark?255:0}
-    x.putImageData(d,0,0);if(!c.isConnected)im.after(c);a.classList.add('is-dithered')};
+    x.putImageData(d,0,0);if(!c.isConnected){c.className='cp-pg-ico';im.after(c)}a.classList.add('is-dithered')};
   if(im.complete&&im.naturalWidth)draw();else im.addEventListener('load',draw);
   new MutationObserver(()=>{a.classList.remove('is-dithered');im.addEventListener('load',draw,{once:true})}).observe(im,{attributes:true,attributeFilter:['src']});
 });

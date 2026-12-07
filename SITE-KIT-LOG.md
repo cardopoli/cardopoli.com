@@ -57,3 +57,7 @@ Panel solid white (see-through blur read grey over dark photos). Mobile panel no
 ## 7 December 2026 (late) - Claude
 
 Post navigation without clutter: the logo returns to the grid at the tile you opened (same filter) when you came from the grid (sessionStorage cp-trail), otherwise the homepage. End of each post: one small 1-bit dithered square (canvas, Bayer 8x8, levels stretched) linking to the next project in the filter you came from; hover = Info/Links orange; title only as tooltip/aria-label. Switch: data/site.yml next_project: false. Old text pager hidden (arrow keys still use it). Panel fades out at the end. Focus ring only for keyboards. Note: class .cp-next belongs to the slideshow buttons - the new block uses .cp-steps/.cp-step. Tested desktop and 390px: axe clean, slideshow fine, no JS errors.
+
+## 7 December 2026 (late, v5) - Claude
+
+Enrico preferred the original text pager: restored (← previous title / next title →), text now black, each link with a small 28px square 1-bit icon of that project (before ← previous, after next →), orange on hover. Big next-project square and the next_project switch removed. Logo return, filter-following (pager titles, links and icons follow the filter you came from), panel fade and keyboard-only focus ring kept.
