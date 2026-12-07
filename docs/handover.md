@@ -81,3 +81,7 @@ See [Nested collections](nested-collections.md) for the explicit folder-move pol
 ## Optional photography editorial UX
 
 See [Editorial UX](editorial-ux.md) for cover and preview settings, legacy compatibility, and purpose-specific editing recipes. Do not apply the photography schema to the default flat catalogue.
+
+## Cardopoli dated handovers
+
+- [7 December 2026 - portfolio, mobile, Studio and GIF](handovers/2026-12-07.md)

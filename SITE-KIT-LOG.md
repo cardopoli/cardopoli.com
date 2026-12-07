@@ -45,3 +45,7 @@ Removed both All work links from project pages. Client names link to exact clien
 ## 7 December 2026 - Mobile portfolio refinement
 
 At <=640px, project info starts as 44px arrow tab, expands to compact title/client and then full details via plus/X. Retract arrow and Escape reverse states; accessible controls and responsive breakpoint reset. Panel width 260px max, title 12px, client 10px, body 12px. Mobile grid captions visually hidden (accessible text retained), 10px gutters, wordmark 20px. Desktop and operational backend unchanged. Source JS syntax checked; live iOS and desktop visual testing pending.
+
+## 7 December 2026 - Follow-up and dated handover
+
+Claude Code commits f5c3366, 1c44180 and b1ae903 subsequently replaced the homepage GIF, hid unfiltered grid status and refined the project panel. See [dated handover](docs/handovers/2026-12-07.md) for current source state, superseded measurements and outstanding verification.
