@@ -35,3 +35,5 @@ Added Open all projects alongside Projects heading and primary Open project at t
 ## 7 December 2026 - Public portfolio panel and typography
 
 Site-specific implementation: Helvetica public typography scoped to cp-public; operational backend fonts untouched. Fixed single information card, 320px desktop, responsive mobile, rotating plus/X, content-driven expansion with viewport-bounded scrolling, original description once, categories inside, explicit All work. Photo viewer gains visible close and mobile arrows, browser Back and focus restoration. Existing media and gallery retained. JavaScript syntax checked; actual Hugo build, desktop/mobile screenshots and accessibility testing pending.
+
+Follow-up: visible fixed All work destination; remove repeated client suffix from the displayed title only when an exact case-insensitive match exists; embedded Dropbox gallery close is now a native button with the same X treatment. Existing content untouched. Visual testing pending.

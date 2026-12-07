@@ -19,7 +19,7 @@
 <article class="cp-post cp-project">
   <aside class="cp-project-panel" aria-label="Project information">
     <div class="cp-project-heading">
-      <div class="cp-project-name"><h1>{{ .Title }}</h1>{{ with .Params.subtitle }}<p class="cp-project-sub">{{ . }}</p>{{ else }}{{ with .Params.client }}<p class="cp-project-sub">{{ replace . "-" " " }}</p>{{ end }}{{ end }}</div>
+      <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with .Params.subtitle }}<p class="cp-project-sub">{{ . }}</p>{{ else }}{{ with .Params.client }}<p class="cp-project-sub">{{ replace . "-" " " }}</p>{{ end }}{{ end }}</div>
       {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
     </div>
     {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
@@ -67,7 +67,7 @@
 <script>
   // Single, fixed information card. No duplicated description and no hover state.
   (()=>{const panel=document.querySelector('.cp-project-panel'),header=document.querySelector('.cp-head'),button=panel.querySelector('.cp-toggle'),region=panel.querySelector('.cp-project-expansion');
-    const position=()=>{panel.style.setProperty('--panel-top',Math.ceil(header?.getBoundingClientRect().bottom||0)+'px');};
+    const position=()=>{const y=Math.ceil(header?.getBoundingClientRect().bottom||0)+'px';panel.style.setProperty('--panel-top',y);panel.closest('.cp-project').style.setProperty('--panel-top',y);};
     position();addEventListener('resize',position);if(header&&'ResizeObserver' in window)new ResizeObserver(position).observe(header);
     if(!button||!region)return;
     const set=open=>{if(!open&&region.contains(document.activeElement))button.focus({preventScroll:true});panel.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close project information':'Show project information');region.inert=!open;region.setAttribute('aria-hidden',String(!open));};
