@@ -1,0 +1,34 @@
+{{- /* SITE KIT - /manage/terms/: words for page parts, behaviour and code, so requests and docs use the same names.
+     Text lives in content/terms.md (copy of hugo-site-kit docs/glossary.md). Owner area, not indexed. */ -}}
+<!DOCTYPE html>
+<html lang="en-gb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Terms · {{ site.Title }}</title>
+  <style>
+    .wrap{max-width:860px;margin:0 auto;padding:24px 20px 96px}
+    .terms h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:40px 0 12px;padding-top:14px;border-top:1px solid #e5e5e5}
+    .terms ul{list-style:none;margin:0;padding:0}.terms li{padding:9px 0;border-bottom:1px solid #f0f0f0;line-height:1.55}
+    .terms li[hidden],.terms h2[hidden]{display:none}.terms strong{font-weight:600}
+    .terms code{font-size:.9em;background:#f3f3f3;padding:1px 5px;border-radius:3px}
+    .find{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid #ddd;border-radius:999px;margin:8px 0 0}
+    .intro{color:#666;margin:6px 0 16px}
+  </style>
+  <link rel="stylesheet" href="/css/backend.css"><script src="/js/backend.js" defer></script>
+</head>
+<body data-tool="terms">
+<div class="wrap">
+  <header class="top mono"><nav class="crumbs"><a href="{{ "/manage/" | relURL }}">Overview</a><i>/</i><span class="here">Terms</span></nav></header>
+  <h1>Terms</h1>
+  <input class="find" type="search" placeholder="Find a word…" aria-label="Find a word">
+  <div class="terms">{{ .Content }}</div>
+</div>
+<script>
+(()=>{const f=document.querySelector('.find'),items=[...document.querySelectorAll('.terms li')],heads=[...document.querySelectorAll('.terms h2')];
+f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();items.forEach(li=>li.hidden=!!q&&!li.textContent.toLowerCase().includes(q));
+heads.forEach(h=>{let n=h.nextElementSibling;const any=n&&[...n.querySelectorAll('li')].some(li=>!li.hidden);h.hidden=!any;if(n)n.hidden=!any})})})();
+</script>
+</body>
+</html>

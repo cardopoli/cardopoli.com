@@ -68,7 +68,7 @@
   {{- else if and .File (eq .Section "go") }}{{ $edit = printf "funnels/entries/%s" (strings.TrimSuffix ".md" (strings.TrimPrefix "go/" .File.Path)) }}{{ end }}
   <script>(() => { try { if (localStorage.getItem('cp-owner') !== '1') return; } catch (e) { return; }
     const e = {{ $edit }}, d = document.createElement('nav'); d.id = 'cp-edit'; d.setAttribute('aria-label', 'Owner');
-    d.innerHTML = (e ? '<a href="/admin/#/collections/' + e + '">Edit this page</a>' : '') + '<a href="/manage/">Overview</a><a href="/admin/manage/">Posts</a><a href="/studio/links">Clients</a><a href="/manage/#workflow">Help</a>';
+    d.innerHTML = (e ? '<a href="/admin/#/collections/' + e + '">Edit this page</a>' : '') + '<a href="/manage/">Overview</a><a href="/admin/manage/">Posts</a><a href="/studio/links">Clients</a><a href="/manage/terms/">Terms</a><a href="/manage/#workflow">Help</a>';
     const st = document.createElement('style'); st.textContent = '#cp-edit{position:fixed;left:12px;bottom:12px;z-index:90;display:flex;flex-wrap:wrap;max-width:calc(100vw - 24px);box-sizing:border-box;gap:2px;padding:4px;border-radius:999px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1 "Inter Tight",system-ui,sans-serif}#cp-edit a{color:#fff;text-decoration:none;padding:7px 11px;border-radius:999px}#cp-edit a:hover,#cp-edit a:focus-visible{background:rgba(255,255,255,.2);outline:none}@media print{#cp-edit{display:none}}';
     document.head.append(st); document.body.append(d); })();</script>
 

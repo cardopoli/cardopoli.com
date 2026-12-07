@@ -15,7 +15,7 @@
     n.innerHTML=a('/manage/','Overview',now==='overview',pill)+groups.map(([name,items])=>{
       const links=items.filter(t=>enabled(c,t[0])&&(!pill||t[0]!=='admin')).map(t=>a(t[1],t[2],t[0]===now,pill)).join('');
       return links?'<span class="cp-navgroup"><span class="cp-navlabel">'+name+'</span>'+links+'</span>':'';
-    }).join('')+'<span class="sp"></span>'+a('/manage/#workflow','Help',false,pill)+a('/','Website',false,pill);
+    }).join('')+'<span class="sp"></span>'+a('/manage/terms/','Terms',false,pill)+a('/manage/#workflow','Help',false,pill)+a('/','Website',false,pill);
     pill?b.appendChild(n):b.prepend(n);
   }
   const go=()=>fetch('/backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():defaults).catch(()=>defaults).then(run);
