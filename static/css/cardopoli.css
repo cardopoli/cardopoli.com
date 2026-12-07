@@ -497,3 +497,11 @@ body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline
 @media (hover:hover){.cp-pager .prev:hover > *,.cp-pager .next:hover > *{transform:none}.cp-pager .prev:hover .cp-pg-arrow{transform:translateX(-5px)}.cp-pager .next:hover .cp-pg-arrow{transform:translateX(5px)}}
 @media (max-width:640px){.cp-pager .cp-pg-ico{width:36px;height:36px}.cp-pager a{gap:8px}}
 @media (prefers-reduced-motion:reduce){.cp-pg-arrow{transition:none}.cp-pager a:hover .cp-pg-arrow{transform:none!important}}
+
+/* 7 Dec 2026: focus rings only while someone is using the keyboard (html.kbd, set in baseof.html) - no leftover rings on
+   photos, X, links after a click or after the viewer hands focus back. No blue selection flash on double-clicked photos/controls. */
+html:not(.kbd) body.cp-public :focus{outline:none!important;box-shadow:none}
+html.kbd body.cp-public :focus-visible{outline:1.5px solid currentColor;outline-offset:3px}
+body.cp-public{-webkit-tap-highlight-color:transparent}
+body.cp-public :is(.cp-gallery,.cp-media,.cp-grid,.cp-pager,.cp-project-heading,.cp-view,button) :is(img,canvas,span,button),body.cp-public button{-webkit-user-select:none;user-select:none}
+body.cp-public img{-webkit-user-drag:none}

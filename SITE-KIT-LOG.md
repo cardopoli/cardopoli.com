@@ -65,3 +65,7 @@ Enrico preferred the original text pager: restored (← previous title / next ti
 ## 7 December 2026 (late) - Info and Links
 
 Two columns from 900px: Info = picture left, text right; Links = text left, picture right (page class cp-page--<name>; picture sticky). Even spacing: gap under the Info intro, list rows on Links. Phones unchanged order (one column). axe clean, no overflow.
+
+## 7 December 2026 (late) - focus rings
+
+Rings show only while the keyboard is in use (html.kbd set on Tab/arrows/Enter/Space, removed on any pointer press; script in baseof.html head). No leftover rings on photos, X or links after clicks or when the viewer returns focus. No selection flash on double-clicked photos/controls. Pager: arrow, icon (44px), name; only the arrow moves.
