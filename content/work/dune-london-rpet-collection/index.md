@@ -1,14 +1,29 @@
 ---
-title: "DUNE LONDON - RPET COLLECTION"
+aliases:
+  - /post/808807900963389440/
+  - /work/creative-direction-2025-01-5/
+title: DUNE LONDON - RPET COLLECTION
+subtitle: ''
 date: 2025-01-01T14:42:00
-projects: ["creative-direction"]
-discipline: ["creative-direction"]
-client: "Dune London"
-tags: ["creative direction"]
-cover: "01.jpg"
-tumblr_id: "808807900963389440"
-aliases: ["/post/808807900963389440/", "/work/creative-direction-2025-01-5/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+cover: 01.jpg
+columns: slide
+projects:
+  - creative-direction
+discipline:
+  - creative-direction
+client: Dune London
+project: ''
+tags:
+  - creative direction
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
+tumblr_id: '808807900963389440'
 ---
 
 ![Dune London rPet Collection title on a winter beach - art direction for Dune London's rPet Collection](01.jpg)
