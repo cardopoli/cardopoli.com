@@ -50,7 +50,7 @@
       const label=!f.value?'All projects':f.type==='client'?(client?.dataset.clientLabel||f.value.replaceAll('-',' ')):labels[f.value]||curated?.textContent.trim()||f.value.replaceAll('-',' ');
       status.querySelector('.cp-filter-label').textContent=label;
       status.querySelector('.cp-filter-count').textContent=count+' project'+(count===1?'':'s');
-      status.hidden=false;reset.hidden=!f.value;empty.hidden=count!==0;
+      status.hidden=!f.value;reset.hidden=!f.value;empty.hidden=count!==0;
       if(before)for(const li of items){if(li.hidden||!li.animate)continue;const was=before.get(li),now=li.getBoundingClientRect();if(was){const dx=was.left-now.left,dy=was.top-now.top;if(dx||dy)li.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.7,.2,1)'});}else li.animate([{opacity:0},{opacity:1}],{duration:280});}
     }
     function savePosition(){try{history.replaceState({...history.state,cpGrid:{filter:current,y:scrollY}},'',location.href);}catch{}}
