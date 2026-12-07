@@ -57,14 +57,38 @@
   })();
 </script>
 <script>
-  // each video: framed to fit the screen, with a big play button until it starts
-  document.querySelectorAll('.cp-media video').forEach(v => {
-    const w = document.createElement('div'); w.className = 'cp-vid'; v.before(w); w.append(v);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-play'; b.setAttribute('aria-label', 'Play video');
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
-    b.addEventListener('click', () => v.play()); w.append(b);
-    v.addEventListener('play', () => w.classList.add('playing'));
-  });
+  // 7 Dec 2026: every film is one frame like a photo - the still with a quiet play button, nothing else. Pressing play
+  // plays it in place: own files with their controls appearing only once playing; YouTube loaded from youtube-nocookie
+  // only then. The YouTube link moves into the info panel ("Watch on YouTube"). If the post's only photo is the film's
+  // own still (the cover), it isn't repeated under the film.
+  (() => {
+    const media = document.querySelector('.cp-media'); if (!media) return;
+    const gallery = document.querySelector('.cp-gallery'), plates = gallery ? [...gallery.querySelectorAll('a.plate')] : [];
+    const still = plates[0]?.querySelector('img');
+    const btn = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-play'; b.setAttribute('aria-label', 'Play film');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return b; };
+    media.querySelectorAll('video').forEach(v => {
+      const w = document.createElement('div'); w.className = 'cp-vid'; v.before(w); w.append(v); v.controls = false;
+      const b = btn(); b.addEventListener('click', () => { v.controls = true; v.play(); }); w.append(b);
+      v.addEventListener('play', () => w.classList.add('playing'));
+    });
+    let usedStill = false;
+    media.querySelectorAll('a.yt[data-yt]').forEach(a => {
+      const id = a.dataset.yt, title = a.textContent.replace('YouTube ↗', '').replace('▶', '').trim();
+      const w = document.createElement('div'); w.className = 'cp-vid cp-yt';
+      const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+      if (still && !usedStill) { im.src = still.currentSrc || still.src; usedStill = true; } else im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg';
+      const b = btn(); w.append(im, b); a.replaceWith(w);
+      b.addEventListener('click', () => { const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0'; f.title = title;
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+        w.replaceChildren(f); w.classList.add('playing'); f.focus(); });
+      const inner = document.querySelector('.cp-project-inner') || document.querySelector('.cp-project-heading');
+      if (inner) { const l = document.createElement('p'); l.className = 'cp-watch'; l.innerHTML = '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>';
+        (inner.querySelector('.cp-project-categories') ? inner.querySelector('.cp-project-categories').before(l) : inner.append(l)); }
+    });
+    if (usedStill && plates.length === 1) gallery.hidden = true;
+  })();
 </script>
 <script>
   // Desktop: compact / expanded. Mobile: tab / compact / expanded.

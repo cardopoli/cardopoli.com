@@ -69,3 +69,7 @@ Two columns from 900px: Info = picture left, text right; Links = text left, pict
 ## 7 December 2026 (late) - focus rings
 
 Rings show only while the keyboard is in use (html.kbd set on Tab/arrows/Enter/Space, removed on any pointer press; script in baseof.html head). No leftover rings on photos, X or links after clicks or when the viewer returns focus. No selection flash on double-clicked photos/controls. Pager: arrow, icon (44px), name; only the arrow moves.
+
+## 7 December 2026 (night) - films
+
+Film posts as one frame like a photo: still at full width, rounded, a quiet white play button (same family as the panel +/x); plays in place (own files show controls only once playing; YouTube from youtube-nocookie only on play). YouTube title bar gone - "Watch on YouTube" moves into the panel. The still is not repeated under the film. Also fixed: panel faded straight away on short posts (now only when the pager reaches it).

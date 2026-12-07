@@ -505,3 +505,17 @@ html.kbd body.cp-public :focus-visible{outline:1.5px solid currentColor;outline-
 body.cp-public{-webkit-tap-highlight-color:transparent}
 body.cp-public :is(.cp-gallery,.cp-media,.cp-grid,.cp-pager,.cp-project-heading,.cp-view,button) :is(img,canvas,span,button),body.cp-public button{-webkit-user-select:none;user-select:none}
 body.cp-public img{-webkit-user-drag:none}
+
+/* 7 Dec 2026: films as one frame, like a photo - full width, rounded like the photos, a quiet white play button (same family as the panel's +/x) */
+.cp-project .cp-media{text-align:left}
+.cp-project .cp-media .cp-vid{display:block;position:relative;width:100%;margin:0 0 16px;border-radius:4px;overflow:hidden;background:#111}
+.cp-project .cp-media .cp-vid video{width:100%!important;max-height:none;height:auto;display:block}
+.cp-project .cp-media .cp-yt{aspect-ratio:16/9}
+.cp-project .cp-media .cp-yt img,.cp-project .cp-media .cp-yt iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.cp-project .cp-media .cp-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  background:var(--cp-paper);color:var(--cp-ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.18);transition:transform .25s var(--cp-ease)}
+.cp-project .cp-media .cp-play svg{width:22px;height:22px;margin:0 0 0 3px}
+@media (hover:hover){.cp-project .cp-media .cp-vid:hover .cp-play{transform:scale(1.08)}}
+.cp-project .cp-media .cp-vid.playing .cp-play{display:none}
+.cp-watch{margin:4px 0 12px;font-size:12px}
+@media (max-width:640px){.cp-project .cp-media .cp-play{width:52px;height:52px}}
