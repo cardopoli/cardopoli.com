@@ -150,7 +150,7 @@
 // 7 Dec 2026: navigation that stays invisible. The grid leaves a "trail" (sessionStorage cp-trail): the projects you
 // were looking at, in order, plus where you were. Here: the logo takes you back to that exact spot, and "Next project"
 // follows the same filter. Arrived from Google or a link? Logo = homepage, next = the site's own order.
-(()=>{const nb=document.querySelector('.cp-pager'),pn=document.querySelector('.cp-project-panel');if(nb&&pn&&'IntersectionObserver' in window)new IntersectionObserver(es=>pn.classList.toggle('is-away',es[0].isIntersecting),{threshold:.15}).observe(nb)})();
+(()=>{const nb=document.querySelector('.cp-pager'),pn=document.querySelector('.cp-project-panel');if(!nb||!pn)return;let raf=0;const chk=()=>{raf=0;pn.classList.toggle('is-away',nb.getBoundingClientRect().top<pn.getBoundingClientRect().bottom+24)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk()})();
 (()=>{let t;try{t=JSON.parse(sessionStorage.getItem('cp-trail')||'null')}catch{}if(!t||!t.list)return;
   const here=location.pathname,i=t.list.findIndex(x=>x.h===here);if(i<0)return;
   const logo=document.querySelector('.cp-logo');
