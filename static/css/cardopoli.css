@@ -485,3 +485,7 @@ body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline
 .cp-pager a > *{transition:transform .25s var(--cp-ease),background .2s var(--cp-ease)}
 @media (hover:hover){.cp-pager a:hover .cp-pg-t{text-decoration:none}.cp-pager .prev:hover > *{transform:translateX(-4px)}.cp-pager .next:hover > *{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.cp-pager a > *{transition:none}.cp-pager a:hover > *{transform:none!important}}
+/* 7 Dec 2026: no flash of the open panel while a post loads - with JavaScript on, the details start closed before the script runs (without JavaScript they stay open, readable) */
+.js .cp-project-panel:not(.is-open) .cp-project-expansion{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.js .cp-project-panel:not(.is-ready),.js .cp-project-panel:not(.is-ready) *{transition:none!important}
+.cp-toggle{outline:none}.cp-toggle:focus-visible{outline:1.5px solid currentColor;outline-offset:2px;border-radius:50%}
