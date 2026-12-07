@@ -15,16 +15,16 @@
 {{- $text = trim $text " \n" -}}
 
 {{- $projects := .Params.projects | default slice -}}
-<article class="cp-post{{ if $text }} has-text{{ end }}">
-  {{- /* like enricopolicardo.com: with text, a quiet panel on the left (title, filters, text, credits; no date: a portfolio, not an archive) and the photos on the right */ -}}
-  <aside class="cp-side">
-    {{ with .Title }}<h1>{{ . }}</h1>{{ end }}{{ with .Params.subtitle }}<p class="cp-sub">{{ . }}</p>{{ end }}
-    {{- $kinds := slice }}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if in (slice "still-life" "people" "ecom" "motion" "creative-direction") . }}{{ $kinds = $kinds | append . }}{{ end }}{{ end -}}
-    <p class="cp-meta">{{ range $i, $p := $kinds }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</p>
-    {{- /* Project description appears once, behind INFO; title and filters always show */}}
-    <p class="cp-acts">{{ if $text }}<button type="button" class="cp-info" aria-expanded="false" aria-controls="cp-text">Info<span aria-hidden="true"></span></button>{{ end }}<a class="cp-close" href="{{ "/" | relURL }}" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">All work</a></p>
-    {{ with $text }}<div class="cp-body" id="cp-text" hidden>{{ . | safeHTML }}</div>{{ end }}
+{{- $kinds := slice -}}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if in (slice "commissions" "personal" "still-life" "people" "ecom" "motion" "creative-direction") . }}{{ $kinds = $kinds | append . }}{{ end }}{{ end -}}
+<article class="cp-post cp-project">
+  <aside class="cp-project-panel" aria-label="Project information">
+    <div class="cp-project-heading">
+      <div class="cp-project-name"><h1>{{ .Title }}</h1>{{ with .Params.subtitle }}<p class="cp-project-sub">{{ . }}</p>{{ else }}{{ with .Params.client }}<p class="cp-project-sub">{{ replace . "-" " " }}</p>{{ end }}{{ end }}</div>
+      {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
+    </div>
+    {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
   </aside>
+  <a class="cp-project-back" href="{{ "/" | relURL }}">All work</a>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
@@ -65,33 +65,31 @@
   });
 </script>
 <script>
-  // Project details: deliberate click/tap only, no hover or remembered open state.
-  (() => { const s = document.querySelector('.cp-post.has-text .cp-side'); if (!s) return;
-    const b = s.querySelector('.cp-info'), body = s.querySelector('.cp-body');
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-unpin'; x.textContent = 'Close'; body.prepend(x);
-    const place = () => { const header = document.querySelector('.cp-head'); const y = Math.max(header?.getBoundingClientRect().bottom || 0, s.getBoundingClientRect().bottom); s.style.setProperty('--cp-panel-top', Math.max(0,y) + 'px'); };
-    const set = open => { place(); body.hidden = !open; s.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); };
-    b.addEventListener('click', () => set(!s.classList.contains('open')));
-    x.addEventListener('click', () => { set(false); b.focus({preventScroll:true}); });
-    addEventListener('scroll', () => { if(s.classList.contains('open')) requestAnimationFrame(place); }, {passive:true});
-    addEventListener('resize', place);
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && s.classList.contains('open') && document.querySelector('.cp-view')?.hidden !== false) { e.preventDefault(); e.stopImmediatePropagation(); set(false); b.focus({preventScroll:true}); } });
+  // Single, fixed information card. No duplicated description and no hover state.
+  (()=>{const panel=document.querySelector('.cp-project-panel'),header=document.querySelector('.cp-head'),button=panel.querySelector('.cp-toggle'),region=panel.querySelector('.cp-project-expansion');
+    const position=()=>{panel.style.setProperty('--panel-top',Math.ceil(header?.getBoundingClientRect().bottom||0)+'px');};
+    position();addEventListener('resize',position);if(header&&'ResizeObserver' in window)new ResizeObserver(position).observe(header);
+    if(!button||!region)return;
+    const set=open=>{if(!open&&region.contains(document.activeElement))button.focus({preventScroll:true});panel.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close project information':'Show project information');region.inert=!open;region.setAttribute('aria-hidden',String(!open));};
+    panel.classList.add('is-ready');set(false);
+    button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='true'));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'&&document.querySelector('.cp-view')?.hidden!==false){e.preventDefault();e.stopImmediatePropagation();set(false);button.focus({preventScroll:true});}});
   })();
 </script>
 {{ if $plates }}
-<div class="cp-view" role="dialog" aria-label="Photo viewer" hidden>
-  <button class="x" aria-label="Close">Close</button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button>
+<div class="cp-view" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button type="button" class="x" aria-label="Close photo viewer"><span class="cp-cross" aria-hidden="true"></span><span>Close</span></button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button>
   <figure><img alt=""></figure><p class="cp-count"></p>
 </div>
 {{ end }}
 <script>
 (() => {
   const v = document.querySelector('.cp-view'), plates = [...document.querySelectorAll('.cp-gallery a.plate')];
-  let i = 0, x0 = null;
-  const show = () => { const a = plates[i]; v.querySelector('img').src = a.href; v.querySelector('.cp-count').textContent = (i + 1) + ' / ' + plates.length;
+  let i = 0, x0 = null, trigger = null, previousOverflow = "", pushed = false;
+  const show = () => { const a = plates[i]; v.querySelector('img').src = a.href; v.querySelector('img').alt = a.querySelector('img')?.alt || ""; v.querySelector('.cp-count').textContent = (i + 1) + ' / ' + plates.length;
     const n = plates[(i + 1) % plates.length]; if (n) (new Image).src = n.href; };
-  const open = k => { i = k; v.hidden = false; document.body.style.overflow = 'hidden'; show(); };
-  const close = () => { v.hidden = true; v.querySelector('img').src = ''; document.body.style.overflow = ''; };
+  const open = k => { i = k; trigger=plates[k]; previousOverflow=document.body.style.overflow; v.hidden = false; document.body.style.overflow = 'hidden'; show(); try{history.pushState({...history.state,cpPhoto:true},'',location.href);pushed=true;}catch{} v.querySelector('.x').focus({preventScroll:true}); };
+  const hide = () => { if(!v||v.hidden)return;v.hidden=true;v.querySelector('img').removeAttribute('src');document.body.style.overflow=previousOverflow;trigger?.focus({preventScroll:true});pushed=false; }; const close=()=>{if(pushed&&history.state?.cpPhoto){history.back();}hide();};addEventListener('popstate',hide);
   const go = d => { i = (i + d + plates.length) % plates.length; show(); };
   plates.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); open(k); }));
   if (v) {
@@ -103,12 +101,12 @@
   // keys: in the viewer, arrows move between photos and Esc closes it; otherwise arrows move between posts, Esc goes back
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea')) return;
-    if (v && !v.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
+    if (v && !v.hidden) { if(e.key==='Tab'){const controls=[...v.querySelectorAll('button:not(:disabled)')],first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
     if (window.cpSlide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { window.cpSlide(e.key === 'ArrowLeft' ? -1 : 1); return; }
     const nav = s => { const a = document.querySelector(s); if (a) location.href = a.href; };
     if (e.key === 'ArrowLeft') nav('.cp-pager .prev');
     if (e.key === 'ArrowRight') nav('.cp-pager .next');
-    if (e.key === 'Escape') document.querySelector('.cp-close').click();
+    if (e.key === 'Escape') document.querySelector('.cp-project-back')?.click();
   });
 })();
 </script>

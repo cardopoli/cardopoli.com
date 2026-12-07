@@ -46,7 +46,7 @@
   <style>:root{--cp-paper:{{ $bg | safeCSS }};--cp-ink:{{ $ink | safeCSS }};--cp-dim:color-mix(in srgb,{{ $ink | safeCSS }} 62%,{{ $bg | safeCSS }});--cp-soft:color-mix(in srgb,{{ $ink | safeCSS }} 9%,{{ $bg | safeCSS }});--cp-accent:{{ $ink | safeCSS }}}</style>
   {{- end }}
 </head>
-<body class="calm{{ with .Params.background }} coloured{{ end }}">
+<body class="calm cp-public{{ with .Params.background }} coloured{{ end }}">
   <header class="cp-head">
     <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}.</a>
     <nav class="cp-nav" aria-label="Main">

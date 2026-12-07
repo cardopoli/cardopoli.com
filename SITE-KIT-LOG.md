@@ -31,3 +31,7 @@ Added explicit All projects navigation, project brief, unconditional whole-proje
 ## 6 December 2026 - Client dashboard destination hierarchy
 
 Added Open all projects alongside Projects heading and primary Open project at the top of each project card, above Copy project number. Replaced redundant deliverables preview with direct Dropbox deliverables folder link. Kept sharing, brief, project number and existing access controls. Shortened helper text. Source committed; live visual verification pending.
+
+## 7 December 2026 - Public portfolio panel and typography
+
+Site-specific implementation: Helvetica public typography scoped to cp-public; operational backend fonts untouched. Fixed single information card, 320px desktop, responsive mobile, rotating plus/X, content-driven expansion with viewport-bounded scrolling, original description once, categories inside, explicit All work. Photo viewer gains visible close and mobile arrows, browser Back and focus restoration. Existing media and gallery retained. JavaScript syntax checked; actual Hugo build, desktop/mobile screenshots and accessibility testing pending.
