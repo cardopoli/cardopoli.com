@@ -464,3 +464,20 @@ body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline
 .cp-pager .cp-pg-ico{width:28px;height:28px;flex:none;object-fit:cover;border-radius:1px;image-rendering:pixelated;background:var(--cp-paper);transition:background .2s var(--cp-ease)}
 .cp-pager a.is-dithered img.cp-pg-ico{display:none}
 @media (hover:hover){.cp-pager a:hover canvas.cp-pg-ico{background:var(--cp-accent)}.cp-pager a:hover .cp-pg-t{text-decoration:underline;text-underline-offset:3px}}
+/* 7 Dec 2026: Info and Links as two columns - Info: picture left, text right; Links: text left, picture right. Even spacing. */
+.cp-page .cols > div{line-height:1.55}
+.cp-page .cols.list > div{display:grid;gap:6px}
+.cp-page .cols.list a{padding:2px 0 4px}
+.cp-page > p:has(> img){margin:48px 0 0}
+.cp-page > p:has(> img):first-of-type{margin:0 0 48px}
+@media (min-width:900px){
+ .cp-page:has(> p > img){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,5vw,96px);align-items:start;max-width:none;padding-top:40px}
+ .cp-page:has(> p > img) > *{grid-column:2}
+ .cp-page:has(> p > img) > p:has(> img){grid-column:1;grid-row:1 / span 20;margin:0;position:sticky;top:96px}
+ .cp-page--links:has(> p > img) > *{grid-column:1}
+ .cp-page--links:has(> p > img) > p:has(> img){grid-column:2}
+ .cp-page:has(> p > img) img{width:100%;max-width:560px;max-height:calc(100vh - 150px);object-fit:contain;object-position:left top;margin:0}
+ .cp-page--links:has(> p > img) img{margin-left:auto;object-position:right top}
+ .cp-page:has(> p > img) .cols{column-width:220px;margin:0}
+}
+.cp-page > .cp-vh + p:not(:has(> img)){margin:0 0 40px}

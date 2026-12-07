@@ -61,3 +61,7 @@ Post navigation without clutter: the logo returns to the grid at the tile you op
 ## 7 December 2026 (late, v5) - Claude
 
 Enrico preferred the original text pager: restored (← previous title / next title →), text now black, each link with a small 28px square 1-bit icon of that project (before ← previous, after next →), orange on hover. Big next-project square and the next_project switch removed. Logo return, filter-following (pager titles, links and icons follow the filter you came from), panel fade and keyboard-only focus ring kept.
+
+## 7 December 2026 (late) - Info and Links
+
+Two columns from 900px: Info = picture left, text right; Links = text left, picture right (page class cp-page--<name>; picture sticky). Even spacing: gap under the Info intro, list rows on Links. Phones unchanged order (one column). axe clean, no overflow.
