@@ -1,5 +1,5 @@
 {{ define "main" }}
-<div class="cp-wrap">
+<div class="cp-wrap" id="work">
   {{ with .Content }}<div class="cp-intro">{{ . }}</div>{{ end }}
   {{ partial "grid.html" (dict "pages" .Pages.ByDate.Reverse) }}
 </div>

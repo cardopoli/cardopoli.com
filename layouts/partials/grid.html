@@ -11,12 +11,14 @@
 </nav>
 {{ end }}
 {{ if $pages }}
+<div class="cp-filter-status" aria-live="polite" hidden><span class="cp-filter-label"></span><span class="cp-filter-count"></span><a class="cp-filter-reset" href="?#work" hidden>Clear filter <span aria-hidden="true">×</span></a></div>
+<p class="cp-empty cp-filter-empty" hidden>No projects match this filter.</p>
 <ul class="cp-grid" id="grid">
   {{- range $pages }}
   {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.discipline | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
   {{- /* home: false (Sveltia "Show on the homepage" off, or Posts > Off the homepage): out of "All", still under its filters */}}
   {{- $off := eq .Params.home false }}
-  <li data-tags=" {{ delimit $t " " }} "{{ if $off }} data-home="0" hidden{{ end }}>
+  <li data-tags=" {{ delimit $t " " }} " data-client="{{ with .Params.client }}{{ urlize . }}{{ end }}" data-client-label="{{ with .Params.client }}{{ replace . "-" " " }}{{ end }}"{{ if $off }} data-home="0" hidden{{ end }}>
     <a href="{{ .RelPermalink }}">
       {{- /* the tile's alt text: the cover photo's own, from the post text; otherwise the post title */}}
       {{- $pg := . }}{{ $alt := .Title }}{{ with .Params.cover }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}
@@ -29,47 +31,39 @@
   {{- end }}
 </ul>
 <script>
-  // Filters: ?tag=... shows only posts with that tag or project. Clicking a filter stays on the page: the posts that
-  // stay glide to their new places, the others fade out, newcomers fade in (no reload, no jump). Works without JS too.
+  // Reuse the existing taxonomy. Client filtering is exact and separate from tags.
   (() => {
-    const grid = document.getElementById('grid'), nav = document.querySelector('.cp-tags');
-    if (!grid || !nav) return;
-    const items = [...grid.children], links = [...nav.querySelectorAll('a')];
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const keep = (li, tag) => tag ? li.dataset.tags.includes(' ' + tag + ' ') : li.dataset.home !== '0';
-    // the black block that slides to the chosen filter
-    nav.classList.add('js'); const ind = document.createElement('span'); ind.className = 'cp-ind'; nav.prepend(ind);
-    const place = () => { const a = nav.querySelector('[aria-current]'); if (!a) { ind.style.opacity = 0; return; }
-      ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
-      ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`; };
-    const mark = tag => { links.forEach(a => a.dataset.tag === tag ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); place(); };
-    addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
-    let current = new URLSearchParams(location.search).get('tag') || '', busy = false;
-    mark(current); items.forEach(li => { li.hidden = !keep(li, current); });
-
-    async function apply(tag) {
-      if (busy || tag === current) return; busy = true; current = tag; mark(tag);
-      // bring the filter row up under the header first, so the page never has to jump
-      const top = nav.getBoundingClientRect().top;
-      if (top < 0 || top > innerHeight * 0.4) {
-        scrollTo({ top: scrollY + top - 70, behavior: still ? 'auto' : 'smooth' });
-        await new Promise(r => setTimeout(r, still ? 0 : 380));
-      }
-      const leaving = items.filter(li => !li.hidden && !keep(li, tag));
-      if (!still && leaving.length) await Promise.all(leaving.map(li => li.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished));
-      const before = new Map(items.filter(li => !li.hidden).map(li => [li, li.getBoundingClientRect()]));
-      items.forEach(li => { li.hidden = !keep(li, tag); li.getAnimations().forEach(x => x.cancel()); });
-      if (!still) items.forEach(li => {
-        if (li.hidden) return;
-        const was = before.get(li), now = li.getBoundingClientRect();
-        if (was) { const dx = was.left - now.left, dy = was.top - now.top;
-          if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
-        else li.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 80, easing: 'ease-out', fill: 'backwards' });
-      });
-      history.replaceState(null, '', tag ? '?tag=' + tag : location.pathname);
-      setTimeout(() => { busy = false; }, still ? 0 : 480);
+    const grid=document.getElementById('grid'), nav=document.querySelector('.cp-tags'), status=document.querySelector('.cp-filter-status');
+    if(!grid||!status)return;
+    const items=[...grid.children], links=nav?[...nav.querySelectorAll('[data-tag]')]:[], reset=status.querySelector('.cp-filter-reset'), empty=document.querySelector('.cp-filter-empty');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const labels={'ecom':'E-commerce','web-design':'Website design','creative-direction':'Creative direction','motion':'Motion'};
+    const read=()=>{const q=new URLSearchParams(location.search);return q.get('client')?{type:'client',value:q.get('client')}:{type:'tag',value:q.get('tag')||''};};
+    const same=(a,b)=>a.type===b.type&&a.value===b.value;
+    const keep=(li,f)=>f.type==='client'?li.dataset.client===f.value:f.value?li.dataset.tags.includes(' '+f.value+' '):li.dataset.home!=='0';
+    let current=read();
+    function paint(f,animate=false){
+      const before=animate&&!reduced?new Map(items.filter(li=>!li.hidden).map(li=>[li,li.getBoundingClientRect()])):null;
+      let count=0;for(const li of items){li.getAnimations?.().forEach(x=>x.cancel());li.hidden=!keep(li,f);if(!li.hidden)count++;}
+      for(const link of links){if(f.type==='tag'&&link.dataset.tag===f.value)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');}
+      const curated=links.find(l=>l.dataset.tag===f.value), client=items.find(li=>li.dataset.client===f.value);
+      const label=!f.value?'All projects':f.type==='client'?(client?.dataset.clientLabel||f.value.replaceAll('-',' ')):labels[f.value]||curated?.textContent.trim()||f.value.replaceAll('-',' ');
+      status.querySelector('.cp-filter-label').textContent=label;
+      status.querySelector('.cp-filter-count').textContent=count+' project'+(count===1?'':'s');
+      status.hidden=false;reset.hidden=!f.value;empty.hidden=count!==0;
+      if(before)for(const li of items){if(li.hidden||!li.animate)continue;const was=before.get(li),now=li.getBoundingClientRect();if(was){const dx=was.left-now.left,dy=was.top-now.top;if(dx||dy)li.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.7,.2,1)'});}else li.animate([{opacity:0},{opacity:1}],{duration:280});}
     }
-    links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); apply(a.dataset.tag || ''); }));
+    function savePosition(){try{history.replaceState({...history.state,cpGrid:{filter:current,y:scrollY}},'',location.href);}catch{}}
+    function jump(){const target=document.getElementById('work')||nav||status;const head=document.querySelector('.cp-head');scrollTo({top:Math.max(0,scrollY+target.getBoundingClientRect().top-(head?.offsetHeight||0)-12),behavior:'instant'});}
+    function select(f){if(same(current,f))return;savePosition();current=f;const u=new URL(location.href);u.searchParams.delete('tag');u.searchParams.delete('client');if(f.value)u.searchParams.set(f.type,f.value);u.hash='work';history.pushState({cpGrid:{filter:f,y:null}},'',u);paint(f,true);jump();}
+    function restore(){current=read();paint(current);const state=history.state?.cpGrid;if(state&&same(state.filter,current)&&Number.isFinite(state.y)){requestAnimationFrame(()=>scrollTo({top:state.y,behavior:'instant'}));}else if(location.hash==='#work'||current.value){requestAnimationFrame(jump);}}
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
+    for(const link of links)link.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();select({type:'tag',value:link.dataset.tag||''});});
+    reset.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();select({type:'tag',value:''});});
+    grid.addEventListener('click',e=>{if(e.target.closest('a'))savePosition();});
+    addEventListener('pagehide',savePosition);addEventListener('popstate',restore);
+    addEventListener('pageshow',e=>{if(e.persisted)restore();});
+    restore();
   })();
 </script>
 {{ else }}

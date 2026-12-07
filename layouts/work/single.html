@@ -15,22 +15,22 @@
 {{- $text = trim $text " \n" -}}
 
 {{- $projects := .Params.projects | default slice -}}
-{{- $kinds := slice -}}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if in (slice "commissions" "personal" "still-life" "people" "ecom" "motion" "creative-direction") . }}{{ $kinds = $kinds | append . }}{{ end }}{{ end -}}
+{{- $kinds := slice -}}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if . }}{{ $kinds = $kinds | append (urlize .) }}{{ end }}{{ end -}}{{ $kinds = uniq $kinds }}
+{{- $client := .Params.client | default "" -}}
+{{- $labels := dict "ecom" "E-commerce" "motion" "Motion" "creative-direction" "Creative direction" "web-design" "Website design" -}}
 <article class="cp-post cp-project">
   <aside class="cp-project-panel" aria-label="Project information">
     <div class="cp-project-heading">
-      <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with .Params.subtitle }}<p class="cp-project-sub">{{ . }}</p>{{ else }}{{ with .Params.client }}<p class="cp-project-sub">{{ replace . "-" " " }}</p>{{ end }}{{ end }}</div>
+      <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with $client }}<p class="cp-project-sub"><a href="{{ "/" | relURL }}?client={{ urlize . }}#work">{{ replace . "-" " " }}</a></p>{{ end }}{{ with .Params.subtitle }}{{ if ne (urlize .) (urlize $client) }}<p class="cp-project-sub">{{ . }}</p>{{ end }}{{ end }}</div>
       {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
     </div>
-    {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ urlize $p }}">{{ replace $p "-" " " }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
+    {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ $p }}#work">{{ index $labels $p | default (replace $p "-" " ") }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
   </aside>
-  <a class="cp-project-back" href="{{ "/" | relURL }}">All work</a>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title | default "Previous" }}</a>{{ else }}<span></span>{{ end }}
-      <a class="all" href="{{ "/" | relURL }}">All work</a>
       {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title | default "Next" }} →</a>{{ else }}<span></span>{{ end }}
     </nav>
   </div>
@@ -98,7 +98,7 @@
     v.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
     v.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) go(d < 0 ? 1 : -1); x0 = null; });
   }
-  // keys: in the viewer, arrows move between photos and Esc closes it; otherwise arrows move between posts, Esc goes back
+  // keys: in the viewer, arrows move between photos and Esc closes it; otherwise arrows move between posts
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea')) return;
     if (v && !v.hidden) { if(e.key==='Tab'){const controls=[...v.querySelectorAll('button:not(:disabled)')],first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
@@ -106,7 +106,6 @@
     const nav = s => { const a = document.querySelector(s); if (a) location.href = a.href; };
     if (e.key === 'ArrowLeft') nav('.cp-pager .prev');
     if (e.key === 'ArrowRight') nav('.cp-pager .next');
-    if (e.key === 'Escape') document.querySelector('.cp-project-back')?.click();
   });
 })();
 </script>
