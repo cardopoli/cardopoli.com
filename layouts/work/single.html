@@ -22,7 +22,7 @@
   <aside class="cp-project-panel" aria-label="Project information">
     <button class="cp-panel-tab" type="button" aria-expanded="false" aria-controls="cp-project-heading" aria-label="Show project title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="cp-project-heading" id="cp-project-heading">
-      <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with $client }}{{ if ne (urlize .) (urlize $title) }}<p class="cp-project-sub"><a href="{{ "/" | relURL }}?client={{ urlize . }}#work">{{ replace . "-" " " }}</a></p>{{ end }}{{ end }}{{ with .Params.subtitle }}{{ if ne (urlize .) (urlize $client) }}<p class="cp-project-sub">{{ . }}</p>{{ end }}{{ end }}</div>
+      <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with $client }}{{ if not (hasPrefix (urlize $title) (urlize .)) }}<p class="cp-project-sub"><a href="{{ "/" | relURL }}?client={{ urlize . }}#work">{{ replace . "-" " " }}</a></p>{{ end }}{{ end }}{{ with .Params.subtitle }}{{ if ne (urlize .) (urlize $client) }}<p class="cp-project-sub">{{ . }}</p>{{ end }}{{ end }}</div>
       {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
     </div>
     {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ $p }}#work">{{ index $labels $p | default (replace $p "-" " ") }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
@@ -123,6 +123,26 @@
     if (e.key === 'ArrowLeft') nav('.cp-pager .prev');
     if (e.key === 'ArrowRight') nav('.cp-pager .next');
   });
+})();
+</script>
+<script>
+// 7 Dec 2026: on desktop (mouse, wider than 640px) the project panel can be dragged by its title bar.
+// Remembered per visitor (localStorage cp-panel-pos); double-click the title bar puts it back. Phones: never moves.
+(()=>{const panel=document.querySelector('.cp-project-panel'),bar=panel?.querySelector('.cp-project-heading');if(!panel||!bar)return;
+  const ok=matchMedia('(min-width:641px) and (hover:hover) and (pointer:fine)'),KEY='cp-panel-pos';
+  const clamp=(x,y)=>{const r=panel.getBoundingClientRect(),top=parseFloat(getComputedStyle(panel).getPropertyValue('--panel-top'))||60;
+    return[Math.min(Math.max(8,x),innerWidth-r.width-8),Math.min(Math.max(top+8,y),innerHeight-Math.min(r.height,80))]};
+  const put=(x,y)=>{[x,y]=clamp(x,y);panel.style.left=x+'px';panel.style.top=y+'px';return[x,y]};
+  const reset=()=>{panel.style.left='';panel.style.top='';panel.classList.remove('is-moved')};
+  const load=()=>{if(!ok.matches){reset();return}try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){put(p[0],p[1]);panel.classList.add('is-moved')}}catch{}};
+  load();ok.addEventListener?.('change',load);addEventListener('resize',()=>{if(panel.classList.contains('is-moved')){const r=panel.getBoundingClientRect();put(r.left,r.top)}});
+  bar.addEventListener('pointerdown',e=>{if(!ok.matches||e.button!==0||e.target.closest('a,button'))return;
+    const r=panel.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;let moved=false,last;
+    bar.setPointerCapture(e.pointerId);panel.classList.add('is-dragging');
+    const move=ev=>{moved=true;last=put(ev.clientX-dx,ev.clientY-dy);panel.classList.add('is-moved')};
+    const up=()=>{bar.removeEventListener('pointermove',move);panel.classList.remove('is-dragging');if(moved)try{localStorage.setItem(KEY,JSON.stringify(last))}catch{}};
+    bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up,{once:true});bar.addEventListener('pointercancel',up,{once:true});e.preventDefault()});
+  bar.addEventListener('dblclick',e=>{if(e.target.closest('a,button'))return;reset();try{localStorage.removeItem(KEY)}catch{}});
 })();
 </script>
 {{ end }}

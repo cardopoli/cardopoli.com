@@ -444,3 +444,11 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
 }
 .cp-project-panel{background:var(--cp-paper);-webkit-backdrop-filter:none;backdrop-filter:none}
 .cp-toggle:hover{background:none}@media (hover:hover){.cp-toggle:hover{background:rgba(0,0,0,.05)}}
+
+/* 7 Dec 2026: draggable project panel, desktop only (script in layouts/work/single.html) */
+@media (min-width:641px) and (hover:hover) and (pointer:fine){
+ .cp-project-heading{cursor:grab;user-select:none}
+ .cp-project-panel.is-dragging .cp-project-heading{cursor:grabbing}
+ .cp-project-panel.is-dragging{transition:none;box-shadow:0 2px 4px rgba(0,0,0,.08),0 16px 40px rgba(0,0,0,.14)}
+ .cp-project-heading :is(a,button){cursor:pointer}
+}

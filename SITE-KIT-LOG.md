@@ -49,3 +49,7 @@ At <=640px, project info starts as 44px arrow tab, expands to compact title/clie
 ## 7 December 2026 - Follow-up and dated handover
 
 Claude Code commits f5c3366, 1c44180 and b1ae903 subsequently replaced the homepage GIF, hid unfiltered grid status and refined the project panel. See [dated handover](docs/handovers/2026-12-07.md) for current source state, superseded measurements and outstanding verification.
+
+## 7 December 2026 (evening) - Claude
+
+Panel solid white (see-through blur read grey over dark photos). Mobile panel now two stages like desktop (title +, then details); arrow tab hidden. Desktop-only drag: drag by title bar, position remembered (localStorage cp-panel-pos), double-click resets; phones never move it. Client line hidden when the title already starts with the client. Mobile audit at 390px on home, filtered grid, 4 post types, Info, Links, 404: no horizontal overflow, axe WCAG 2 A/AA clean, screenshots checked. Commits 5e4da09 and the one after.
