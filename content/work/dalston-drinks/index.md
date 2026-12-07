@@ -1,14 +1,34 @@
 ---
-title: "DALSTON DRINKS"
+aliases:
+  - /post/805557034757095424/
+  - /work/commissions-2026-01-17/
+title: DALSTON DRINKS
+subtitle: ''
 date: 2026-01-12T17:30:00
-projects: ["commissions", "ecom", "still-life"]
-discipline: ["photography"]
-client: "Dalston's"
-tags: ["commissions", "still life", "ecom", "dalston drinks"]
-cover: "01.gif"
-tumblr_id: "805557034757095424"
-aliases: ["/post/805557034757095424/", "/work/commissions-2026-01-17/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+cover: 01.gif
+columns: slide
+projects:
+  - commissions
+  - ecom
+  - still-life
+discipline:
+  - photography
+client: Dalston's
+project: ''
+tags:
+  - commissions
+  - still life
+  - ecom
+  - dalston drinks
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
+tumblr_id: '805557034757095424'
 ---
 
 ![Dalston's rhubarb can with rhubarb on blue - still life and e-commerce for Dalston's](01.gif)
