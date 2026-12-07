@@ -489,3 +489,11 @@ body.cp-public .cp-toggle:focus-visible{outline:1.5px solid currentColor;outline
 .js .cp-project-panel:not(.is-open) .cp-project-expansion{grid-template-rows:0fr;opacity:0;pointer-events:none}
 .js .cp-project-panel:not(.is-ready),.js .cp-project-panel:not(.is-ready) *{transition:none!important}
 .cp-toggle{outline:none}.cp-toggle:focus-visible{outline:1.5px solid currentColor;outline-offset:2px;border-radius:50%}
+
+/* 7 Dec 2026: pager = ← icon NAME / NAME icon →; bigger icon; only the arrow moves on hover, the icon turns orange */
+.cp-pager .cp-pg-ico{width:44px;height:44px}
+.cp-pager a{gap:12px}
+.cp-pg-arrow{display:inline-block;transition:transform .3s var(--cp-ease)}
+@media (hover:hover){.cp-pager .prev:hover > *,.cp-pager .next:hover > *{transform:none}.cp-pager .prev:hover .cp-pg-arrow{transform:translateX(-5px)}.cp-pager .next:hover .cp-pg-arrow{transform:translateX(5px)}}
+@media (max-width:640px){.cp-pager .cp-pg-ico{width:36px;height:36px}.cp-pager a{gap:8px}}
+@media (prefers-reduced-motion:reduce){.cp-pg-arrow{transition:none}.cp-pager a:hover .cp-pg-arrow{transform:none!important}}
