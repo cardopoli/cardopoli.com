@@ -434,3 +434,13 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
 @media (prefers-reduced-transparency:reduce){.cp-project-panel{background:var(--cp-paper);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .cp-project-panel{left:calc(var(--cp-edge) + 16px);width:min(300px,calc(100vw - 2*var(--cp-edge) - 32px))}
 .cp-project-expansion .cp-project-inner > :first-child.cp-project-categories{padding-top:0}
+
+/* 7 Dec 2026, evening: panel reads as white, not grey (more opaque over dark photos); mobile = two stages like desktop, no arrow tab, sits inside the photo */
+.cp-project-panel{background:color-mix(in srgb,var(--cp-paper) 95%,transparent)}
+@media (max-width:640px){
+ .cp-public .cp-project-panel.is-ready .cp-panel-tab{display:none}
+ .cp-public .cp-project-panel.is-ready .cp-project-heading{padding:8px 8px 8px 14px;min-height:0}
+ .cp-public .cp-project-panel{left:calc(var(--cp-edge) + 10px);width:min(240px,calc(100vw - 2*var(--cp-edge) - 20px))}
+}
+.cp-project-panel{background:var(--cp-paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+.cp-toggle:hover{background:none}@media (hover:hover){.cp-toggle:hover{background:rgba(0,0,0,.05)}}

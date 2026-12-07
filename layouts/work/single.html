@@ -72,7 +72,7 @@
     position();addEventListener('resize',position);if(header&&'ResizeObserver' in window)new ResizeObserver(position).observe(header);
     let stage=1;
     const set=(next,focus=false)=>{
-      if(!mobile.matches)next=Math.max(1,next);
+      next=Math.max(1,next);   // 7 Dec: two stages on every screen (title, then details); no arrow tab
       if(!region&&next===2)next=1;
       const retract=mobile.matches&&next===0,open=next===2;
       if(retract&&panel.contains(document.activeElement)&&document.activeElement!==tab)tab.focus({preventScroll:true});
