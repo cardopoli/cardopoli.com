@@ -8,7 +8,7 @@ ink: '#111111'
 
 ## Who
 
-This site is run by Enrico Policardo, a sole trader based in Winchester, UK. Questions about your data: [info@cardopoli.com](mailto:info@cardopoli.com).
+This site is run by Enrico Policardo, a sole trader based at Romsey Road, Winchester, UK. Questions about your data: [info@cardopoli.com](mailto:info@cardopoli.com).
 
 ## What I collect and why
 
