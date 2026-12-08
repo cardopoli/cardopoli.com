@@ -384,7 +384,7 @@ body.cp-public .dbx-lightbox-close{border:0;background:transparent;color:inherit
 .cp-public .cp-project-sub a,.cp-public .cp-project-categories a{ text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px }
 .cp-public .cp-project-sub a:hover,.cp-public .cp-project-categories a:hover{opacity:.72}
 .cp-public .cp-project-categories a{display:inline-block;padding:5px 0}
-.cp-public .cp-project .cp-pager{grid-template-columns:1fr 1fr}
+.cp-public .cp-project .cp-pager{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
 .cp-public .cp-project-panel{top:calc(var(--panel-top) + 32px);max-height:calc(100dvh - var(--panel-top) - 48px)}
 .cp-public .cp-filter-status{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 24px;font:400 12px/1.5 var(--cp-font);color:var(--cp-dim)}
 .cp-public .cp-filter-label{font-weight:700;color:var(--cp-ink);text-transform:capitalize}
@@ -519,3 +519,9 @@ body.cp-public img{-webkit-user-drag:none}
 .cp-project .cp-media .cp-vid.playing .cp-play{display:none}
 .cp-watch{margin:4px 0 12px;font-size:12px}
 @media (max-width:640px){.cp-project .cp-media .cp-play{width:52px;height:52px}}
+
+/* Project footer: titles and portfolio link share the thumbnail baseline; arrows remain centred. */
+.cp-project .cp-pager .cp-pg-t{align-self:flex-end;min-width:0;overflow-wrap:anywhere}
+.cp-project .cp-pager .cp-pg-arrow{flex:none;align-self:center}
+.cp-project .cp-pager .all{justify-self:center;align-self:end;white-space:nowrap}
+@media(max-width:640px){.cp-public .cp-project .cp-pager{gap:8px}.cp-project .cp-pager a{gap:5px}.cp-project .cp-pager .cp-pg-t{font-size:11px}.cp-project .cp-pager .all{font-size:11px}}

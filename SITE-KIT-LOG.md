@@ -88,3 +88,8 @@ Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites
 - Page notes: `<site>/Back end/site-notes.json`, keys "site/page/". cardopoli saves in place; enricopolicardo.com and thiswastomorrow.co.uk show the same owner pill (kit partial `owner-pill.html`) and their Note opens `cardopoli.com/studio/note?u=<page>` in a small window (cardopoli's worker is the only one with Dropbox). Needs the cardopoli owner sign-in in that browser.
 - Contact-sheet picks: `Cardopoli/Back end/portfolio-picks.json`.
 - Every site's back end now marks the browser as the owner's (kit backend.js), and every site has the Terms page.
+
+
+## 8 December 2026 - project footer baseline
+
+Shared public project pager: previous/next titles bottom-aligned to existing dithered thumbnails, arrows vertically centred, central ALL WORK returns to the previous grid trail and scroll position when available, otherwise /#work. Mobile uses compact gaps and wrapping titles. No gallery or authentication changes.

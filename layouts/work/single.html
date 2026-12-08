@@ -32,6 +32,7 @@
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}{{ $n := . }}<a class="prev" href="{{ .RelPermalink }}"><span class="cp-pg-arrow" aria-hidden="true">←</span>{{ with partial "cover.html" (dict "page" $n "width" 200) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-pg-t">{{ $n.Title | default "Previous" }}</span></a>{{ else }}<span></span>{{ end }}
+      <a class="all" href="{{ "/" | relURL }}#work">ALL WORK</a>
       {{ with .PrevInSection }}{{ $n := . }}<a class="next" href="{{ .RelPermalink }}"><span class="cp-pg-t">{{ $n.Title | default "Next" }}</span>{{ with partial "cover.html" (dict "page" $n "width" 200) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-pg-arrow" aria-hidden="true">→</span></a>{{ else }}<span></span>{{ end }}
     </nav>
     {{- /* 7 Dec 2026: (removed: big next square; the text pager below carries small dithered icons instead), arrows only (titles for screen readers and on hover). JS follows the filter you came from */}}
@@ -178,7 +179,7 @@
 (()=>{let t;try{t=JSON.parse(sessionStorage.getItem('cp-trail')||'null')}catch{}if(!t||!t.list)return;
   const here=location.pathname,i=t.list.findIndex(x=>x.h===here);if(i<0)return;
   const logo=document.querySelector('.cp-logo');
-  logo?.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();try{sessionStorage.setItem('cp-return',String(t.y||0))}catch{}location.href=t.back});
+  [logo,document.querySelector('.cp-pager .all')].forEach(link=>link?.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();try{sessionStorage.setItem('cp-return',String(t.y||0))}catch{}location.href=t.back}));
   const set=(sel,m,arrow)=>{const a=document.querySelector(sel);if(!a||!m||m.h===here)return;a.href=m.h;const t=a.querySelector('.cp-pg-t');if(t)t.textContent=m.t;const im=a.querySelector('.cp-pg-ico');if(im&&m.i)im.src=m.i};
   set('.cp-pager .next',t.list[(i+1)%t.list.length],'→');set('.cp-pager .prev',t.list[(i-1+t.list.length)%t.list.length],'←');
 })();
