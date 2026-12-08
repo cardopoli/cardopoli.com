@@ -4,7 +4,7 @@
 import { isOwner } from './owner.js';
 import { accessToken } from './inbox.js';
 
-const FILE = '/00_Images/00_Photos/COMMISSIONS/_site-notes.json';   // next to _portfolio-picks.json
+const FILE = '/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/_site-notes.json';   // website folder, never a client-shared folder
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const arg = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 

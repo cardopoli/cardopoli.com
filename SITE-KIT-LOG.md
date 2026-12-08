@@ -76,4 +76,8 @@ Film posts as one frame like a photo: still at full width, rounded, a quiet whit
 
 ## 8 December 2026 - page notes
 
-"Note" in the owner pill on every page: Enrico types a direction, Save writes it to Dropbox `/00_Images/00_Photos/COMMISSIONS/_site-notes.json` (keyed by page address) through `/studio/notes` (src/notes.js, owner cookie only, 404 for anyone else). The button turns orange with a dot when the page has a note. No repo write, no rebuild. "Do the notes" = read that file, act (asking first), remove each note when done, log it here.
+"Note" in the owner pill on every page: Enrico types a direction, Save writes it to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/_site-notes.json` (keyed by page address) through `/studio/notes` (src/notes.js, owner cookie only, 404 for anyone else). The button turns orange with a dot when the page has a note. No repo write, no rebuild. "Do the notes" = read that file, act (asking first), remove each note when done, log it here.
+
+## 8 December 2026 - notes and picks moved
+
+Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/` (not the COMMISSIONS photo folders, which can be shared with clients). Dropbox creates the folder on first save.
