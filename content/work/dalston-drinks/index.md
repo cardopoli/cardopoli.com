@@ -5,7 +5,7 @@ aliases:
 title: DALSTON DRINKS
 subtitle: ''
 date: 2026-01-12T17:30:00
-cover: 01.gif
+cover: dalston-aligned.gif
 columns: slide
 projects:
   - commissions
