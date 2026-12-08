@@ -525,3 +525,10 @@ body.cp-public img{-webkit-user-drag:none}
 .cp-project .cp-pager .cp-pg-arrow{flex:none;align-self:center}
 .cp-project .cp-pager .all{justify-self:center;align-self:end;white-space:nowrap}
 @media(max-width:640px){.cp-public .cp-project .cp-pager{gap:8px}.cp-project .cp-pager a{gap:5px}.cp-project .cp-pager .cp-pg-t{font-size:11px}.cp-project .cp-pager .all{font-size:11px}}
+
+/* 8 Dec 2026: Privacy - a quiet link at the end of Info and Links; the Privacy page reads like the others */
+.cp-privacy-link{grid-column:1/-1;margin:56px 0 0;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.cp-privacy-link a{color:inherit;opacity:.7;text-decoration:none;border-bottom:1px solid currentColor}
+.cp-privacy-link a:hover{opacity:1}
+.cp-page--privacy{max-width:680px}.cp-page--privacy p,.cp-page--privacy li{line-height:1.6}.cp-page--privacy ul{padding-left:1.1em}
+.cp-page--privacy p{margin:0 0 18px}.cp-page--privacy ul{margin:0 0 18px}.cp-page--privacy li{margin:0 0 6px}

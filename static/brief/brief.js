@@ -173,8 +173,9 @@
     });
     form.addEventListener('change', showSections);
     form.appendChild(el('div', { class: 'actions' }, [
-      el('button', { type: 'submit', class: 'primary', text: 'Send' }),
-      el('span', { id: 'error', role: 'alert' })
+      el('button', { type: 'submit', class: 'primary', text: 'Send', 'data-plain': '' }),
+      el('span', { id: 'error', role: 'alert' }),
+      el('p', { class: 'privacy-note' }, [document.createTextNode('How your details are used: '), el('a', { href: '/privacy/', target: '_blank', text: 'Privacy' })])
     ]));
   }
 

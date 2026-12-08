@@ -93,3 +93,7 @@ Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites
 ## 8 December 2026 - project footer baseline
 
 Shared public project pager: previous/next titles bottom-aligned to existing dithered thumbnails, arrows vertically centred, central ALL WORK returns to the previous grid trail and scroll position when available, otherwise /#work. Mobile uses compact gaps and wrapping titles. No gallery or authentication changes.
+
+## 8 December 2026 - privacy and forms
+
+Privacy page (`content/privacy.md`, /privacy/), linked quietly at the end of Info and Links and under every form's Send ("How your details are used: Privacy"). Facts: Enrico Policardo responsible, info@cardopoli.com, Dropbox + Cloudflare, enquiries kept 12 months, browser storage explained, no analytics. Brief forms: Send is now always the form's own ink on its page colour, bigger (it could take a random palette colour equal to the page and vanish); palette.js never picks the page's own colour. Inter Tight self-hosted in /fonts (no Google requests).

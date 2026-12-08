@@ -8,7 +8,9 @@
   let last = '';
   const paint = el => {
     if (el.dataset.plain !== undefined || el.dataset.painted) return;
-    let c; do { c = P[Math.floor(Math.random() * P.length)]; } while (c === last && P.length > 1); last = c;
+    const bg = getComputedStyle(document.body).backgroundColor, hex = c => 'rgb(' + [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(', ') + ')';
+    const ok = P.filter(c => hex(c) !== bg);   // never the page's own colour - the button would vanish
+    let c; do { c = ok[Math.floor(Math.random() * ok.length)]; } while (c === last && ok.length > 1); last = c;
     el.dataset.painted = 1;
     el.style.background = c; el.style.borderColor = c; el.style.color = DARK.has(c) ? '#fff' : '#111';
   };

@@ -3,5 +3,6 @@
 <div class="cp-page cp-page--{{ .File.ContentBaseName }}">
   <h1 class="cp-vh">{{ .Title }} - Enrico Policardo</h1>
   {{ .Content }}
+  {{- if in (slice "info" "links") .File.ContentBaseName }}<p class="cp-privacy-link"><a href="/privacy/">Privacy</a></p>{{ end }}
 </div>
 {{ end }}
