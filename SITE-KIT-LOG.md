@@ -128,3 +128,7 @@ Approved lightweight shared service, separate per-site views. Added src/tasker.j
 ## 8 December 2026 - Tasker controlled batch pilot
 
 User rejected reminders; removed Tasker email and cron, retained unrelated email bindings. Per-site task selection, explicit batch submission with Dropbox revision guard, Draft/Submitted status and copyable AI handover. Submission does not send or approve work. Editing resets status. Completion remains manual and logged; no automatic AI status writeback. Source syntax and Markdown status fixture passed; authenticated browser/Dropbox/deploy checks pending. Existing note save/clear concurrency limitation documented. Kit adoption after pilot.
+
+## 8 December 2026 - Tasker wording clarification
+
+Enrico approved Prepare AI batch and Prepared for review labels to distinguish registration from AI delivery or approval. Existing batch schema and IDs unchanged; no note mutation. Real first batch retrieval and Markdown synchronisation verified earlier; updated source syntax and Markdown label fixture passed. Browser and deployment verification pending. Completion/history and gallery layouts remain separate outstanding work.
