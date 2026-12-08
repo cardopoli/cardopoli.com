@@ -101,3 +101,6 @@ Privacy page (`content/privacy.md`, /privacy/), linked quietly at the end of Inf
 ## 8 December 2026 - Dalston Drinks gallery media
 
 Pointed the Dalston gallery at 16 transparent WebPs in the website’s Dropbox photo library (`COMMISSIONS/2024/Dalston Drinks`). The build resolves the `dalston-` filenames through the existing photo fetcher. The corrected GIF remains the cover. The full-resolution PNG masters and archive stay in the original project’s deliverables.
+## 8 December 2026 - footer
+
+Footer on every public page (`layouts/partials/footer.html`): © year Enrico Policardo · London / Europe, info@cardopoli.com, Instagram, LinkedIn, Info, Privacy, Back to top. Desktop one line; phones centred in three groups (who / reach / back to top), tap areas 29px. Privacy page orange with section labels.

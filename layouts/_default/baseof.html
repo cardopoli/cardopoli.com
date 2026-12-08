@@ -47,7 +47,7 @@
   <style>:root{--cp-paper:{{ $bg | safeCSS }};--cp-ink:{{ $ink | safeCSS }};--cp-dim:color-mix(in srgb,{{ $ink | safeCSS }} 62%,{{ $bg | safeCSS }});--cp-soft:color-mix(in srgb,{{ $ink | safeCSS }} 9%,{{ $bg | safeCSS }});--cp-accent:{{ $ink | safeCSS }}}</style>
   {{- end }}
 </head>
-<body class="calm cp-public{{ with .Params.background }} coloured{{ end }}">
+<body class="calm cp-public{{ with .Params.background }} coloured{{ end }}" id="top">
   <header class="cp-head">
     <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}.</a>
     <nav class="cp-nav" aria-label="Main">
@@ -58,6 +58,7 @@
     </nav>
   </header>
   <main>{{ block "main" . }}{{ end }}</main>
+  {{ partial "footer.html" . }}
 {{- /* "Edit this page" for Enrico: the Sveltia entry for this page. The pill only appears in a browser that has opened
      the back end (Posts, Overview, Tools or the website admin) - the admin still needs his GitHub sign-in. */ -}}
   {{- $edit := "" -}}

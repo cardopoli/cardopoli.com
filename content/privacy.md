@@ -1,22 +1,35 @@
 ---
 title: Privacy
 description: How cardopoli.com uses your details.
+layout: page
+background: '#ff6b1a'
+ink: '#111111'
 ---
 
-**Who.** This site is run by Enrico Policardo, London. Questions about your data: [info@cardopoli.com](mailto:info@cardopoli.com).
+## Who
 
-**What I collect and why.**
+This site is run by Enrico Policardo, London. Questions about your data: [info@cardopoli.com](mailto:info@cardopoli.com).
+
+## What I collect and why
 
 - **Enquiry and brief forms:** your name, email and what you write. I use it to reply and, if we work together, to run the project. The legal basis is taking steps at your request before a contract, and then the contract itself.
 - **Client pages:** if you're a client, the files and briefs for your projects, shared with you through a private page.
 - Nothing else: no analytics, no advertising, no tracking.
 
-**Where it's kept.** In my Dropbox account. The site runs on Cloudflare, which also sends me an email when you submit a form. Both act on my behalf and may process data outside the UK under their standard safeguards.
+## Where it's kept
 
-**How long.** Enquiries that don't lead to work are deleted after 12 months. Project records are kept as long as the law requires for business records.
+In my Dropbox account. The site runs on Cloudflare, which also sends me an email when you submit a form. Both act on my behalf and may process data outside the UK under their standard safeguards.
 
-**Your browser.** The site stores a few small settings in your browser only to make features work: whether you pinned a project's info, and where you were in the project grid when you go back. Nothing identifies you and nothing is shared. Films from YouTube or Vimeo only load if you press play; their own privacy terms apply then.
+## How long
 
-**Your rights.** You can ask to see, correct or delete your data, or object to its use: email [info@cardopoli.com](mailto:info@cardopoli.com). You can also complain to the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/).
+Enquiries that don't lead to work are deleted after 12 months. Project records are kept as long as the law requires for business records.
+
+## Your browser
+
+The site stores a few small settings in your browser only to make features work: whether you pinned a project's info, and where you were in the project grid when you go back. Nothing identifies you and nothing is shared. Films from YouTube or Vimeo only load if you press play; their own privacy terms apply then.
+
+## Your rights
+
+You can ask to see, correct or delete your data, or object to its use: email [info@cardopoli.com](mailto:info@cardopoli.com). You can also complain to the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/).
 
 *Last updated: 8 December 2026*
