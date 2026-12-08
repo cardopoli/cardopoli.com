@@ -80,7 +80,7 @@ Film posts as one frame like a photo: still at full width, rounded, a quiet whit
 
 ## 8 December 2026 - notes and picks moved
 
-Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/` (not the COMMISSIONS photo folders, which can be shared with clients). Dropbox creates the folder on first save.
+Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli.com/Site notes/` (not the COMMISSIONS photo folders, which can be shared with clients). Dropbox creates the folder on first save.
 
 ## 8 December 2026 - back-end files rule, notes on every site
 
@@ -108,3 +108,7 @@ Footer on every public page (`layouts/partials/footer.html`): © year Enrico Pol
 ## 8 December 2026 - Dalston gallery restored
 
 The 16 Dropbox WebPs (b5b6aa0) never reached the build: cardopoli has no PHOTOS_URL photo fetch, so the page showed bare file names. Restored the previous 9-photo gallery (files in the repo) with the new cover kept. The WebPs are in Dropbox `00_Images/00_Photos/COMMISSIONS/2024/Dalston Drinks`; to use them they must be uploaded into the post folder (Sveltia, or an assistant with Dropbox access).
+
+## 8 December 2026 - Cardopoli.com folder and website photos
+
+Enrico renamed the Dropbox folder to `ZZ_Websites/Cardopoli.com`: notes and picks now save to `Cardopoli.com/Back end/`. New website photo library: `ZZ_Websites/Cardopoli.com/Photos` (16 Dalston WebPs copied there; originals stay in COMMISSIONS). Its share link goes into Cloudflare as the build secret `PHOTOS_URL` (never the whole Cardopoli.com folder: 2 GB, and Back end must stay private).

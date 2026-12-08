@@ -9,7 +9,7 @@ import { dbx, list, page, esc } from './studio.js';
 import { accessToken } from './inbox.js';
 
 const ROOT = '/00_Images/00_Photos/COMMISSIONS';
-const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
+const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
 const IMG = /\.(jpe?g|png|gif|webp|tiff?)$/i;
 const SAMPLE = 10;
 

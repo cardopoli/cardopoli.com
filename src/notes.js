@@ -8,7 +8,7 @@ import { accessToken } from './inbox.js';
 // Rule (8 Dec 2026): website back-end files live in Dropbox /03_PROJECTS/ZZ_Websites/<site folder>/Back end/ -
 // never in photo or client folders (those get shared). One notes file per site.
 const WEB = '/03_PROJECTS/ZZ_Websites';
-const FOLDERS = { 'cardopoli.com': 'Cardopoli', 'enricopolicardo.com': 'enricopolicardo.com', 'thiswastomorrow.co.uk': 'thiswastomorrow.co.uk', 'localhost': 'Cardopoli' };
+const FOLDERS = { 'cardopoli.com': 'Cardopoli.com', 'enricopolicardo.com': 'enricopolicardo.com', 'thiswastomorrow.co.uk': 'thiswastomorrow.co.uk', 'localhost': 'Cardopoli.com' };
 const SITES = Object.keys(FOLDERS);
 const fileFor = host => `${WEB}/${FOLDERS[host]}/Back end/site-notes.json`;
 const hostOf = key => key.split('/')[0];
