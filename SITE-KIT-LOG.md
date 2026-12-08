@@ -132,3 +132,7 @@ User rejected reminders; removed Tasker email and cron, retained unrelated email
 ## 8 December 2026 - Tasker wording clarification
 
 Enrico approved Prepare AI batch and Prepared for review labels to distinguish registration from AI delivery or approval. Existing batch schema and IDs unchanged; no note mutation. Real first batch retrieval and Markdown synchronisation verified earlier; updated source syntax and Markdown label fixture passed. Browser and deployment verification pending. Completion/history and gallery layouts remain separate outstanding work.
+
+## 8 December 2026 - optional Overview and Masonry post layouts
+
+Enrico approved implementing and deploying the two layouts discussed in the shared handover. Added Overview and Masonry to Sveltia Photos per row, using the existing c<value> gallery class. Overview is left-aligned flex wrapping with natural-aspect images at up to 200px desktop / 120px mobile; Masonry uses uncropped three-column desktop / two-column smaller-screen native multicolumn layout. Existing post values, content, cover, panel, pager and viewer unchanged. No posts switched automatically; choose the new modes per post in Sveltia. Source configuration/class contract checked; actual Hugo build, browser screenshot, axe and visual tests pending. Existing Automatic already uses multicolumn mosaics; explicit Masonry makes the choice persistent regardless of image count. Kit promotion deferred until visual acceptance.

@@ -571,3 +571,51 @@ body.cp-public img{-webkit-user-drag:none}
  .cp-foot-links a[href^="mailto"]{flex-basis:100%;grid-column:auto}
  .cp-foot .cp-foot-top{margin:2px 0 0;padding:7px 8px}
 }
+
+/* 8 December 2026 - optional post layouts. Existing gallery classes untouched.
+   Overview uses natural aspect ratios, not cropped thumbnails. Masonry uses
+   native multicolumn layout, preserving the existing DOM/viewer order. */
+.cp-gallery.coverview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(16px, 3vw, 44px);
+  columns: auto;
+}
+.cp-gallery.coverview .plate {
+  display: block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+}
+.cp-gallery.coverview img {
+  width: auto;
+  height: clamp(140px, 16vw, 200px);
+  max-width: 100%;
+  object-fit: contain;
+}
+.cp-gallery.cmasonry {
+  columns: 3;
+  column-gap: var(--cp-gap);
+}
+.cp-gallery.cmasonry .plate {
+  break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+}
+.cp-gallery.cmasonry img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.cp-gallery.coverview[hidden], .cp-gallery.cmasonry[hidden] { display: none; }
+@media (max-width: 900px) {
+  .cp-gallery.cmasonry { columns: 2; }
+}
+@media (max-width: 560px) {
+  .cp-gallery.coverview { gap: 14px; columns: auto !important; }
+  .cp-gallery.coverview img { height: 120px; }
+  .cp-gallery.cmasonry { columns: 2 !important; }
+}
