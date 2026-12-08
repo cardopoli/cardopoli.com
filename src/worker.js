@@ -22,6 +22,7 @@ import { inbox } from './inbox.js';
 import { studio } from './studio.js';
 import { sheet } from './sheet.js';
 import { notes, notePage } from './notes.js';
+import { taskPage, dailyTasks } from './tasker.js';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
 
@@ -134,12 +135,14 @@ async function dropboxApi(request, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(dailyTasks(env)); },
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
+      if (/^\/studio\/tasks\/?$/.test(url.pathname)) return await taskPage(request, env, url);
       if (/^\/studio\/notes\/?$/.test(url.pathname)) return await notes(request, env, url);
       if (/^\/studio\/note\/?$/.test(url.pathname)) return await notePage(request, env, url);   // note window for the other sites   // page notes (src/notes.js), owner only
       if (/^\/studio\/sheet\/?$/.test(url.pathname)) return await withBar(await sheet(request, env, url), request, env);

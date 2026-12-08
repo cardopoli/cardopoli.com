@@ -4,6 +4,7 @@
 // Owner only (same cookie as /studio/links); visitors get 404. Never touches the repo, so saving doesn't rebuild the site.
 import { isOwner } from './owner.js';
 import { accessToken } from './inbox.js';
+import { syncTasks } from './tasker.js';
 
 // Rule (8 Dec 2026): website back-end files live in Dropbox /03_PROJECTS/ZZ_Websites/<site folder>/Back end/ -
 // never in photo or client folders (those get shared). One notes file per site.
@@ -43,7 +44,10 @@ export async function notes(request, env, url) {
       const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST', headers: {
         authorization: 'Bearer ' + await accessToken(env), 'content-type': 'application/octet-stream',
         'dropbox-api-arg': arg({ path: fileFor(hostOf(b.p)), mode: 'overwrite', mute: true }) }, body: JSON.stringify(data, null, 1) });
-      return r.ok ? json({ ok: true, count: Object.keys(data.notes).length }) : json({ error: 'Dropbox said ' + r.status }, 502);
+      if (!r.ok) return json({ error: 'Dropbox said ' + r.status }, 502);
+      let taskSync = true;
+      if (hostOf(b.p) !== 'localhost') { try { await syncTasks(env, hostOf(b.p)); } catch { taskSync = false; } }
+      return json({ ok: true, count: Object.keys(data.notes).length, taskSync });
     }
     return json({ error: 'method' }, 405);
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
@@ -62,7 +66,7 @@ export async function notePage(request, env, url) {
 textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #ddd;border-radius:4px;padding:8px;min-height:150px}div{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
 button{font:inherit;font-size:13px;border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}.save{background:#111;color:#fff;border-color:#111}#m{font-size:12px;color:#6b6b6b}</style>
 <p>Note on <b>${esc(key)}</b></p><textarea id="t" placeholder="What should be done here?"></textarea>
-<div><button class="save" id="s">Save</button><button id="c">Clear note</button><button id="x">Close</button><span id="m" role="status"></span></div>
+<div><button class="save" id="s">Save</button><button id="c">Clear note</button><button id="x">Close</button><a href="/studio/tasks?site=${esc(host)}" target="_blank" rel="noopener">Tasks</a><span id="m" role="status"></span></div>
 <script>const K=${JSON.stringify(key)},T=${JSON.stringify(title)},t=document.getElementById('t'),m=document.getElementById('m');
 fetch('/studio/notes?p='+encodeURIComponent(K)).then(r=>r.json()).then(r=>{if(r.note)t.value=r.note.text});t.focus();
 const save=v=>{m.textContent='Saving…';fetch('/studio/notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:K,title:T,text:v})}).then(r=>r.json()).then(r=>{m.textContent=r.ok?(v?'Saved ✓':'Cleared ✓'):'Not saved: '+r.error;if(r.ok&&window.opener)try{window.opener.postMessage({cpNote:K,has:!!v},'*')}catch(e){}})};

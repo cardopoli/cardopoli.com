@@ -120,3 +120,7 @@ Enrico added the Cloudflare build secret `PHOTOS_URL` = view-only link to Dropbo
 ## 8 December 2026 - Dalston live, panel fix
 
 PHOTOS_URL had first been added as a Runtime variable; it must be a **Build** variable (Settings > Build > Variables and secrets). With it there, the Dalston post shows all 16 transparent WebPs in the slideshow (checked live). Fixed: the info panel stayed hidden on slideshow posts because it checked its position before the photos loaded; it now rechecks on load and on resize.
+
+## 8 December 2026 - Hugo Dropbox Tasker pilot
+
+Approved lightweight shared service, separate per-site views. Added src/tasker.js, owner-only /studio/tasks, Tasks link beside Note and in existing note popup, regenerable private page-notes-TODO.md per site, daily 08:00 UTC Worker reminder via existing email binding. No new token, public note content, automatic website edits or change to Opportunities. Note retrieval already verified via Dropbox connector; source syntax and Markdown fixture passed. Live authenticated save/index/cron/email/browser checks pending. See docs/tasker.md. Kit adoption deferred until pilot works.
