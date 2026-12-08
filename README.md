@@ -1,3 +1,5 @@
+> **AI or person working here:** read [hugo-site-kit START-HERE](https://github.com/cardopoli/hugo-site-kit/blob/main/START-HERE.md) first, and log every change (commit to main + SITE-KIT-LOG.md).
+
 # hugo-site-kit
 
 A starting point for a quiet, fast website you can edit in the browser. It brings together what was built for
