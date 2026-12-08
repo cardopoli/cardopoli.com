@@ -112,3 +112,7 @@ The 16 Dropbox WebPs (b5b6aa0) never reached the build: cardopoli has no PHOTOS_
 ## 8 December 2026 - Cardopoli.com folder and website photos
 
 Enrico renamed the Dropbox folder to `ZZ_Websites/Cardopoli.com`: notes and picks now save to `Cardopoli.com/Back end/`. New website photo library: `ZZ_Websites/Cardopoli.com/Photos` (16 Dalston WebPs copied there; originals stay in COMMISSIONS). Its share link goes into Cloudflare as the build secret `PHOTOS_URL` (never the whole Cardopoli.com folder: 2 GB, and Back end must stay private).
+
+## 8 December 2026 - Dalston WebPs live via PHOTOS_URL
+
+Enrico added the Cloudflare build secret `PHOTOS_URL` = view-only link to Dropbox `ZZ_Websites/Cardopoli.com/Photos`. Dalston post points at the 16 WebPs again; the build fetches them (scripts/photos.sh).
