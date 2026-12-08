@@ -104,3 +104,7 @@ Pointed the Dalston gallery at 16 transparent WebPs in the website’s Dropbox p
 ## 8 December 2026 - footer
 
 Footer on every public page (`layouts/partials/footer.html`): © year Enrico Policardo · London / Europe, info@cardopoli.com, Instagram, LinkedIn, Info, Privacy, Back to top. Desktop one line; phones centred in three groups (who / reach / back to top), tap areas 29px. Privacy page orange with section labels.
+
+## 8 December 2026 - Dalston gallery restored
+
+The 16 Dropbox WebPs (b5b6aa0) never reached the build: cardopoli has no PHOTOS_URL photo fetch, so the page showed bare file names. Restored the previous 9-photo gallery (files in the repo) with the new cover kept. The WebPs are in Dropbox `00_Images/00_Photos/COMMISSIONS/2024/Dalston Drinks`; to use them they must be uploaded into the post folder (Sveltia, or an assistant with Dropbox access).

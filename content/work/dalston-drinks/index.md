@@ -31,24 +31,17 @@ draft: false
 tumblr_id: '805557034757095424'
 ---
 
-![Dalston's rhubarb can topped with rhubarb](dalston-rhubarb-fruit.webp)
+![Dalston's rhubarb can with rhubarb on blue - still life and e-commerce for Dalston's](01.gif)
 
 <!--more-->
 
-![Dalston's rhubarb can](dalston-rhubarb-can.webp)
-![Dalston's cherry can](dalston-cherry-can.webp)
-![Dalston's cherry can topped with cherries](dalston-cherry-fruit.webp)
-![Dalston's elderflower can](dalston-elderflower-can.webp)
-![Dalston's elderflower can topped with elderflower, first composition](dalston-elderflower-fruit-1.webp)
-![Dalston's elderflower can topped with elderflower, second composition](dalston-elderflower-fruit-2.webp)
-![Dalston's ginger Beer can](dalston-ginger-can.webp)
-![Dalston's ginger Beer can topped with ginger, first composition](dalston-ginger-fruit-1.webp)
-![Dalston's ginger Beer can topped with ginger, second composition](dalston-ginger-fruit-2.webp)
-![Dalston's lemon can](dalston-lemon-can.webp)
-![Dalston's lemon can topped with a lemon slice](dalston-lemon-fruit.webp)
-![Dalston's peach can](dalston-peach-can.webp)
-![Dalston's peach can topped with peach](dalston-peach-fruit.webp)
-![Dalston's pineapple can](dalston-pineapple-can.webp)
-![Dalston's pineapple can topped with pineapple](dalston-pineapple-fruit.webp)
+![Dalston's cherry can on pink - still life and e-commerce for Dalston's](02.gif)
+![Dalston's cherry can topped with cherries - still life and e-commerce for Dalston's](03.jpg)
+![Dalston's elderflower can topped with elderflower - still life and e-commerce for Dalston's](04.jpg)
+![Dalston's lemon can topped with a lemon slice - still life and e-commerce for Dalston's](05.jpg)
+![Dalston's peach can topped with peach - still life and e-commerce for Dalston's](06.jpg)
+![Dalston's pineapple can on white - still life and e-commerce for Dalston's](07.jpg)
+![Dalston's pineapple can topped with pineapple - still life and e-commerce for Dalston's](08.jpg)
+![Dalston's rhubarb can topped with rhubarb - still life and e-commerce for Dalston's](09.jpg)
 
 For [Dalston's](https://dalstons.com/), the real-fruit soda company that started in a Dalston nightclub.
