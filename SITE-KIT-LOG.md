@@ -97,3 +97,7 @@ Shared public project pager: previous/next titles bottom-aligned to existing dit
 ## 8 December 2026 - privacy and forms
 
 Privacy page (`content/privacy.md`, /privacy/), linked quietly at the end of Info and Links and under every form's Send ("How your details are used: Privacy"). Facts: Enrico Policardo responsible, info@cardopoli.com, Dropbox + Cloudflare, enquiries kept 12 months, browser storage explained, no analytics. Brief forms: Send is now always the form's own ink on its page colour, bigger (it could take a random palette colour equal to the page and vanish); palette.js never picks the page's own colour. Inter Tight self-hosted in /fonts (no Google requests).
+
+## 8 December 2026 - Dalston Drinks gallery media
+
+Pointed the Dalston gallery at 16 transparent WebPs in the website’s Dropbox photo library (`COMMISSIONS/2024/Dalston Drinks`). The build resolves the `dalston-` filenames through the existing photo fetcher. The corrected GIF remains the cover. The full-resolution PNG masters and archive stay in the original project’s deliverables.
