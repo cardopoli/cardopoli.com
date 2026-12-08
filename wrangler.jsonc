@@ -14,7 +14,7 @@
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true },
-  "triggers": { "crons": ["0 8 * * *"] },
+  "triggers": { "crons": [] },
   // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
   // ALERT_TO (where lead alerts go) is set in the dashboard, not here: this repo is public.
   "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_FROM": "info@cardopoli.com" },

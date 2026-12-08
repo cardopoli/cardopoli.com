@@ -22,7 +22,7 @@ import { inbox } from './inbox.js';
 import { studio } from './studio.js';
 import { sheet } from './sheet.js';
 import { notes, notePage } from './notes.js';
-import { taskPage, dailyTasks } from './tasker.js';
+import { taskPage } from './tasker.js';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
 
@@ -135,7 +135,6 @@ async function dropboxApi(request, env) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(dailyTasks(env)); },
   async fetch(request, env) {
     const url = new URL(request.url);
     try {

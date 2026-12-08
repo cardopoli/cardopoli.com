@@ -124,3 +124,7 @@ PHOTOS_URL had first been added as a Runtime variable; it must be a **Build** va
 ## 8 December 2026 - Hugo Dropbox Tasker pilot
 
 Approved lightweight shared service, separate per-site views. Added src/tasker.js, owner-only /studio/tasks, Tasks link beside Note and in existing note popup, regenerable private page-notes-TODO.md per site, daily 08:00 UTC Worker reminder via existing email binding. No new token, public note content, automatic website edits or change to Opportunities. Note retrieval already verified via Dropbox connector; source syntax and Markdown fixture passed. Live authenticated save/index/cron/email/browser checks pending. See docs/tasker.md. Kit adoption deferred until pilot works.
+
+## 8 December 2026 - Tasker controlled batch pilot
+
+User rejected reminders; removed Tasker email and cron, retained unrelated email bindings. Per-site task selection, explicit batch submission with Dropbox revision guard, Draft/Submitted status and copyable AI handover. Submission does not send or approve work. Editing resets status. Completion remains manual and logged; no automatic AI status writeback. Source syntax and Markdown status fixture passed; authenticated browser/Dropbox/deploy checks pending. Existing note save/clear concurrency limitation documented. Kit adoption after pilot.
