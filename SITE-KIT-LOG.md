@@ -73,3 +73,7 @@ Rings show only while the keyboard is in use (html.kbd set on Tab/arrows/Enter/S
 ## 7 December 2026 (night) - films
 
 Film posts as one frame like a photo: still at full width, rounded, a quiet white play button (same family as the panel +/x); plays in place (own files show controls only once playing; YouTube from youtube-nocookie only on play). YouTube title bar gone - "Watch on YouTube" moves into the panel. The still is not repeated under the film. Also fixed: panel faded straight away on short posts (now only when the pager reaches it).
+
+## 8 December 2026 - page notes
+
+"Note" in the owner pill on every page: Enrico types a direction, Save writes it to Dropbox `/00_Images/00_Photos/COMMISSIONS/_site-notes.json` (keyed by page address) through `/studio/notes` (src/notes.js, owner cookie only, 404 for anyone else). The button turns orange with a dot when the page has a note. No repo write, no rebuild. "Do the notes" = read that file, act (asking first), remove each note when done, log it here.
