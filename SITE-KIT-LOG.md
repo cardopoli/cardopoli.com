@@ -76,8 +76,15 @@ Film posts as one frame like a photo: still at full width, rounded, a quiet whit
 
 ## 8 December 2026 - page notes
 
-"Note" in the owner pill on every page: Enrico types a direction, Save writes it to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/_site-notes.json` (keyed by page address) through `/studio/notes` (src/notes.js, owner cookie only, 404 for anyone else). The button turns orange with a dot when the page has a note. No repo write, no rebuild. "Do the notes" = read that file, act (asking first), remove each note when done, log it here.
+"Note" in the owner pill on every page: Enrico types a direction, Save writes it to Dropbox `/03_PROJECTS/ZZ_Websites/<site>/Back end/site-notes.json` (keyed by page address) through `/studio/notes` (src/notes.js, owner cookie only, 404 for anyone else). The button turns orange with a dot when the page has a note. No repo write, no rebuild. "Do the notes" = read that file, act (asking first), remove each note when done, log it here.
 
 ## 8 December 2026 - notes and picks moved
 
 Page notes and contact-sheet picks now save to Dropbox `/03_PROJECTS/ZZ_Websites/Cardopoli/Site notes/` (not the COMMISSIONS photo folders, which can be shared with clients). Dropbox creates the folder on first save.
+
+## 8 December 2026 - back-end files rule, notes on every site
+
+**Rule:** website back-end files live in Dropbox `/03_PROJECTS/ZZ_Websites/<site folder>/Back end/` (Cardopoli, enricopolicardo.com, thiswastomorrow.co.uk) - never in photo or client folders, which get shared. Client material (briefs, deliverables, enquiries) stays in `/04_CLIENTS`.
+- Page notes: `<site>/Back end/site-notes.json`, keys "site/page/". cardopoli saves in place; enricopolicardo.com and thiswastomorrow.co.uk show the same owner pill (kit partial `owner-pill.html`) and their Note opens `cardopoli.com/studio/note?u=<page>` in a small window (cardopoli's worker is the only one with Dropbox). Needs the cardopoli owner sign-in in that browser.
+- Contact-sheet picks: `Cardopoli/Back end/portfolio-picks.json`.
+- Every site's back end now marks the browser as the owner's (kit backend.js), and every site has the Terms page.
