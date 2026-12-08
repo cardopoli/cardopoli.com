@@ -116,3 +116,7 @@ Enrico renamed the Dropbox folder to `ZZ_Websites/Cardopoli.com`: notes and pick
 ## 8 December 2026 - Dalston WebPs live via PHOTOS_URL
 
 Enrico added the Cloudflare build secret `PHOTOS_URL` = view-only link to Dropbox `ZZ_Websites/Cardopoli.com/Photos`. Dalston post points at the 16 WebPs again; the build fetches them (scripts/photos.sh).
+
+## 8 December 2026 - Dalston live, panel fix
+
+PHOTOS_URL had first been added as a Runtime variable; it must be a **Build** variable (Settings > Build > Variables and secrets). With it there, the Dalston post shows all 16 transparent WebPs in the slideshow (checked live). Fixed: the info panel stayed hidden on slideshow posts because it checked its position before the photos loaded; it now rechecks on load and on resize.
