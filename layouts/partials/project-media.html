@@ -1,0 +1,68 @@
+{{- /* Ordered CMS media. Only YouTube URLs can create an iframe. Other web links stay links. */ -}}
+{{- $page := .page -}}
+{{- range .items -}}
+  {{- $src := or .file .url | default "" | strings.TrimSpace -}}
+  {{- $title := .title | default "" -}}
+  {{- $url := $src -}}
+  {{- $web := gt (len (findRE `(?i)^https?://[^/\s]+` $src)) 0 -}}
+  {{- $local := not (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:|^//` $src) -}}
+  {{- if and $src (or $web $local) -}}
+    {{- $id := "" -}}
+    {{- $host := "" -}}
+    {{- if $web -}}
+      {{- with try (urls.Parse $src) -}}
+        {{- if .Err -}}{{- continue -}}{{- end -}}
+        {{- $parsed := .Value -}}
+        {{- $host = lower $parsed.Hostname -}}
+        {{- if eq $host "youtu.be" -}}
+          {{- $id = strings.TrimPrefix "/" $parsed.Path -}}
+        {{- else if in (slice "www.youtube.com" "youtube.com" "m.youtube.com" "www.youtube-nocookie.com" "youtube-nocookie.com") $host -}}
+          {{- if eq $parsed.Path "/watch" -}}
+            {{- $id = $parsed.Query.Get "v" -}}
+          {{- else -}}
+            {{- $id = replaceRE `^/(embed|shorts|live)/` "" $parsed.Path -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $web -}}
+      {{- with $page.Resources.GetMatch $src -}}{{- $url = .RelPermalink -}}
+      {{- else -}}{{- if not (hasPrefix $src "/") -}}{{- $url = printf "%s%s" $page.RelPermalink $src -}}{{- end -}}{{- end -}}
+    {{- end -}}
+    {{- $path := replaceRE `[?#].*$` "" $src -}}
+    {{- if findRE `^[A-Za-z0-9_-]{11}$` $id -}}
+      <div class="cp-media-tile cp-youtube-tile">
+        <a class="cp-youtube-trigger" href="{{ $src }}" data-youtube="{{ $id }}" aria-label="{{ if $title }}Play {{ $title }}{{ else }}Play YouTube video{{ end }}">
+          <img src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+          <span class="cp-tile-play" aria-hidden="true">▶</span>
+          <span class="cp-tile-caption">{{ $title | default "YouTube" }}</span>
+        </a>
+      </div>
+    {{- else if findRE `(?i)\.(mp4|webm|ogv|m4v)$` $path -}}
+      {{- if in (slice "www.dropbox.com" "dropbox.com") $host -}}
+        {{- $url = replaceRE `([?&])dl=[01](&|$)` "$1raw=1$2" $url -}}
+        {{- if not (findRE `[?&]raw=1(&|$)` $url) -}}
+          {{- $url = printf "%s%sraw=1" $url (cond (in $url "?") "&" "?") -}}
+        {{- end -}}
+      {{- end -}}
+      <div class="cp-media-tile cp-video-tile">
+        <video controls playsinline preload="none" aria-label="{{ $title | default "Project video" }}" src="{{ $url }}"></video>
+        <a class="cp-media-fallback" href="{{ $url }}">Open video ↗</a>
+      </div>
+    {{- else if findRE `(?i)\.(jpe?g|png|webp|gif|avif|svg)$` $path -}}
+      {{- $image := $url -}}
+      {{- $full := $url -}}
+      {{- if not $web -}}
+        {{- with $page.Resources.GetMatch $src -}}
+          {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType -}}
+            {{- $full = (.Resize (printf "%dx webp q85" (cond (gt .Width 2560) 2560 .Width))).RelPermalink -}}
+            {{- if gt .Width 1200 -}}{{- $image = (.Resize "1200x webp q82").RelPermalink -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      <a class="plate" href="{{ $full }}"><img src="{{ $image }}" alt="{{ $title | default $page.Title }}" loading="lazy" decoding="async"></a>
+    {{- else if $web -}}
+      <a class="cp-media-tile cp-link-tile" href="{{ $src }}"><strong>{{ $title | default $host }}</strong><span>Open link ↗</span></a>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

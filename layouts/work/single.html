@@ -9,7 +9,8 @@
 {{- $text := replaceRE `<a class="plate"[^>]*>[\s\S]*?</a>` "" $c -}}
 {{- $text = replaceRE $mre "" $text -}}
 {{- $text = replaceRE `<p>(\s|<br\s*/?>)*</p>` "" $text -}}
-{{- $n := len $plates -}}
+{{- $mixed := partial "project-media.html" (dict "page" . "items" .Params.project_media) -}}
+{{- $n := add (len $plates) (len (.Params.project_media | default slice)) -}}
 {{- $cols := .Params.columns | default "" | string -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
@@ -46,7 +47,7 @@
       }
     </style>
     {{ else }}
-    {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    {{ if or $plates $mixed }}<div class="cp-gallery{{ if $mixed }} cp-mixed{{ end }} {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ $mixed }}{{ range $plates }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ end }}
     {{ if $fullText }}{{ with $text }}<section class="cp-full-text cp-body" aria-label="Project text">{{ . | safeHTML }}</section>{{ end }}{{ end }}
     <nav class="cp-pager" aria-label="More">
@@ -56,21 +57,45 @@
     </nav>
   </div>
 </article>
+{{ if $mixed }}
+<script>
+  document.querySelectorAll('.cp-video-tile video').forEach(video => {
+    video.addEventListener('loadedmetadata', () => {
+      if (video.videoWidth && video.videoHeight) video.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+    });
+  });
+  document.querySelectorAll('.cp-youtube-trigger').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.youtube) + '?autoplay=1&rel=0';
+      frame.title = link.getAttribute('aria-label');
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      link.hidden = true;
+      link.after(frame);
+      frame.focus();
+    });
+  });
+</script>
+{{ end }}
 <script>
   // Slideshow posts ("Photos per row: Slideshow"): one photo at a time, arrows, keys and swipe, no autoplay.
   // Without JavaScript every photo simply shows one under the other.
   (() => { const g = document.querySelector('.cp-gallery[data-slides]'); if (!g) return;
-    const ps = [...g.querySelectorAll('.plate')]; if (ps.length < 2) return;
+    const ps = [...g.querySelectorAll(':scope > .plate, :scope > .cp-media-tile')]; if (ps.length < 2) return;
     g.classList.add('cp-slides'); let i = 0;
     const bar = document.createElement('div'); bar.className = 'cp-slidebar';
     const mk = (cls, label, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.textContent = txt; return b; };
-    const prev = mk('cp-prev', 'Previous photo', '←'), next = mk('cp-next', 'Next photo', '→');
+    const noun = g.classList.contains('cp-mixed') ? 'item' : 'photo';
+    const prev = mk('cp-prev', 'Previous ' + noun, '←'), next = mk('cp-next', 'Next ' + noun, '→');
     const count = document.createElement('span'); count.className = 'cp-slidecount'; count.setAttribute('aria-live', 'polite');
     bar.append(prev, count, next); g.after(bar);
-    const show = n => { i = (n + ps.length) % ps.length; ps.forEach((p, k) => { p.classList.toggle('on', k === i); p.querySelector('img').loading = 'eager'; }); count.textContent = (i + 1) + ' / ' + ps.length; };
+    const show = n => { i = (n + ps.length) % ps.length; ps.forEach((p, k) => { p.classList.toggle('on', k === i); const img = p.querySelector('img'); if (img) img.loading = 'eager'; if (k !== i) { p.querySelector('video')?.pause(); p.querySelector('iframe')?.remove(); const trigger = p.querySelector('.cp-youtube-trigger'); if (trigger) trigger.hidden = false; } }); count.textContent = (i + 1) + ' / ' + ps.length; };
     prev.onclick = () => show(i - 1); next.onclick = () => show(i + 1);
     window.cpSlide = d => show(i + d);   // the arrow keys (handled below with the post's other keys) step through the photos
-    let x0 = null; g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    let x0 = null; g.addEventListener('touchstart', e => { x0 = e.target.closest('video, iframe, button') ? null : e.touches[0].clientX; }, { passive: true });
     g.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
     show(0);
   })();
@@ -106,7 +131,7 @@
       if (inner) { const l = document.createElement('p'); l.className = 'cp-watch'; l.innerHTML = '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>';
         (inner.querySelector('.cp-project-categories') ? inner.querySelector('.cp-project-categories').before(l) : inner.append(l)); }
     });
-    if (usedStill && plates.length === 1) gallery.hidden = true;
+    if (usedStill && plates.length === 1 && !gallery.classList.contains('cp-mixed')) gallery.hidden = true;
   })();
 </script>
 <script>
@@ -136,7 +161,7 @@
     document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('.cp-view')?.hidden===false)return;if(stage===2||(mobile.matches&&stage===1)){e.preventDefault();e.stopImmediatePropagation();set(stage-1,true);}});
   })();
 </script>
-{{ if $plates }}
+{{ if or $plates $mixed }}
 <div class="cp-view" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
   <button type="button" class="x" aria-label="Close photo viewer"><span class="cp-cross" aria-hidden="true"></span><span>Close</span></button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button>
   <figure><img alt=""></figure><p class="cp-count"></p>
@@ -160,7 +185,7 @@
   }
   // keys: in the viewer, arrows move between photos and Esc closes it; otherwise arrows move between posts
   document.addEventListener('keydown', e => {
-    if (e.target.closest('input, textarea')) return;
+    if (e.target.closest('input, textarea, video, iframe')) return;
     if (v && !v.hidden) { if(e.key==='Tab'){const controls=[...v.querySelectorAll('button:not(:disabled)')],first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); return; }
     if (window.cpSlide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { window.cpSlide(e.key === 'ArrowLeft' ? -1 : 1); return; }
     const nav = s => { const a = document.querySelector(s); if (a) location.href = a.href; };

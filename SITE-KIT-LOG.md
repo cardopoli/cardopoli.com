@@ -220,3 +220,9 @@ Separated new tasks, work in progress and history. After preparation the new bat
 ## 9 December 2026 - This Was Tomorrow - Code 2 task
 
 Tasker batch f25536db-babb-4a78-878d-7be80cb0f052, revision 27309b62085945bff28214ecacdff55e4a6b1fa2f875aadc72b1b02a9a0eec92. Capped project video frames to the available viewport while keeping their aspect ratio. Removed project pager bitmaps and the associated dithering, keeping text, arrows and filtered navigation. Reduced the Terminal floating title and client text on desktop and mobile. Source note matched the approved revision. Live checks follow deployment.
+
+## 9 December 2026 - Mixed media in project galleries
+
+Added an optional reorderable Media list in the project editor. Uploaded photos and videos, YouTube URLs and link cards share the selected project gallery layout. Videos wait for playback and slideshow navigation stops the outgoing player. Existing body media and custom embeds are kept in their existing positions. No published project was migrated to the new list.
+
+Local Hugo fixtures verified Slideshow and Masonry rendering, order, link scheme filtering and legacy rendering. Inline scripts passed syntax checks. Signed-in CMS and phone playback checks pending.
