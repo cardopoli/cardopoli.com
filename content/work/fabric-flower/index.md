@@ -1,14 +1,34 @@
 ---
-title: "FABRIC - FLOWER"
+aliases:
+  - /post/805300474021609472/
+  - /work/commissions-2026-01-11/
+draft: false
+home: true
+feature_on_links: false
+title: FABRIC - FLOWER
+cover: 01.gif
+columns: masonry
+text_layout: panel
 date: 2026-01-09T21:32:00
-projects: ["commissions", "still-life"]
-discipline: ["photography"]
-client: "fabric"
-tags: ["commissions", "fabric", "still life"]
-cover: "01.gif"
-tumblr_id: "805300474021609472"
-aliases: ["/post/805300474021609472/", "/work/commissions-2026-01-11/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+client: fabric
+projects:
+  - commissions
+  - still-life
+discipline:
+  - photography
+tags:
+  - commissions
+  - fabric
+  - still life
+subtitle: ''
+project: ''
+credits: []
+background: '#c99fe6'
+ink: '#111111'
+description: ''
+outputs:
+  - html
+tumblr_id: '805300474021609472'
 ---
 
 ![Pink chrysanthemum on white - still life artwork for fabric London](01.gif)
