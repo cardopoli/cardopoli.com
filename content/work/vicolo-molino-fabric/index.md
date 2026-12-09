@@ -1,16 +1,28 @@
 ---
-title: "VICOLO MOLINO x FABRIC"
+title: VICOLO MOLINO x FABRIC
+subtitle: ''
 date: 2026-01-01
-draft: true
-home: true
-cover: "Portfolio/vicolo-molino-fabric-01-_DSC0380.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: ""
+cover: Portfolio/vicolo-molino-fabric-01-_DSC0380.jpg
+columns: overview
+projects:
+  - commissions
+discipline:
+  - photography
+client: ''
+project: ''
+tags: []
 credits:
-  - { role: "Year", name: "2026", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2026'
+    link: ''
+    source: Dropbox commission folder year; precise shoot date not established
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
 ---
 
 ![](Portfolio/vicolo-molino-fabric-01-_DSC0380.jpg)
