@@ -160,3 +160,7 @@ Moved Draft and homepage visibility to the top of Sveltia Posts; prioritised tit
 ## 9 December 2026 - link-in-bio
 
 Updated Links to a mobile-first directory of current portfolio, project enquiry, artist site, This Was Tomorrow, tools, LinkedIn and contact destinations. Prior links and GIF reference retained in a hidden comment. Applied page-only near-black #090909 and Cardopoli orange #ff6b1a with two-layer text glow inspired by Enrico's supplied HTML; retained site typography and editable colour fields. Other public pages and backend unchanged. Source anchors checked; local Hugo, mobile rendering, live destinations and deployment remain to verify.
+
+## 9 December 2026 - link-in-bio navigation
+
+Enrico requested removing Links from the public top menu. Removed only its main menu entry; /links/ remains available and editable. No change to questionnaire or service structure. Source checked; live deployment pending.

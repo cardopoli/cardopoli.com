@@ -35,10 +35,7 @@ disableKinds = ["taxonomy", "term"]
   name = "Info"
   url = "/info/"
   weight = 1
-[[menus.main]]
-  name = "Links"
-  url = "/links/"
-  weight = 2
+# Links remains available at /links/ for Instagram; deliberately omitted from main navigation.
 
 # photos fetched from links are kept between builds, so each is downloaded once (docs/photos-from-dropbox.md)
 [caches.getresource]
