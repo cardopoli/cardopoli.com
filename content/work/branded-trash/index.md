@@ -1,7 +1,6 @@
 ---
 title: "BRANDED TRASH"
 text_layout: full
-book_reader: "readers/branded-trash.html"
 date: 2025-01-01T17:18:00
 projects: ["personal"]
 discipline: ["photography"]
@@ -14,6 +13,8 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ---
 
 ![Branded Trash book cover in yellow - Branded Trash, a book by Enrico Policardo](01.jpg)
+
+<p data-npf='{"type":"link","url":"https://archive.org/details/02-bt-book-preview-v-10","display_url":"https://archive.org/details/02-bt-book-preview-v-10","title":"Branded Trash: (In) Voluntary Product Displacement : Enrico Policardo : Free Download, Borrow, and Streaming : Internet Archive","description":"Branded Trash Book digital edition","site_name":"Internet Archive","poster":[{"media_key":"dfadbf63f6b576fc55bdeeebdd52ec0f:fdde209704a554dd-14","type":"image/jpeg","width":180,"height":86}]}'><a href="https://archive.org/details/02-bt-book-preview-v-10">Branded Trash: (In) Voluntary Product Displacement : Enrico Policardo : Free Download, Borrow, and Streaming : Internet Archive</a></p>
 
 <!--more-->
 

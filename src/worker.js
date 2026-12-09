@@ -84,7 +84,7 @@ async function r2(request, env, url, keyOverride) {
 // /pdf/<entry>.pdf - find the entry's real source and serve it from here
 async function pdf(request, env, url) {
   const entry = decodeURIComponent(url.pathname.replace(/^\/pdf\//, '').replace(/\.pdf$/i, ''));
-  if (entry === 'branded-trash') return brandedTrashPdf(request, env);
+  if (entry === 'branded-trash') return brandedTrashPdf(request, env, url);
   const mapRes = await env.ASSETS.fetch(new Request(new URL('/_pdf-map.json', url)));
   const map = mapRes.ok ? await mapRes.json() : {};
   const src = map[entry.toLowerCase()] || map[entry];
@@ -105,7 +105,8 @@ async function pdf(request, env, url) {
 
 // Resolve only the book selected for publication. Keep the Dropbox link server-side.
 let bookLink, bookLinkUntil = 0;
-async function brandedTrashPdf(request, env) {
+async function brandedTrashPdf(request, env, url) {
+  if (env.BRANDED_TRASH_PDF_URL) return dropbox(request, url, env.BRANDED_TRASH_PDF_URL, 'branded-trash.pdf');
   if (!env.DROPBOX_REFRESH_TOKEN) return new Response('Book temporarily unavailable', { status: 503 });
   if (!bookLink || Date.now() >= bookLinkUntil) {
     const token = await dropboxAccessToken(env);
