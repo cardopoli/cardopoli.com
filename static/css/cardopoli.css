@@ -677,3 +677,11 @@ html.cp-terminal body.cp-terminal-capable .cp-head.clear{background:var(--cp-pap
 html.cp-terminal body.cp-terminal-capable .cp-page .cols{column-width:240px}
 @media(max-width:640px){html.cp-terminal body.cp-terminal-capable .cp-logo{font-size:29px}html.cp-terminal body.cp-terminal-capable :is(.cp-nav,.cp-tags a,.cp-pager,.cp-project-sub,.cp-project-categories){font-size:15px}html.cp-terminal body.cp-terminal-capable .cp-project-name h1{font-size:19px}}
 @media(prefers-contrast:more){html.cp-terminal body.cp-terminal-capable *,body.cp-link-bio .cp-index{text-shadow:none!important}}
+
+/* 9 Dec 2026 - sodium-vapour phosphor: retain the palette colour, add a warm luminous halo. */
+body.cp-link-bio,html.cp-terminal body.cp-terminal-capable{--cp-phosphor:0 0 1px #ff9b43,0 0 3px rgba(255,107,26,.95),0 0 8px rgba(255,128,20,.65),0 0 16px rgba(255,157,30,.32),0 0 26px rgba(255,176,0,.14)}
+body.cp-link-bio .cp-index,body.cp-link-bio :is(.cp-logo,.cp-nav,.cp-foot,.cp-privacy-link),html.cp-terminal body.cp-terminal-capable :is(.cp-logo,.cp-nav,.cp-tags,.cp-pager,.cp-cap,.cp-project-name,.cp-project-sub,.cp-project-categories,.cp-foot,.cp-terminal-entry,.cp-filter-status){text-shadow:var(--cp-phosphor)}
+body.cp-link-bio .cp-index-grid :is(nav,.cp-index-other) a:hover{text-shadow:var(--cp-phosphor);border-color:currentColor}
+body.cp-link-bio .cp-index-signal canvas,html.cp-terminal body.cp-terminal-capable .cp-live-signal{filter:drop-shadow(0 0 3px rgba(255,107,26,.65)) drop-shadow(0 0 9px rgba(255,157,30,.3))}
+body.cp-link-bio .cp-index-start,html.cp-terminal body.cp-terminal-capable :is(.cp-project-inner .cp-body,.cp-full-text){text-shadow:none}
+@media(prefers-contrast:more){body.cp-link-bio *,html.cp-terminal body.cp-terminal-capable *{text-shadow:none!important}body.cp-link-bio .cp-index-signal canvas,html.cp-terminal body.cp-terminal-capable .cp-live-signal{filter:none}}

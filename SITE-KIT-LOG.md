@@ -172,3 +172,7 @@ Approved one-page terminal Index at /links/, VT323 self-hosted (Google Fonts OFL
 ## 9 December 2026 - Index refinement and optional Terminal mode
 
 Enrico approved keeping Index dividers without text underlines and optional Terminal mode. Added restrained static footer signature and Info entry in default mode; opt-in local preference, dark VT323 UI, subtle glow, footer oscillator with pause/reduced-motion/visibility handling and exit. Existing photos, layouts, content, enquiry and client/admin systems preserved. Scope Hugo public homepage/work/info/privacy/go; Index permanent terminal identity, standalone brief unchanged. Added manual docs/studio-index.md, site guide update and Overview Workflow instructions. Original oscillator study, no exact Oscillations Studio integration. JS syntax checked; build/live/browser checks pending. Earlier Index source log incorrectly mentioned a local archive copy: previous page is preserved in Git history, GIF files retained.
+
+## 9 December 2026 - Sodium-vapour glow refinement
+
+Enrico requested a stronger glow closer to the reference. Added shared five-layer phosphor shadow with bright warm core and broad amber halo in Index and optional Terminal UI only; signal canvas receives soft glow. Original orange foreground, no double underlining, no glow on photography or long project text, high-contrast opt-out. Updated Index manual. Source checked; visual acceptance and deployment pending.
