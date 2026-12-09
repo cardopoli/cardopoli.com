@@ -3,6 +3,7 @@
 <div class="cp-page cp-page--{{ .File.ContentBaseName }}">
   <h1 class="cp-vh">{{ .Title }} - Enrico Policardo</h1>
   {{ if eq .File.ContentBaseName "links" }}{{ partial "studio-index.html" . }}{{ else }}{{ .Content }}{{ end }}
+  {{ if eq .File.ContentBaseName "info" }}<div class="cp-terminal-entry"><a href="/links/">Studio index</a><button type="button" class="cp-terminal-switch" hidden aria-pressed="false">[ Go terminal ]</button></div>{{ end }}
   {{- if in (slice "info" "links") .File.ContentBaseName }}<p class="cp-privacy-link"><a href="/privacy/">Privacy</a></p>{{ end }}
 </div>
 {{ end }}

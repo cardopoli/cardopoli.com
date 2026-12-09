@@ -8,5 +8,6 @@
     <a href="/info/">Info</a>
     <a href="/privacy/">Privacy</a>
   </nav>
+  {{ if or .IsHome (eq .Section "work") (eq .Section "go") (and .File (in (slice "info.md" "privacy.md") .File.Path)) }}<div class="cp-terminal-footer"><svg class="cp-quiet-signal" viewBox="0 0 48 12" width="48" height="12" aria-hidden="true"><path d="M0 6Q4 0 8 6T16 6T24 6T32 6T40 6T48 6" fill="none" stroke="currentColor" stroke-width="1"/></svg><canvas class="cp-live-signal" width="240" height="48" aria-hidden="true" hidden></canvas><button class="cp-terminal-pause" type="button" hidden>Pause motion</button><button class="cp-terminal-exit" type="button" hidden>Exit terminal</button></div>{{ end }}
   <a class="cp-foot-top" href="#top">Back to top ↑</a>
 </footer>

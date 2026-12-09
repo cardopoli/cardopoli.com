@@ -96,3 +96,7 @@ Needs the secret `BREVO_API_KEY` on the cardopoli worker and `ALERT_FROM` verifi
 - Client folders may have spaces: a hyphen in the link matches a space (`/studio/rosamond-martin/...` finds
   `/04_CLIENTS/ROSAMOND MARTIN`); the number then reads `PRO-ROSAMONDMARTIN-<PROJECT>_<MON><YY>_<NN>`.
 - Lead files are named after the person: `LEADS/_inbox/<date> <time> <Name> (<Business>) - <form>.md`.
+
+## 9 December 2026 - Studio Index and optional Terminal mode
+
+See [Index and Terminal manual](../studio-index.md) for current public design, Sveltia curation and scope. Index replaces the old Links appearance, remains off the top menu; Info retains its original palette in normal mode. Terminal is optional and browser-local; does not change the client system. Earlier Look section is historical.
