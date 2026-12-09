@@ -1,14 +1,35 @@
 ---
-title: "MUNARI"
+aliases:
+  - /post/805296675515138048/
+  - /work/commissions-2025-01/
+draft: false
+home: true
+title: MUNARI
+cover: 01.gif
+columns: masonry
+text_layout: panel
 date: 2025-01-01T20:32:00
-projects: ["commissions", "personal", "still-life"]
-discipline: ["photography"]
-client: "Personal"
-tags: ["commissions", "munari", "still life", "personal"]
-cover: "01.gif"
-tumblr_id: "805296675515138048"
-aliases: ["/post/805296675515138048/", "/work/commissions-2025-01/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+client: Personal
+projects:
+  - commissions
+  - personal
+  - still-life
+discipline:
+  - photography
+tags:
+  - commissions
+  - munari
+  - still life
+  - personal
+subtitle: ''
+project: ''
+credits: []
+background: '#c85028'
+ink: '#111111'
+description: ''
+outputs:
+  - html
+tumblr_id: '805296675515138048'
 ---
 
 ![Hand gesture in black and white - Italian hand gestures after Bruno Munari](01.gif)
