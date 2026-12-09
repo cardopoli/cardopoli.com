@@ -84,6 +84,7 @@ async function r2(request, env, url, keyOverride) {
 // /pdf/<entry>.pdf - find the entry's real source and serve it from here
 async function pdf(request, env, url) {
   const entry = decodeURIComponent(url.pathname.replace(/^\/pdf\//, '').replace(/\.pdf$/i, ''));
+  if (entry === 'branded-trash') return brandedTrashPdf(request, env);
   const mapRes = await env.ASSETS.fetch(new Request(new URL('/_pdf-map.json', url)));
   const map = mapRes.ok ? await mapRes.json() : {};
   const src = map[entry.toLowerCase()] || map[entry];
@@ -100,6 +101,29 @@ async function pdf(request, env, url) {
   const range = request.headers.get('range');
   const upstream = await fetch(src, { headers: range ? { range } : {}, redirect: 'follow', cf: { cacheEverything: true, cacheTtl: 3600 } });
   return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers: headersFrom(upstream, filename) });
+}
+
+// Resolve only the book selected for publication. Keep the Dropbox link server-side.
+let bookLink, bookLinkUntil = 0;
+async function brandedTrashPdf(request, env) {
+  if (!env.DROPBOX_REFRESH_TOKEN) return new Response('Book temporarily unavailable', { status: 503 });
+  if (!bookLink || Date.now() >= bookLinkUntil) {
+    const token = await dropboxAccessToken(env);
+    const linkResponse = await fetch('https://api.dropboxapi.com/2/files/get_temporary_link', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ path: 'id:t1vJOvKebqIAAAAAAAZoAg' }),
+    });
+    if (!linkResponse.ok) return new Response('Book temporarily unavailable', { status: 502 });
+    bookLink = (await linkResponse.json()).link;
+    bookLinkUntil = Date.now() + 60 * 60 * 1000;
+  }
+  const range = request.headers.get('range');
+  const upstream = await fetch(bookLink, { method: request.method, headers: range ? { range } : {} });
+  if (!upstream.ok && upstream.status !== 416) return new Response('Book temporarily unavailable', { status: 502 });
+  const headers = headersFrom(upstream, 'branded-trash.pdf');
+  if (!upstream.headers.has('accept-ranges') && upstream.status !== 206) headers.delete('accept-ranges');
+  return new Response(upstream.body, { status: upstream.status, headers });
 }
 
 // /dropbox-api - a small, locked-down door to the Dropbox API for folder galleries and playlists

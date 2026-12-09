@@ -208,3 +208,7 @@ Synced the Posts manager and improved responsive Overview and Posts styling. Pos
 ## 9 December 2026 - Farfetch & Browns Art Direction slideshow
 
 Set the existing Farfetch & Browns Art Direction post to Slideshow. Source check confirmed all eight existing images, their order, the cover and aliases were preserved. Production and desktop/mobile checks are pending at commit time.
+
+## 9 December 2026 - Branded Trash book preview
+
+Tasker batch 06c4adbe-c8fa-4fb5-9b01-0a0e918f7b19, Branded Trash note revision 62c667e15a394d96ed82f172949ad76c289c711bc9940fd71831192461a26a53. Added the supplied v11 book preview above the project text, with two text columns on wider screens and a direct PDF link. Adapted the This Was Tomorrow reader and routed the selected PDF through the site's existing PDF endpoint. No new photo files were added. Live verification follows deployment.

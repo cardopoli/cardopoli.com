@@ -13,6 +13,7 @@
 {{- $cols := .Params.columns | default "" | string -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
+{{- $bookReader := .Params.book_reader -}}
 {{- $fullText := eq .Params.text_layout "full" -}}
 {{- $panelText := $text -}}{{ if $fullText }}{{ $panelText = "" }}{{ end }}
 
@@ -31,7 +32,22 @@
   </aside>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    {{ with $bookReader }}
+    <section class="cp-book" aria-label="Book preview">
+      <iframe src="{{ . | relURL }}" title="Branded Trash book preview" loading="lazy" allowfullscreen></iframe>
+      <p><a href="{{ "pdf/branded-trash.pdf" | relURL }}" target="_blank" rel="noopener">Open PDF ↗</a></p>
+    </section>
+    <style>
+      .cp-book { width: min(100%, 78rem); margin: 0 auto 2rem; }
+      .cp-book iframe { display: block; width: 100%; height: clamp(22rem, 72vh, 52rem); border: 0; background: #0e0e0e; }
+      .cp-book p { margin: .6rem 0 0; text-align: right; }
+      @media (min-width: 800px) {
+        .cp-book ~ .cp-full-text { width: min(100%, 76rem); max-width: none; columns: 2; column-gap: clamp(2rem, 5vw, 5rem); }
+      }
+    </style>
+    {{ else }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    {{ end }}
     {{ if $fullText }}{{ with $text }}<section class="cp-full-text cp-body" aria-label="Project text">{{ . | safeHTML }}</section>{{ end }}{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}{{ $n := . }}<a class="prev" href="{{ .RelPermalink }}"><span class="cp-pg-arrow" aria-hidden="true">←</span>{{ with partial "cover.html" (dict "page" $n "width" 200) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-pg-t">{{ $n.Title | default "Previous" }}</span></a>{{ else }}<span></span>{{ end }}
