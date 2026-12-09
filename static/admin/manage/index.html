@@ -74,6 +74,7 @@
   input.ti:hover { border-color: var(--line); } input.ti:focus { border-color: var(--ink); background: #fff; outline: none; }
   input.ti::placeholder { color: #b9b6ae; font-weight: 400; }
 ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.drop-target{outline:2px solid var(--ink);outline-offset:-2px} #oSet{min-height:42px} .actions label{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap} @media(max-width:650px){#tab-posts,#tab-clients,#tab-tags{overflow-x:auto}.actions.show{max-height:33vh;overflow:auto}.pending.show{bottom:calc(33vh + 8px);max-width:calc(100vw - 36px)}}
+.bulk-tags{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.bulk-tags input{width:min(13rem,100%)}
 </style>
 <script src="settings.js"></script>
 <link rel="stylesheet" href="/css/backend.css">
@@ -89,9 +90,9 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
   <nav class="tabs">
     <button data-tab="posts" class="on">All posts</button>
     <button data-tab="clients">Clients</button>
-    <button data-tab="tags">Tags</button>
+    <button data-tab="tags">Manage tags</button>
     <button data-tab="order">Display order</button>
-    <button data-tab="organise" hidden>Organise</button>
+    <button data-tab="organise" hidden>Browse by group</button>
     <button data-tab="check">Content checks</button>
   </nav>
 </header>
@@ -119,6 +120,7 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
     <table><thead><tr><th>Client</th><th>Posts</th><th>Actions</th></tr></thead><tbody id="clientRows"></tbody></table>
   </section>
   <section id="tab-tags" hidden>
+    <p class="muted">Find, rename or merge tags across the portfolio. To tag selected posts, use All posts.</p>
     <p class="muted">Every tag in use, with how many posts have it. Rename a tag to merge it into another (e.g. rename <i>exhibition</i> to <i>exhibitions</i>).</p>
     <table><thead><tr><th>Tag</th><th>Posts</th><th></th></tr></thead><tbody id="tagrows"></tbody></table>
   </section>
@@ -135,6 +137,7 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
   </section>
 
   <section id="tab-organise" hidden>
+    <p class="muted">Browse posts by discipline, category, client and project. To change several posts together, use All posts.</p>
     <p class="muted small">Your material as a tree, for organising only (none of this shows on the site). A post can sit in more than one branch. Set the fields in the editor; "-" means not set yet.</p>
     <div id="tree"></div>
   </section>
@@ -143,9 +146,9 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 
 <div class="actions" id="actions">
   <strong id="selN"></strong>
+  <span class="tcol bulk-tags"><input id="aTag" list="tagList" aria-label="Tags for selected posts" placeholder="Choose or type tags"><button class="b go" id="addTag">Add tags</button><button class="b" id="remTag">Remove tags</button><small class="muted">Separate multiple tags with commas.</small></span>
   <label>Client <input id="aClient" list="clientList" placeholder="Choose or type a client"></label><button class="b" id="setClient">Assign</button><button class="b" id="clearClient">Clear client</button>
   <label>Discipline <select id="aDiscipline"></select></label><button class="b" id="addDiscipline">Add discipline</button><button class="b" id="remDiscipline">Remove discipline</button>
-  <span class="tcol"><input id="aTag" list="tagList" placeholder="tag" size="14"><button class="b" id="addTag">Add tag</button><button class="b" id="remTag">Remove tag</button></span>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
   <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
   <button class="b" id="clearSel">Clear selection</button>
@@ -265,7 +268,7 @@ function applyOps(p, list) {
   return q;
 }
 const view = p => ({ ...p, ...applyOps(p, ops.get(p.id) || []) });
-function addOp(slugs, op) { for (const s of slugs) { const l = ops.get(s) || []; l.push(op); ops.set(s, l); } render(); }
+function addOp(slugs, ...changes) { for (const s of slugs) { const l = ops.get(s) || []; l.push(...changes); ops.set(s, l); } render(); }
 const words = { client: v => v ? `assign client “${v}”` : "clear client", renameClient: v => `rename or merge client into “${v}”`, addDiscipline: v => `add discipline ${disciplineNames[v] || v}`, remDiscipline: v => `remove discipline ${disciplineNames[v] || v}`, moveProj: v => `move folder to ${projTitle(v)} (keep other ${G ? G.words : ''})`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', home: v => v ? 'on the homepage' : 'off the homepage', title: v => v ? `title “${v}”` : 'remove title' };
 const projTitle = s => (projects.find(p => p.slug === s) || {}).title || s;
 const nameOf = p => p.title || p.label || p.slug;
@@ -460,7 +463,6 @@ $('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.m
 $('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr || e.target.closest('a, button, input.ti')) return; const s = tr.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s); render(); });
 $('all').onchange = e => { for (const p of filtered()) e.target.checked ? selected.add(p.id) : selected.delete(p.id); render(); };
 $('clearSel').onclick = () => { selected.clear(); render(); };
-const tagVal = () => { const v = $('aTag').value.trim(); if (!v) $('aTag').focus(); return v; };
 filterOptions('fDiscipline', 'All disciplines', [['-', 'Unassigned'], ...Object.entries(disciplineNames)]);
 filterOptions('aDiscipline', 'Choose a discipline', Object.entries(disciplineNames));
 $('setClient').onclick = () => { const v = $('aClient').value.trim(); if (v) addOp(selected, { t: 'client', v }); };
@@ -485,8 +487,23 @@ $('clientRows').addEventListener('click', event => {
   const v = (prompt('Rename or merge this client into:', from) || '').trim();
   if (v && v !== from) addOp(posts.map(view).filter(p => same(p.client, from)).map(p => p.id), { t: 'renameClient', from, v });
 });
-$('addTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'addTag', v }); };
-$('remTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'remTag', v }); };
+function editSelectedTags(type) {
+  const input = $('aTag'), value = input.value.trim();
+  if (!value) { input.focus(); return; }
+  const existing = [...$('tagList').options].map(option => option.value);
+  const exact = existing.find(tag => same(tag, value));
+  const tags = exact ? [exact] : value.split(',').map(tag => tag.trim()).filter(Boolean);
+  const unique = new Map(tags.map(tag => [tag.toLowerCase(), tag]));
+  if (!unique.size) { input.focus(); return; }
+  addOp(selected, ...[...unique.values()].map(v => ({ t: type, v })));
+  input.value = '';
+  input.focus();
+}
+$('addTag').onclick = () => editSelectedTags('addTag');
+$('remTag').onclick = () => editSelectedTags('remTag');
+$('aTag').addEventListener('keydown', event => {
+  if (event.key === 'Enter') { event.preventDefault(); editSelectedTags('addTag'); }
+});
 $('addProj').onclick = () => addOp(selected, { t: 'addProj', v: $('aProj').value });
 $('remProj').onclick = () => addOp(selected, { t: 'remProj', v: $('aProj').value });
 $('moveProj').onclick = () => { const v = $('aProj').value; if (v && confirm('Move the selected post folders to ' + projTitle(v) + '? Other ' + G.words + ' and public addresses stay as they are.')) addOp(selected, { t: 'moveProj', v }); };

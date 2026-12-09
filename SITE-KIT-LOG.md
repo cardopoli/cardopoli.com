@@ -196,3 +196,7 @@ User reported solid orange opener on iOS. Source GIF actually uses black marks w
 ## 9 December 2026 - Portfolio organisation
 
 Added client and discipline filters and bulk editing to the posts manager, with client counts and rename/merge. Retained tag and visibility tools. Added drag-and-drop to display order, with existing button controls for keyboard and touch. The grid reads order for the configured portfolio categories. Saves still batch changes, with a conflict check for concurrent order edits. Checked script syntax and additive bulk operations. Live signed-in verification pending.
+
+## 9 December 2026 - Bulk tags and clearer navigation
+
+Renamed the Tags and Organise tabs to Manage tags and Browse by group. Promoted bulk tagging in the selection bar and allowed several comma-separated tags to be staged in one action. Checked inline JavaScript syntax.
