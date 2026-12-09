@@ -1,16 +1,31 @@
 ---
-title: "CAPRIATI - SECOND COVER"
+aliases:
+  - /work/capriati-second-cover/
+title: EXPERIMENTS IN STILL LIFE
+subtitle: ''
 date: 2019-01-01
-draft: true
-home: true
-cover: "Portfolio/capriati-second-cover-01-_DSC1543.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: ""
+cover: Portfolio/capriati-second-cover-01-_DSC1543.jpg
+columns: masonry
+projects:
+  - commissions
+  - still life
+discipline:
+  - photography
+client: ''
+project: ''
+tags: []
 credits:
-  - { role: "Year", name: "2019", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2019'
+    link: ''
+    source: Dropbox commission folder year; precise shoot date not established
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
 ---
 
 ![](Portfolio/capriati-second-cover-01-_DSC1543.jpg)
