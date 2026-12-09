@@ -1,16 +1,30 @@
 ---
-title: "GOBLIN BAND - GREEN NOTE"
+title: GOBLIN BAND at GREEN NOTE
+subtitle: ''
 date: 2024-01-01
-draft: true
-home: true
-cover: "Portfolio/goblin-band-green-note-01-FL330-Apr-May-2024.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: ""
+cover: Portfolio/goblin-band-green-note-01-FL330-Apr-May-2024.jpg
+columns: overview
+projects:
+  - commissions
+  - music
+discipline:
+  - photography
+client: FOLK LONDON
+project: ''
+tags:
+  - goblin band
 credits:
-  - { role: "Year", name: "2024", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2024'
+    link: ''
+    source: ''
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
 ---
 
 ![](Portfolio/goblin-band-green-note-01-FL330-Apr-May-2024.jpg)
