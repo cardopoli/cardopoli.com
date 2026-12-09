@@ -184,3 +184,7 @@ User screenshot showed white GIF background against the dark terminal page. Scop
 ## 9 December 2026 - Processing Studio terminal opener
 
 Enrico identified Processing Studio as the intended animation source and requested reuse in Terminal opener. Extracted actual Canvas 2D renderer from pinned tools commit 350c659e85d4a49438a595f5fe1a9feaa222b536, with local synthetic radial-wave luminance source and restrained 12-second density oscillator preset. Original glasses GIF stays normal mode and fallback. Canvas loads only as a visible replacement in terminal mode, pauses offscreen/hidden, reduced-motion and explicit pause supported. No changes to tools repo, photographs or CMS. JS syntax checked; visual, runtime, mobile and deployment verification pending. Manual and handover updated.
+
+## 9 December 2026 - Restore Terminal glasses opener
+
+Approved return to frameless glasses GIF on black after user screenshot showed framed generative canvas. Unmounted generative opener and script from homepage; renderer retained. Existing GIF mapped to orange on matching #090909 via local SVG luminance filter, scoped to terminal and known monochrome openers; no frame or shadow. Original GIF and normal mode unchanged. Uploaded orange GIF not transferred to GitHub; reused existing animation. Manual and handover updated. Source reviewed; deployment and visual verification pending.
