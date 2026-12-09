@@ -216,3 +216,7 @@ Tasker batch 06c4adbe-c8fa-4fb5-9b01-0a0e918f7b19, Branded Trash note revision 6
 ## 9 December 2026 - Tasker workflow
 
 Separated new tasks, work in progress and history. After preparation the new batch opens at its review brief. Each task shows its current next action and uses a labelled form for review, approval and verified completion. Retained secondary actions, exact revisions and the existing Dropbox registry lifecycle. Tested task rendering and the prepare, review, approve and complete sequence with synthetic fixtures. Owner-session verification pending.
+
+## 9 December 2026 - This Was Tomorrow - Code 2 task
+
+Tasker batch f25536db-babb-4a78-878d-7be80cb0f052, revision 27309b62085945bff28214ecacdff55e4a6b1fa2f875aadc72b1b02a9a0eec92. Capped project video frames to the available viewport while keeping their aspect ratio. Removed project pager bitmaps and the associated dithering, keeping text, arrows and filtered navigation. Reduced the Terminal floating title and client text on desktop and mobile. Source note matched the approved revision. Live checks follow deployment.
