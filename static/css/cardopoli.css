@@ -691,3 +691,14 @@ html.cp-terminal body.cp-terminal-capable .cp-opener-dither{background:#090909!i
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither img{filter:grayscale(1) invert(1) contrast(1.06);mix-blend-mode:screen}
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither::after{content:"";position:absolute;inset:0;background:#ff6b1a;mix-blend-mode:multiply;pointer-events:none;z-index:1}
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither .cp-down{z-index:2;color:#ff6b1a;opacity:1}
+
+/* Processing Studio-derived Terminal opener, 9 Dec 2026. Only shown after canvas initialises. */
+.cp-processing-opener[hidden]{display:none!important}
+html.cp-terminal body.cp-terminal-capable .cp-opener.cp-processing-ready{background:#090909!important;isolation:isolate}
+html.cp-terminal body.cp-terminal-capable .cp-opener.cp-processing-ready>img{display:none}
+html.cp-terminal body.cp-terminal-capable .cp-opener.cp-processing-ready::after{display:none}
+.cp-processing-opener{position:absolute;inset:0;display:grid;place-items:center}
+.cp-processing-opener canvas{width:min(94%,1000px);height:auto;max-height:78%;object-fit:contain;filter:drop-shadow(0 0 3px rgba(255,107,26,.65)) drop-shadow(0 0 14px rgba(255,157,30,.22))}
+.cp-processing-pause{position:absolute;right:var(--cp-edge);bottom:18px;background:#090909;color:#ff6b1a;border:1px solid #59301b;padding:7px 12px;font:400 16px/1 VT323,monospace;cursor:pointer}
+html.cp-terminal body.cp-terminal-capable .cp-processing-ready .cp-down{z-index:2}
+@media(prefers-contrast:more){.cp-processing-opener canvas{filter:none}}

@@ -6,6 +6,8 @@
 {{ with .Params.opener }}
 <section class="cp-opener{{ if in (slice "/images/opener-glasses.gif" "/images/opener-glasses-2.gif" "/images/opener-glasses-3.gif") . }} cp-opener-dither{{ end }}" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
   <img src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
+  <div class="cp-processing-opener" hidden><canvas width="640" height="360" aria-hidden="true"></canvas><button type="button" class="cp-processing-pause">Pause motion</button></div>
+  <script src="{{ "js/processing-opener.js" | relURL }}" defer></script>
   <script>(() => { const o = document.currentScript.parentElement, h = document.querySelector('.cp-head');
   const f = () => h.classList.toggle('clear', o.getBoundingClientRect().bottom > 80); f(); addEventListener('scroll', f, { passive: true }); })();</script>
   <a class="cp-down" href="#work" aria-label="See the work"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>

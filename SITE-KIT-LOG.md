@@ -180,3 +180,7 @@ Enrico requested a stronger glow closer to the reference. Added shared five-laye
 ## 9 December 2026 - Terminal opener correction
 
 User screenshot showed white GIF background against the dark terminal page. Scoped monochrome inversion and orange tint to the three known glasses opener assets, with matching dark container and visible scroll arrow. No media edits, no filters on portfolio photos or arbitrary future opener images. Updated manual. Source checked; live visual verification pending.
+
+## 9 December 2026 - Processing Studio terminal opener
+
+Enrico identified Processing Studio as the intended animation source and requested reuse in Terminal opener. Extracted actual Canvas 2D renderer from pinned tools commit 350c659e85d4a49438a595f5fe1a9feaa222b536, with local synthetic radial-wave luminance source and restrained 12-second density oscillator preset. Original glasses GIF stays normal mode and fallback. Canvas loads only as a visible replacement in terminal mode, pauses offscreen/hidden, reduced-motion and explicit pause supported. No changes to tools repo, photographs or CMS. JS syntax checked; visual, runtime, mobile and deployment verification pending. Manual and handover updated.
