@@ -67,6 +67,7 @@ collections:
     fields:
       - { name: draft, label: Draft, widget: boolean, default: false, required: false, hint: "On = unpublished. Off = public after saving and deployment." }
       - { name: home, label: Show on homepage, widget: boolean, default: true, required: false, hint: "Off keeps the post accessible but removes it from the homepage." }
+      - { name: feature_on_links, label: Feature on Index, widget: boolean, default: false, required: false, hint: "Show this published post on the Links page." }
       - { name: title, label: Title, widget: string }
       - { name: cover, label: Cover photo, widget: image, required: false, hint: "Shown in the grid. Leave empty and the first photo in the post is used." }
       - { name: body, label: Photos and text, widget: markdown, modes: [rich_text, raw], required: false }

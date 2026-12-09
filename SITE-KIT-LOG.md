@@ -164,3 +164,7 @@ Updated Links to a mobile-first directory of current portfolio, project enquiry,
 ## 9 December 2026 - link-in-bio navigation
 
 Enrico requested removing Links from the public top menu. Removed only its main menu entry; /links/ remains available and editable. No change to questionnaire or service structure. Source checked; live deployment pending.
+
+## 9 December 2026 - Studio Index
+
+Approved one-page terminal Index at /links/, VT323 self-hosted (Google Fonts OFL, exact blob verified), existing black/orange palette, desktop two columns/mobile one, live portfolio filters, selected work from published feature_on_links posts, Sveltia switch near Draft, existing enquiry and independent practice links. Initial selections Dalston Drinks, fabric Never Not Making Noise, Farfetch & Browns still life. Reused portfolio ordered-dither algorithm for cover thumbnails; original lightweight oscillating canvas with pause/reduced-motion (exact Oscillations Studio source not located). Prior Links page retained in Git history and local archive copy; GIF files unchanged, no autoplay GIF added. Source JavaScript syntax checked; Hugo build, mobile and live checks pending. Other pages and questionnaire unchanged.

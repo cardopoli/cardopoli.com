@@ -1,4 +1,5 @@
 ---
+feature_on_links: true
 title: "FABRIC - NEVER NOT MAKING NOISE"
 date: 2026-08-04T17:55:00
 projects: ["commissions", "people"]

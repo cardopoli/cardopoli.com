@@ -1,4 +1,5 @@
 ---
+feature_on_links: true
 title: "FARFETCH & BROWNS - STILL LIFE"
 date: 2026-01-09T22:14:00
 projects: ["commissions", "ecom", "still-life"]

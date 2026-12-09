@@ -2,7 +2,7 @@
 {{ define "main" }}
 <div class="cp-page cp-page--{{ .File.ContentBaseName }}">
   <h1 class="cp-vh">{{ .Title }} - Enrico Policardo</h1>
-  {{ .Content }}
+  {{ if eq .File.ContentBaseName "links" }}{{ partial "studio-index.html" . }}{{ else }}{{ .Content }}{{ end }}
   {{- if in (slice "info" "links") .File.ContentBaseName }}<p class="cp-privacy-link"><a href="/privacy/">Privacy</a></p>{{ end }}
 </div>
 {{ end }}

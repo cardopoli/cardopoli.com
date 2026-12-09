@@ -1,4 +1,5 @@
 ---
+feature_on_links: true
 aliases:
   - /post/805557034757095424/
   - /work/commissions-2026-01-17/

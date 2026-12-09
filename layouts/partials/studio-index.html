@@ -1,0 +1,12 @@
+{{- $featured := where (where site.RegularPages "Section" "work") "Params.feature_on_links" true -}}
+<div class="cp-index">
+<header class="cp-index-head"><div><h2>Enrico Policardo</h2><p>Photographer / Art Director<br>London / Europe</p><a href="/info/">Professional experience ↗</a></div><div class="cp-index-signal"><canvas width="160" height="160" id="cp-index-signal" aria-hidden="true"></canvas><button type="button" id="cp-index-motion" hidden>Pause motion</button></div></header>
+<div class="cp-index-grid">
+<section><h2>01 / Portfolio index</h2><nav aria-label="Portfolio categories">{{ range hugo.Data.site.featured_tags }}<a href="/?tag={{ urlize . }}#work"><span>{{ if eq . "ecom" }}E-commerce{{ else }}{{ humanize . }}{{ end }}</span><span aria-hidden="true">↗</span></a>{{ end }}<a href="/#work"><span>All work</span><span aria-hidden="true">↗</span></a></nav></section>
+<section><h2>02 / Selected work</h2><nav aria-label="Selected work">{{ range $featured }}<a class="cp-index-feature" href="{{ .RelPermalink }}">{{ with partial "cover.html" (dict "page" . "width" 160) }}<img src="{{ .RelPermalink }}" width="64" height="64" alt="" decoding="async" loading="lazy">{{ end }}<span>{{ .Title }}</span><span aria-hidden="true">↗</span></a>{{ else }}<a href="/#work">View portfolio ↗</a>{{ end }}</nav></section>
+<section><h2>03 / Commissions</h2><p>Photography, motion, art direction, design and strategy.</p><a class="cp-index-start" href="/go/start/">Start a project <span aria-hidden="true">→</span></a><p><a href="mailto:info@cardopoli.com">info@cardopoli.com</a></p></section>
+<section><h2>04 / Independent practice</h2>{{ .Content }}</section>
+</div>
+<div class="cp-index-end"><nav aria-label="Contact"><a href="https://www.linkedin.com/in/enricopolicardo/">LinkedIn</a><a href="https://www.instagram.com/cardopoli/">Instagram</a><a href="/info/">Info</a></nav><span>EOF_</span></div>
+</div>
+<script src="/js/studio-index.js" defer></script>
