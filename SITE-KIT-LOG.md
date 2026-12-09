@@ -152,3 +152,7 @@ Approved by Enrico: updated Overview Workflow with Tasker, source revision revie
 ## 9 December 2026 - management navigation and layout
 
 Enrico requested Posts layout across management. Added Tasker to authenticated owner navigation and CMS pill, connected Tasker to owner bar, aligned Tasker heading, tabs, cards and spacing, lightened Overview and aligned Terms, renamed Help to Workflow and linked Tasker from Overview. Existing access and registry actions unchanged. Source anchors checked; local browser and authenticated tests unavailable. No registry statuses changed. Native Sveltia and tool-specific controls retained.
+
+## 9 December 2026 - simpler post editor and editorial text
+
+Moved Draft and homepage visibility to the top of Sveltia Posts; prioritised title, cover, content and layouts, retained all existing field keys and optional metadata, shortened labels/hints and collapsed credits. Added optional text_layout (panel default, full below photos); Branded Trash uses full, original essay unchanged. Commercial posts retain current panel. Source anchors checked; local Hugo and browser tests unavailable, deployment verification pending.

@@ -1,5 +1,6 @@
 ---
 title: "BRANDED TRASH"
+text_layout: full
 date: 2025-01-01T17:18:00
 projects: ["personal"]
 discipline: ["photography"]

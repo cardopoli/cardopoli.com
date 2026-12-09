@@ -13,6 +13,8 @@
 {{- $cols := .Params.columns | default "" | string -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
+{{- $fullText := eq .Params.text_layout "full" -}}
+{{- $panelText := $text -}}{{ if $fullText }}{{ $panelText = "" }}{{ end }}
 
 {{- $projects := .Params.projects | default slice -}}
 {{- $kinds := slice -}}{{ range (union $projects (.Params.discipline | default slice)) }}{{ if . }}{{ $kinds = $kinds | append (urlize .) }}{{ end }}{{ end -}}{{ $kinds = uniq $kinds }}
@@ -23,13 +25,14 @@
     <button class="cp-panel-tab" type="button" aria-expanded="false" aria-controls="cp-project-heading" aria-label="Show project title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="cp-project-heading" id="cp-project-heading">
       <div class="cp-project-name"><h1>{{- $title := .Title -}}{{- with (.Params.subtitle | default .Params.client) -}}{{- $suffix := printf " - %s" . -}}{{- if hasSuffix (lower $title) (lower $suffix) -}}{{- $title = substr $title 0 (sub (len $title) (len $suffix)) -}}{{- end -}}{{- end -}}{{ $title }}</h1>{{ with $client }}{{ if not (hasPrefix (urlize $title) (urlize .)) }}<p class="cp-project-sub"><a href="{{ "/" | relURL }}?client={{ urlize . }}#work">{{ replace . "-" " " }}</a></p>{{ end }}{{ end }}{{ with .Params.subtitle }}{{ if ne (urlize .) (urlize $client) }}<p class="cp-project-sub">{{ . }}</p>{{ end }}{{ end }}</div>
-      {{ if or $text $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
+      {{ if or $panelText $kinds }}<button class="cp-toggle" type="button" aria-expanded="false" aria-controls="cp-text" aria-label="Show project information"><span class="cp-cross" aria-hidden="true"></span></button>{{ end }}
     </div>
-    {{ if or $text $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $text }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ $p }}#work">{{ index $labels $p | default (replace $p "-" " ") }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
+    {{ if or $panelText $kinds }}<div class="cp-project-expansion" id="cp-text"><div class="cp-project-inner">{{ with $panelText }}<div class="cp-body">{{ . | safeHTML }}</div>{{ end }}{{ with $kinds }}<nav class="cp-project-categories" aria-label="Project categories">{{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ "/" | relURL }}?tag={{ $p }}#work">{{ index $labels $p | default (replace $p "-" " ") }}</a>{{ end }}</nav>{{ end }}</div></div>{{ end }}
   </aside>
   <div class="cp-main">
     {{ with $media }}<div class="cp-media">{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
     {{ with $plates }}<div class="cp-gallery {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ range . }}{{ . | safeHTML }}{{ end }}</div>{{ end }}
+    {{ if $fullText }}{{ with $text }}<section class="cp-full-text cp-body" aria-label="Project text">{{ . | safeHTML }}</section>{{ end }}{{ end }}
     <nav class="cp-pager" aria-label="More">
       {{ with .NextInSection }}{{ $n := . }}<a class="prev" href="{{ .RelPermalink }}"><span class="cp-pg-arrow" aria-hidden="true">←</span>{{ with partial "cover.html" (dict "page" $n "width" 200) }}<img class="cp-pg-ico" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}<span class="cp-pg-t">{{ $n.Title | default "Previous" }}</span></a>{{ else }}<span></span>{{ end }}
       <a class="all" href="{{ "/" | relURL }}#work">ALL WORK</a>
