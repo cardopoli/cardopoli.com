@@ -7,6 +7,7 @@
 import { isOwner } from './owner.js';
 import { dbx, list, page, esc } from './studio.js';
 import { accessToken } from './inbox.js';
+import { syncTasks } from './tasker.js';
 
 const ROOT = '/00_Images/00_Photos/COMMISSIONS';
 const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
@@ -54,12 +55,15 @@ export async function sheet(request, env, url) {
   }
   // save the picks to Dropbox
   if (d === 'save' && request.method === 'POST') {
+    if(request.headers.get('origin')!==url.origin)return json({error:'Invalid origin'},403);
     const body = await request.text();
     try { JSON.parse(body); } catch { return json({ error: 'not JSON' }, 400); }
     const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST', headers: {
       authorization: 'Bearer ' + await accessToken(env), 'content-type': 'application/octet-stream',
       'dropbox-api-arg': asciiArg({ path: PICKS, mode: 'overwrite', mute: true }) }, body });
-    return r.ok ? json({ ok: true, saved: PICKS }) : json({ error: 'Dropbox said ' + r.status }, 502);
+    if(!r.ok)return json({error:'Dropbox said '+r.status},502);
+    let taskSync=true;try{await syncTasks(env,'cardopoli.com')}catch{taskSync=false;}
+    return json({ok:true,saved:PICKS,taskSync});
   }
 
   // ---- the page: every year, every job
@@ -79,7 +83,7 @@ export async function sheet(request, env, url) {
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
   const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
-  <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span>
+  <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/studio/tasks?site=cardopoli.com">Tasker</a>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
   ${jobs.filter(j => !j.priv).map(card).join('')}
   <details class="sh-priv"><summary>Possibly private or not portfolio material (${jobs.filter(j => j.priv).length})</summary>${jobs.filter(j => j.priv).map(card).join('')}</details>`;
@@ -112,7 +116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sh-acts button'
     if(i<0)j.frames.push(p);else j.frames.splice(i,1);li.classList.toggle('on',i<0);if(!j.choice&&j.frames.length)j.choice=s.dataset.site?'add':'new';mark(s);msg('Not saved yet')}});
 document.addEventListener('dblclick',e=>{const li=e.target.closest('.sh-frames li[data-p]');if(li)window.open('?do=t&s=big&p='+enc(li.dataset.p),'_blank')});
 document.getElementById('sh-hide').onchange=e=>document.body.classList.toggle('sh-hide',e.target.checked);
-document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?'Saved to Dropbox ✓':'Not saved: '+r.error)};
+document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?(r.taskSync?'Saved to Dropbox / Tasker':'Saved to Dropbox; Tasker sync needed'):'Not saved: '+r.error)};
 addEventListener('beforeunload',e=>{if(document.getElementById('sh-msg').textContent==='Not saved yet'){e.preventDefault();e.returnValue=''}});
 })();</script>`;
   return page('Contact sheet', body + script, head);

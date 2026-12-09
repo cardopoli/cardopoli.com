@@ -19,9 +19,9 @@ const arg = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charC
 async function load(env, host) {
   const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: {
     authorization: 'Bearer ' + await accessToken(env), 'dropbox-api-arg': arg({ path: fileFor(host) }) } });
-  if (r.status === 409) return { notes: {} };
+  if(r.status===409){const e=await r.json();if(e.error?.['.tag']==='path'&&e.error.path?.['.tag']==='not_found')return {notes:{},rev:null};throw Error('Notes unavailable');}
   if (!r.ok) throw new Error('Dropbox said ' + r.status);
-  try { const d = await r.json(); return d && d.notes ? d : { notes: {} }; } catch { return { notes: {} }; }
+  const d=await r.json(),rev=JSON.parse(r.headers.get('dropbox-api-result')||'{}').rev;if(!rev||!d.notes||typeof d.notes!=='object'||Array.isArray(d.notes))throw Error('Invalid notes');return {...d,rev};
 }
 
 export async function notes(request, env, url) {
@@ -34,16 +34,18 @@ export async function notes(request, env, url) {
       return json({ notes: all });
     }
     if (request.method === 'POST') {
+      if(request.headers.get('origin')!==url.origin)return json({error:'Invalid origin'},403);
       const b = await request.json().catch(() => null);
       if (!b || typeof b.p !== 'string' || b.p.length > 300 || !SITES.includes(hostOf(b.p))) return json({ error: 'bad page' }, 400);
-      const data = await load(env, hostOf(b.p));
+      const data = await load(env, hostOf(b.p)); const rev=data.rev; delete data.rev;
       const text = String(b.text || '').trim().slice(0, 4000);
+      if(!text&&data.notes[b.p]&&hostOf(b.p)!=='localhost')await syncTasks(env,hostOf(b.p));
       if (text) data.notes[b.p] = { text, title: String(b.title || '').slice(0, 200), updated: new Date().toISOString() };
       else delete data.notes[b.p];
-      data.about = 'Directions Enrico left on his websites, keyed by site and page. Act on them (asking him first), then remove each note and log what was done.';
+      data.about = 'Directions Enrico left on his websites, keyed by site and page. Tasker retains exact source revisions and completion history; do not clear automatically.';
       const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST', headers: {
         authorization: 'Bearer ' + await accessToken(env), 'content-type': 'application/octet-stream',
-        'dropbox-api-arg': arg({ path: fileFor(hostOf(b.p)), mode: 'overwrite', mute: true }) }, body: JSON.stringify(data, null, 1) });
+        'dropbox-api-arg': arg({ path: fileFor(hostOf(b.p)), mode: rev?{'.tag':'update',update:rev}:'add',strict_conflict:true,autorename:false,mute:true }) }, body: JSON.stringify(data, null, 1) });
       if (!r.ok) return json({ error: 'Dropbox said ' + r.status }, 502);
       let taskSync = true;
       if (hostOf(b.p) !== 'localhost') { try { await syncTasks(env, hostOf(b.p)); } catch { taskSync = false; } }
