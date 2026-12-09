@@ -685,3 +685,9 @@ body.cp-link-bio .cp-index-grid :is(nav,.cp-index-other) a:hover{text-shadow:var
 body.cp-link-bio .cp-index-signal canvas,html.cp-terminal body.cp-terminal-capable .cp-live-signal{filter:drop-shadow(0 0 3px rgba(255,107,26,.65)) drop-shadow(0 0 9px rgba(255,157,30,.3))}
 body.cp-link-bio .cp-index-start,html.cp-terminal body.cp-terminal-capable :is(.cp-project-inner .cp-body,.cp-full-text){text-shadow:none}
 @media(prefers-contrast:more){body.cp-link-bio *,html.cp-terminal body.cp-terminal-capable *{text-shadow:none!important}body.cp-link-bio .cp-index-signal canvas,html.cp-terminal body.cp-terminal-capable .cp-live-signal{filter:none}}
+
+/* 9 Dec 2026 - terminal opener: remap the monochrome GIF, not portfolio photographs. */
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither{background:#090909!important;isolation:isolate}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither img{filter:grayscale(1) invert(1) contrast(1.06);mix-blend-mode:screen}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither::after{content:"";position:absolute;inset:0;background:#ff6b1a;mix-blend-mode:multiply;pointer-events:none;z-index:1}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither .cp-down{z-index:2;color:#ff6b1a;opacity:1}

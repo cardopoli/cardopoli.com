@@ -4,7 +4,7 @@
 {{- $all := partial "ordered.html" (dict "pages" (where site.RegularPages "Section" "work") "key" "home") -}}
 {{- /* The opener: one full-screen picture (Sveltia > Pages > Homepage > Opener picture), then the work. */ -}}
 {{ with .Params.opener }}
-<section class="cp-opener" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
+<section class="cp-opener{{ if in (slice "/images/opener-glasses.gif" "/images/opener-glasses-2.gif" "/images/opener-glasses-3.gif") . }} cp-opener-dither{{ end }}" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
   <img src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
   <script>(() => { const o = document.currentScript.parentElement, h = document.querySelector('.cp-head');
   const f = () => h.classList.toggle('clear', o.getBoundingClientRect().bottom > 80); f(); addEventListener('scroll', f, { passive: true }); })();</script>

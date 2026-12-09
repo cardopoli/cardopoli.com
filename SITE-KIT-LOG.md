@@ -176,3 +176,7 @@ Enrico approved keeping Index dividers without text underlines and optional Term
 ## 9 December 2026 - Sodium-vapour glow refinement
 
 Enrico requested a stronger glow closer to the reference. Added shared five-layer phosphor shadow with bright warm core and broad amber halo in Index and optional Terminal UI only; signal canvas receives soft glow. Original orange foreground, no double underlining, no glow on photography or long project text, high-contrast opt-out. Updated Index manual. Source checked; visual acceptance and deployment pending.
+
+## 9 December 2026 - Terminal opener correction
+
+User screenshot showed white GIF background against the dark terminal page. Scoped monochrome inversion and orange tint to the three known glasses opener assets, with matching dark container and visible scroll arrow. No media edits, no filters on portfolio photos or arbitrary future opener images. Updated manual. Source checked; live visual verification pending.

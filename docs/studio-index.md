@@ -9,3 +9,5 @@ Default mode: existing photographs, typography and layouts; a small static orang
 Implementation: layouts/_default/baseof.html (early preference, eligibility), layouts/_default/page.html (Info control), layouts/partials/footer.html, static/css/cardopoli.css, static/js/terminal-mode.js. VT323 is self-hosted with OFL. Test normal/terminal Info, home, coloured posts, galleries, pager, campaign, mobile, keyboard, reduced motion, storage failure, persistence and exit; check Index hover and live build. Source syntax checked; browser and production verification outstanding at commit.
 
 Glow refinement: sodium-vapour-inspired five-layer shadow (warm bright core, orange mid glow, diffuse amber halo), restricted to terminal UI and Index. Keep the actual foreground #ff6b1a; no glow on long project copy or photographs. High-contrast preference disables the effect. Index rows retain only their dividing rules.
+
+Homepage opener: the three existing monochrome glasses GIFs are inverted and tinted orange in Terminal mode only using isolated CSS blending. Their original files, animation and ordinary appearance are unchanged. Other opener images are not recoloured.
