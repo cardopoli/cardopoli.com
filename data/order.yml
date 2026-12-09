@@ -1,3 +1,7 @@
-# Order of posts on the home page grid, set in the Post manager (/admin/manage/ > Order on the site).
+# Order of posts on the home page and on each project page, set in the Post manager (/admin/manage/).
 # Listed posts come first, in this order; the rest follow, newest first.
-home: []
+home:
+  - munari
+  - vicolo-molino-fabric
+  - minor-figures
+  - blackhorse-lane-ateliers
