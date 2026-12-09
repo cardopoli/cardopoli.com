@@ -1,14 +1,36 @@
 ---
-title: "RETHINKABLE FESTIVAL 2025 - CAMPAIGN"
+aliases:
+  - /post/808807229937664001/
+  - /work/creative-direction-2025-01-3/
+draft: false
+home: true
+feature_on_links: false
+title: RETHINKABLE FESTIVAL 2025 - CAMPAIGN
+cover: 01.png
+columns: masonry
+text_layout: panel
 date: 2025-01-01T14:31:00
-projects: ["creative-direction"]
-discipline: ["creative-direction"]
-client: "ReThinkable"
-tags: ["creative direction", "social media", "marketing campaign", "communication", "Youtube", "rethinkable festival"]
-cover: "01.png"
-tumblr_id: "808807229937664001"
-aliases: ["/post/808807229937664001/", "/work/creative-direction-2025-01-3/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
+client: ReThinkable
+projects:
+  - creative-direction
+discipline:
+  - creative-direction
+tags:
+  - creative direction
+  - social media
+  - marketing campaign
+  - communication
+  - Youtube
+  - rethinkable festival
+subtitle: ''
+project: ''
+credits: []
+background: '#ff6b1a'
+ink: '#111111'
+description: ''
+outputs:
+  - html
+tumblr_id: '808807229937664001'
 ---
 
 ![ReThinkable FSTVL, 24-10-25, pink banner - ReThinkable Festival 2025 campaign](15.jpg)
