@@ -5,8 +5,8 @@
 {{- /* The opener: one full-screen picture (Sveltia > Pages > Homepage > Opener picture), then the work. */ -}}
 {{ with .Params.opener }}
 <section class="cp-opener{{ if in (slice "/images/opener-glasses.gif" "/images/opener-glasses-2.gif" "/images/opener-glasses-3.gif") . }} cp-opener-dither{{ end }}" style="background: {{ $.Params.opener_background | default "#ffffff" | safeCSS }}">
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="cp-glasses-phosphor" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="-1.02" intercept="1.008"/><feFuncG type="linear" slope="-1.02" intercept="1.008"/><feFuncB type="linear" slope="-1.02" intercept="1.008"/></feComponentTransfer><feComponentTransfer><feFuncR type="linear" slope=".964706" intercept=".035294"/><feFuncG type="linear" slope=".384314" intercept=".035294"/><feFuncB type="linear" slope=".066667" intercept=".035294"/></feComponentTransfer></filter></defs></svg>
-  <img src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
+  <img class="cp-opener-original" src="{{ . | relURL }}" alt="{{ site.Title }}" fetchpriority="high">
+  {{ if in (slice "/images/opener-glasses.gif" "/images/opener-glasses-2.gif" "/images/opener-glasses-3.gif") . }}<img class="cp-opener-terminal" src="{{ "/images/opener-glasses-terminal.gif" | relURL }}" alt="{{ site.Title }}" loading="lazy">{{ end }}
   <script>(() => { const o = document.currentScript.parentElement, h = document.querySelector('.cp-head');
   const f = () => h.classList.toggle('clear', o.getBoundingClientRect().bottom > 80); f(); addEventListener('scroll', f, { passive: true }); })();</script>
   <a class="cp-down" href="#work" aria-label="See the work"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>

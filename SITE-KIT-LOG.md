@@ -188,3 +188,7 @@ Enrico identified Processing Studio as the intended animation source and request
 ## 9 December 2026 - Restore Terminal glasses opener
 
 Approved return to frameless glasses GIF on black after user screenshot showed framed generative canvas. Unmounted generative opener and script from homepage; renderer retained. Existing GIF mapped to orange on matching #090909 via local SVG luminance filter, scoped to terminal and known monochrome openers; no frame or shadow. Original GIF and normal mode unchanged. Uploaded orange GIF not transferred to GitHub; reused existing animation. Manual and handover updated. Source reviewed; deployment and visual verification pending.
+
+## 9 December 2026 - Native Terminal glasses GIF
+
+User reported solid orange opener on iOS. Source GIF actually uses black marks with transparent background in all 48 frames, not opaque white. Recoloured palette to #ff6b1a preserving transparency, compressed frames and timings; dedicated opener-glasses-terminal.gif on #090909 CSS background. Removed SVG filter from template, disabled previous blending and overlay. Normal GIF unchanged. Used existing repository animation rather than supplied attachment. GIF structure and frame transparency verified; live iOS rendering pending.

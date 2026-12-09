@@ -707,3 +707,10 @@ html.cp-terminal body.cp-terminal-capable .cp-processing-ready .cp-down{z-index:
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither{background:#090909!important;border:0;box-shadow:none}
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither>img{filter:url(#cp-glasses-phosphor);mix-blend-mode:normal;border:0;box-shadow:none;border-radius:0;background:#090909}
 html.cp-terminal body.cp-terminal-capable .cp-opener-dither::after{display:none}
+
+/* Native orange transparent GIF on dark paper; no runtime recolouring. */
+.cp-opener .cp-opener-terminal{display:none}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither{background:#090909!important;border:0;box-shadow:none}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither .cp-opener-original{display:none}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither .cp-opener-terminal{display:block;filter:none!important;mix-blend-mode:normal;border:0;box-shadow:none;border-radius:0;background:transparent}
+html.cp-terminal body.cp-terminal-capable .cp-opener-dither::after{display:none!important}
