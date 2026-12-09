@@ -4,9 +4,10 @@ aliases:
   - /work/commissions-2025-01/
 draft: false
 home: true
+feature_on_links: false
 title: MUNARI
 cover: 01.gif
-columns: masonry
+columns: slide
 text_layout: panel
 date: 2025-01-01T20:32:00
 client: Personal
