@@ -148,3 +148,7 @@ Created 17 unpublished work drafts (draft: true) from selected JPEGs only; exist
 ## 9 December 2026 - Workflow guide
 
 Approved by Enrico: updated Overview Workflow with Tasker, source revision review, approval, draft/publication separation, gallery choices, verification and documentation links. Preserved client workflow and access rules. Prior portfolio batch commit 07aef2ffe passed Cloudflare Workers Builds and GitHub checks; visual, CMS and duplicate checks remain open. Source anchors checked; local Hugo and authenticated browser tests unavailable in this session. Verify deployment after push.
+
+## 9 December 2026 - management navigation and layout
+
+Enrico requested Posts layout across management. Added Tasker to authenticated owner navigation and CMS pill, connected Tasker to owner bar, aligned Tasker heading, tabs, cards and spacing, lightened Overview and aligned Terms, renamed Help to Workflow and linked Tasker from Overview. Existing access and registry actions unchanged. Source anchors checked; local browser and authenticated tests unavailable. No registry statuses changed. Native Sveltia and tool-specific controls retained.

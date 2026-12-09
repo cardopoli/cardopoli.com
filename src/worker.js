@@ -141,7 +141,7 @@ export default {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
-      if (/^\/studio\/tasks\/?$/.test(url.pathname)) return await taskPage(request, env, url);
+      if (/^\/studio\/tasks\/?$/.test(url.pathname)) return await withBar(await taskPage(request, env, url), request, env);
       if (/^\/studio\/notes\/?$/.test(url.pathname)) return await notes(request, env, url);
       if (/^\/studio\/note\/?$/.test(url.pathname)) return await notePage(request, env, url);   // note window for the other sites   // page notes (src/notes.js), owner only
       if (/^\/studio\/sheet\/?$/.test(url.pathname)) return await withBar(await sheet(request, env, url), request, env);
