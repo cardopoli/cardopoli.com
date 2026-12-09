@@ -212,3 +212,7 @@ Set the existing Farfetch & Browns Art Direction post to Slideshow. Source check
 ## 9 December 2026 - Branded Trash book preview
 
 Tasker batch 06c4adbe-c8fa-4fb5-9b01-0a0e918f7b19, Branded Trash note revision 62c667e15a394d96ed82f172949ad76c289c711bc9940fd71831192461a26a53. Added the supplied v11 book preview above the project text, with two text columns on wider screens and a direct PDF link. Adapted the This Was Tomorrow reader and routed the selected PDF through the site's existing PDF endpoint. No new photo files were added. Production verification found that the Worker has no Dropbox refresh token and the PDF endpoint returned HTTP 503. Restored the previous project page while retaining the reader files. Configure the Worker secret BRANDED_TRASH_PDF_URL with the approved Dropbox link, or connect its Dropbox API credentials, then verify PDF delivery and enable the reader with book_reader: readers/branded-trash.html.
+
+## 9 December 2026 - Tasker workflow
+
+Separated new tasks, work in progress and history. After preparation the new batch opens at its review brief. Each task shows its current next action and uses a labelled form for review, approval and verified completion. Retained secondary actions, exact revisions and the existing Dropbox registry lifecycle. Tested task rendering and the prepare, review, approve and complete sequence with synthetic fixtures. Owner-session verification pending.

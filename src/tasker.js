@@ -111,13 +111,108 @@ function handover(h,b){return 'Review prepared website tasks for '+h+'. Batch '+
 export async function syncTasks(env,h){
   const {reg,rev}=await load(env,h);await write(env,path(h),reg,rev);return Object.values(reg.tasks);
 }
-const labels={draft:'Inbox',prepared:'Prepared for review',reviewed:'Reviewed',approved:'Approved',completed:'Completed',excluded:'Excluded',withdrawn:'Withdrawn'};
-const kinds={note:'Page notes',portfolio:'Portfolio selections',media:'New media',development:'Development'};
-function row(t){
-  const p=t.payload;
-  const detail=t.kind==='portfolio'?esc(p.choice+' | '+p.frames.length+' selections | '+p.frames.filter(f=>/\.tiff?$/i.test(f)).length+' TIFF excluded from publishing')+(p.site?' | '+esc(p.site):'')+'<details><summary>Files</summary><ul>'+p.frames.map(f=>'<li>'+esc(f.split('/').pop())+'</li>').join('')+'</ul></details>':'<p>'+esc(p.text||'')+'</p>';
-  const btn=(a,l)=>'<button data-action="'+a+'">'+l+'</button>';
-  return '<article data-id="'+esc(t.id)+'" data-revision="'+esc(t.revision)+'"><h3>'+esc(t.title)+'</h3><small>'+esc(labels[t.status])+(t.batch?' | '+esc(t.batch):'')+'</small>'+detail+(t.kind==='note'?'<a href="'+esc('https://'+t.key)+'">Open page</a>':'')+(t.plan?'<p>Plan: '+esc(t.plan)+'</p>':'')+(t.status==='completed'?'<p>'+esc(t.result)+'</p><a href="'+esc(t.commit)+'">Commit</a>':'')+'<div class="actions">'+(t.status==='draft'?'<label><input type="checkbox" class="pick"> Select</label>':'')+(t.status==='prepared'?btn('review','Record reviewed plan'):'')+(t.status==='reviewed'?btn('approve','Approve plan'):'')+(t.status==='approved'?btn('complete','Record verified completion'):'')+(['prepared','reviewed','approved'].includes(t.status)?btn('reset','Return to inbox'):'')+(!terminal(t.status)?btn('exclude','Exclude'):t.status!=='withdrawn'?btn('reopen','Reopen'):'')+'</div>'+(t.history?.length?'<details><summary>History ('+t.history.length+')</summary><pre>'+esc(JSON.stringify(t.history,null,2))+'</pre></details>':'')+'</article>';
+const labels = {
+  draft: 'New', prepared: 'Waiting for a plan', reviewed: 'Ready to approve',
+  approved: 'Approved · verify when done', completed: 'Completed', excluded: 'Excluded', withdrawn: 'Withdrawn',
+};
+const kinds = { note: 'Page note', portfolio: 'Photo selection', media: 'New media', development: 'Development' };
+const batchActive = t => t && !terminal(t.status) && t.status !== 'draft';
+const button = (action, label, primary = false) =>
+  '<button type="button" data-action="' + action + '"' + (primary ? ' class="primary"' : '') + '>' + label + '</button>';
+
+function row(t) {
+  const p = t.payload;
+  const detail = t.kind === 'portfolio'
+    ? '<p>' + esc(({new:'New project',add:'Add to project',skip:'Skip'})[p.choice] || p.choice)
+      + ' · ' + p.frames.length + ' selected · ' + p.frames.filter(f => /\\.tiff?$/i.test(f)).length
+      + ' TIFF excluded from publishing' + (p.site ? ' · ' + esc(p.site) : '') + '</p>'
+      + '<ul>' + p.frames.map(f => '<li>' + esc(f.split('/').pop()) + '</li>').join('') + '</ul>'
+    : '<p>' + esc(p.text || '') + '</p>';
+  const next = {
+    prepared: button('review', 'Save reviewed plan', true),
+    reviewed: button('approve', 'Approve this task', true),
+    approved: button('complete', 'Log verified completion', true),
+  }[t.status] || '';
+  const more = (batchActive(t) ? button('reset', 'Return to Inbox') : '')
+    + (!terminal(t.status) ? button('exclude', 'Exclude task') : t.status !== 'withdrawn' ? button('reopen', 'Reopen task') : '');
+  const title = '<span class="task-title">' + esc(t.title) + '</span>';
+  return '<article class="task" data-id="' + esc(t.id) + '" data-revision="' + esc(t.revision) + '">'
+    + '<div class="task-head">' + (t.status === 'draft' ? '<label><input type="checkbox" class="pick"> ' + title + '</label>' : '<h3>' + title + '</h3>')
+    + '<span class="meta">' + esc(kinds[t.kind]) + (t.status !== 'draft' ? ' · ' + esc(labels[t.status]) : '') + '</span></div>'
+    + (t.status === 'draft' && p.text ? '<p class="excerpt">' + esc(p.text) + '</p>' : '')
+    + (t.plan && batchActive(t) ? '<div class="plan"><strong>Reviewed plan</strong><p>' + esc(t.plan) + '</p></div>' : '')
+    + (t.status === 'completed' ? '<p>' + esc(t.result) + '</p><a href="' + esc(t.commit) + '">View commit</a>' : '')
+    + next
+    + '<details class="task-details"><summary>Task details</summary>' + detail
+    + (t.kind === 'note' ? '<a href="' + esc('https://' + t.key) + '">Open page</a>' : '')
+    + (t.plan && !batchActive(t) ? '<p>' + esc(t.plan) + '</p>' : '')
+    + (more ? '<div class="actions">' + more + '</div>' : '')
+    + (t.history?.length ? '<details><summary>Revision history (' + t.history.length + ')</summary><pre>'
+      + esc(JSON.stringify(t.history,null,2)) + '</pre></details>' : '')
+    + '</details></article>';
+}
+
+function batchCard(reg, h, b, open) {
+  const items = b.items.map(i => ({ task: reg.tasks[i.id], item: i }));
+  const matches = ({task,item}) => task?.revision === item.revision && task.batch === b.id;
+  const live = items.filter(x => matches(x) && batchActive(x.task));
+  const title = items[0]?.task?.title || 'Task batch';
+  const date = new Date(b.at);
+  const when = Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('en-GB', {dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(date);
+  return '<details class="batch"' + (open ? ' open' : '') + '><summary><strong>' + esc(title)
+    + (items.length > 1 ? ' + ' + (items.length - 1) + ' more' : '') + '</strong><span class="meta">'
+    + live.length + ' open · ' + esc(when) + '</span></summary><div class="batch-body">'
+    + (live.some(x => x.task.status === 'prepared') ? '<div class="handover"><p>Copy the brief into ChatGPT. Save the proposed plan against each task below.</p>'
+      + '<button class="primary" type="button" data-copy>Copy brief</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div>' : '')
+    + live.map(x => row(x.task)).join('')
+    + '<details class="task-details"><summary>Batch details</summary><p>Batch ID ' + esc(b.id) + '</p>'
+    + '<ul>' + items.map(x => '<li>' + esc(x.task?.title || x.item.id) + ' · '
+      + esc(matches(x) ? labels[x.task.status] : 'Superseded or reassigned') + '</li>').join('') + '</ul>'
+    + '<label>ChatGPT brief<textarea readonly data-brief>' + esc(handover(h,b.id)) + '</textarea></label>'
+    + '<button type="button" data-copy>Copy brief</button></details></div></details>';
+}
+
+export function renderTasker(reg, h, params) {
+  const all = Object.values(reg.tasks);
+  const drafts = all.filter(t => t.status === 'draft');
+  const done = all.filter(t => terminal(t.status)).reverse();
+  const batches = Object.values(reg.batches).reverse();
+  const active = batches.filter(b => b.items.some(i => {
+    const t = reg.tasks[i.id];
+    return t?.revision === i.revision && t.batch === b.id && batchActive(t);
+  }));
+  const inactive = batches.filter(b => !active.includes(b));
+  const requested = params.get('tab');
+  const tab = requested === 'batches' || requested === 'history' ? requested : 'inbox';
+  const link = (id, name, count) => '<a href="?site=' + esc(h) + '&amp;tab=' + id + '"'
+    + (tab === id ? ' aria-current="page"' : '') + '>' + name + ' <span>' + count + '</span></a>';
+  const empty = text => '<p class="empty">' + text + '</p>';
+  const inbox = '<div class="intro"><div><h2>Inbox</h2><p>Choose what you want to work on together.</p></div>'
+    + '<button type="button" data-action="create">Add task</button></div>'
+    + (drafts.length ? '<div class="toolbar"><label><input type="checkbox" id="select-all"> Select all</label>'
+      + '<button class="primary" type="button" id="prepare" disabled>Prepare for review</button></div>'
+      + drafts.map(row).join('') : empty('You’re all caught up. Page notes and photo selections will appear here.'));
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta name="robots" content="noindex,nofollow"><title>Tasker · ' + esc(h) + '</title>'
+    + '<link rel="stylesheet" href="/css/backend.css"><link rel="stylesheet" href="/css/tasker.css"><script src="/js/tasker.js" defer></script></head>'
+    + '<body data-tool="tasker"><header class="tasker-header"><h1>Tasker <span>' + esc(h) + '</span></h1>'
+    + '<nav class="tasker-tabs" aria-label="Task views">' + link('inbox','Inbox',drafts.length)
+    + link('batches','In progress',all.filter(batchActive).length) + link('history','History',done.length)
+    + '</nav></header><main class="tasker-main"><p id="tasker-status" role="status" class="status"></p>'
+    + (tab === 'inbox' ? inbox : tab === 'batches'
+      ? '<div class="intro"><div><h2>In progress</h2><p>Review and approve tasks, then log each result once verified.</p></div></div>'
+        + (active.length ? active.map((b,i) => batchCard(reg,h,b,params.has('batch') ? b.id === params.get('batch') : i === 0)).join('')
+          : empty('Nothing in progress. Prepare a batch from your Inbox to get started.'))
+      : '<div class="intro"><div><h2>History</h2><p>Completed, excluded and withdrawn tasks.</p></div></div>'
+        + (done.length ? done.map(row).join('') : empty('Closed tasks will appear here.'))
+        + (inactive.length ? '<details class="past"><summary>Past batches</summary>' + inactive.map(b => batchCard(reg,h,b,false)).join('') + '</details>' : ''))
+    + '<details class="utilities"><summary>Tasker tools</summary><div class="actions"><button type="button" id="sync">Sync Dropbox queue</button>'
+    + '<a href="https://' + h + '/manage/">Overview</a><a href="https://' + h + '/manage/#workflow">Workflow guide</a>'
+    + (h === 'cardopoli.com' ? '<a href="/studio/sheet">Contact sheet</a>' : '') + '</div></details>'
+    + '<dialog id="tasker-dialog" aria-labelledby="dialog-title"><form id="tasker-form">'
+    + '<h2 id="dialog-title"></h2><div id="tasker-fields"></div><p id="tasker-error" role="alert"></p>'
+    + '<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>'
+    + '</form></dialog></main></body></html>';
 }
 export async function taskPage(request,env,url){
   if(!(await isOwner(request,env)))return new Response('<!doctype html><meta name="viewport" content="width=device-width"><p>Sign in to view your private tasks: <a href="/studio/links">Owner sign-in</a>, then return to Tasker.</p>',{status:403,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
@@ -128,10 +223,5 @@ export async function taskPage(request,env,url){
   }
   if(request.method!=='GET')return json({error:'Method'},405);
   let reg;try{({reg}=await load(env,h));}catch(e){return new Response('Could not read task sources. Nothing changed. '+e.message,{status:502,headers:{...headers,'content-type':'text/plain;charset=utf-8'}});}
-  const all=Object.values(reg.tasks),tab=url.searchParams.get('tab')||'inbox',vis=all.filter(t=>tab==='history'?terminal(t.status):!terminal(t.status));
-  const link=(v,l)=>'<a href="?site='+esc(h)+'&amp;tab='+v+'"'+(v===tab?' aria-current="page"':'')+'>'+l+'</a>';
-  const batches=Object.values(reg.batches).reverse().map(b=>'<article><h3>Batch '+esc(b.id)+'</h3><small>'+esc(b.at)+'</small><ul>'+b.items.map(i=>{const t=reg.tasks[i.id];return '<li>'+esc(t?.title||i.id)+' - '+esc(t?.revision===i.revision&&t.batch===b.id?labels[t.status]:'Superseded / reassigned')+'</li>';}).join('')+'</ul><details><summary>AI handover</summary><textarea readonly>'+esc(handover(h,b.id))+'</textarea></details></article>').join('');
-  const rows=Object.entries(kinds).map(([k,l])=>{const ts=vis.filter(t=>t.kind===k);return '<section><h2>'+l+' ('+ts.length+')</h2>'+ts.map(row).join('')+'</section>';}).join('');
-  const html='<!doctype html><html lang="en-gb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tasker</title><link rel="stylesheet" href="/css/backend.css"><style>*{box-sizing:border-box}body{font:14px/1.5 var(--sans);margin:0;color:#111;background:#fcfcfc}header,main{max-width:860px;margin:auto;padding:26px 24px 0}main{padding:18px 24px 96px}h1{font:500 26px/1.2 var(--sans);margin:0}nav.tabs{gap:22px;margin-top:12px;border-bottom:1px solid #e6e6e6}nav.tabs a{font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:8px 0;text-decoration:none;color:#666;border-bottom:2px solid transparent}nav.tabs a[aria-current]{color:#111;border-color:#111}nav,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}article{border:1px solid #e6e6e6;border-radius:12px;background:#fff;padding:14px 16px;margin:8px 0}h3{margin:0 0 4px}p,pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#555}a{color:inherit}button,input,textarea,select{font:inherit}button{border:1px solid #aaa;background:white;padding:8px 12px;border-radius:5px;cursor:pointer}textarea{width:100%;box-sizing:border-box;min-height:100px}input[type=text]{width:100%;box-sizing:border-box;padding:7px}section{margin:24px 0}h2{font-size:17px}li{overflow-wrap:anywhere}</style><body data-tool="tasker"><header><h1>Tasker - '+esc(h)+'</h1><nav class="tabs">'+link('inbox','Inbox ('+all.filter(t=>!terminal(t.status)).length+')')+link('batches','Batches')+link('history','History ('+all.filter(t=>terminal(t.status)).length+')')+'<a href="https://'+h+'/manage/">Overview</a><a href="https://'+h+'/manage/#workflow">Workflow</a>'+(h==='cardopoli.com'?'<a href="/studio/sheet">Contact sheet</a>':'')+'</nav></header><main><p>Preparation does not contact an AI or approve changes. Verify deployment before recording completion.</p><button id="sync">Sync queue</button><p id="msg" role="status"></p><section id="handover" hidden><textarea id="prompt" readonly></textarea><button id="copy">Copy handover</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a> <a href="">Refresh</a></section>'+(tab==='batches'?batches:tab==='history'?rows:'<button id="all">Select all drafts</button> <button id="prepare">Prepare AI batch</button><details><summary>Add development or media task</summary><select id="kind"><option value="development">Development</option><option value="media">New media</option></select><input id="title" type="text" placeholder="Title"><textarea id="text" placeholder="Instructions"></textarea><button id="create">Save task</button></details>'+rows)+'</main><script>const q=s=>document.querySelector(s),msg=q("#msg");let busy=false;async function send(b){if(busy)return;busy=true;try{const r=await fetch(location.href,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(d.error);if(d.prompt){q("#prompt").value=d.prompt;q("#handover").hidden=false;msg.textContent="Batch prepared. Copy handover, then refresh.";document.querySelectorAll("button:not(#copy)").forEach(x=>x.disabled=true)}else location.reload()}catch(e){msg.textContent=e.message}finally{busy=false}}const picks=()=>Array.from(document.querySelectorAll(".pick"));q("#sync").onclick=()=>send({action:"sync"});q("#all")?.addEventListener("click",()=>{const v=picks().some(x=>!x.checked);picks().forEach(x=>x.checked=v)});q("#prepare")?.addEventListener("click",()=>send({action:"prepare",items:picks().filter(x=>x.checked).map(x=>({id:x.closest("article").dataset.id,revision:x.closest("article").dataset.revision}))}));q("#create")?.addEventListener("click",()=>send({action:"create",kind:q("#kind").value,title:q("#title").value,text:q("#text").value}));q("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(q("#prompt").value);msg.textContent="Copied."}catch{q("#prompt").select();msg.textContent="Copy selected text."}};document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const t=b.closest("article"),action=b.dataset.action,job={action,id:t.dataset.id,revision:t.dataset.revision};if(["review","exclude","complete"].includes(action)){job.result=prompt(action==="review"?"Paste reviewed plan":action==="exclude"?"Reason for exclusion":"Verified deployment and result");if(!job.result)return}if(action==="complete"){job.commit=prompt("Full GitHub commit URL");if(!job.commit||!confirm("Confirm deployment and task result verified?"))return}if(action==="approve"&&!confirm("Approve this exact reviewed plan?"))return;send(job)});</script></body></html>';
-  return new Response(html,{headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+  return new Response(renderTasker(reg,h,url.searchParams),{headers:{...headers,'content-type':'text/html;charset=utf-8'}});
 }
