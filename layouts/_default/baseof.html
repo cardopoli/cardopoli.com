@@ -47,7 +47,7 @@
   <style>:root{--cp-paper:{{ $bg | safeCSS }};--cp-ink:{{ $ink | safeCSS }};--cp-dim:color-mix(in srgb,{{ $ink | safeCSS }} 62%,{{ $bg | safeCSS }});--cp-soft:color-mix(in srgb,{{ $ink | safeCSS }} 9%,{{ $bg | safeCSS }});--cp-accent:{{ $ink | safeCSS }}}</style>
   {{- end }}
 </head>
-<body class="calm cp-public{{ with .Params.background }} coloured{{ end }}" id="top">
+<body class="calm cp-public{{ with .Params.background }} coloured{{ end }}{{ if and .File (eq .File.Path "links.md") }} cp-link-bio{{ end }}" id="top">
   <header class="cp-head">
     <a class="cp-logo" href="{{ "/" | relURL }}">{{ lower site.Title }}.</a>
     <nav class="cp-nav" aria-label="Main">

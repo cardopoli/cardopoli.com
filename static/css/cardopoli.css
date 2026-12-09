@@ -622,3 +622,17 @@ body.cp-public img{-webkit-user-drag:none}
 
 /* Optional editorial text layout, 9 Dec 2026 */
 .cp-public .cp-full-text{max-width:72ch;margin:clamp(36px,6vw,88px) auto;padding:0 16px;font:400 16px/1.65 var(--cp-font);overflow-wrap:anywhere;user-select:text}.cp-public .cp-full-text p{margin:0 0 1.2em;max-width:none}.cp-public .cp-full-text a{text-decoration:underline;text-underline-offset:3px}.cp-public .cp-full-text :is(h2,h3,h4){margin:1.5em 0 .6em}.cp-public .cp-full-text img{max-width:100%;height:auto}
+
+/* Link-in-bio, 9 Dec 2026: phosphor glow in Cardopoli orange, only on Links. */
+body.cp-public.cp-link-bio{background:var(--cp-paper);color:var(--cp-ink)}
+body.cp-link-bio :is(.cp-logo,.cp-nav,.cp-bio-name,.cp-bio-links nav a,.cp-bio-role,.cp-foot a,.cp-privacy-link){text-shadow:0 0 2px color-mix(in srgb,currentColor 55%,transparent),0 0 6px color-mix(in srgb,currentColor 24%,transparent)}
+body.cp-link-bio .cp-page--links{display:block;max-width:540px;width:100%;margin:0 auto;padding:clamp(32px,7vw,88px) max(22px,env(safe-area-inset-left)) 48px}
+.cp-link-bio .cp-bio-name{font:500 clamp(23px,4vw,32px)/1.2 var(--cp-font);margin:0 0 10px}
+.cp-link-bio .cp-bio-role{font:400 14px/1.55 var(--cp-font);margin:0 0 36px;opacity:.88}
+.cp-link-bio .cp-bio-links nav{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.cp-link-bio .cp-bio-links nav a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px;padding:14px 0;font:400 16px/1.4 var(--cp-font);color:inherit;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent);text-decoration:none}
+.cp-link-bio .cp-bio-links nav a:hover{border-color:currentColor;text-decoration:none;text-shadow:0 0 3px currentColor,0 0 9px color-mix(in srgb,currentColor 30%,transparent)}
+.cp-link-bio .cp-bio-links nav a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.cp-link-bio .cp-privacy-link{margin-top:26px;font-size:12px}
+.cp-link-bio .cp-foot{border-color:color-mix(in srgb,currentColor 28%,transparent)}
+@media(prefers-contrast:more){body.cp-link-bio :is(.cp-logo,.cp-nav,.cp-bio-name,.cp-bio-links nav a,.cp-bio-role,.cp-foot a,.cp-privacy-link){text-shadow:none}}

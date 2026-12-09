@@ -156,3 +156,7 @@ Enrico requested Posts layout across management. Added Tasker to authenticated o
 ## 9 December 2026 - simpler post editor and editorial text
 
 Moved Draft and homepage visibility to the top of Sveltia Posts; prioritised title, cover, content and layouts, retained all existing field keys and optional metadata, shortened labels/hints and collapsed credits. Added optional text_layout (panel default, full below photos); Branded Trash uses full, original essay unchanged. Commercial posts retain current panel. Source anchors checked; local Hugo and browser tests unavailable, deployment verification pending.
+
+## 9 December 2026 - link-in-bio
+
+Updated Links to a mobile-first directory of current portfolio, project enquiry, artist site, This Was Tomorrow, tools, LinkedIn and contact destinations. Prior links and GIF reference retained in a hidden comment. Applied page-only near-black #090909 and Cardopoli orange #ff6b1a with two-layer text glow inspired by Enrico's supplied HTML; retained site typography and editable colour fields. Other public pages and backend unchanged. Source anchors checked; local Hugo, mobile rendering, live destinations and deployment remain to verify.
