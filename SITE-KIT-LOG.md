@@ -226,3 +226,7 @@ Tasker batch f25536db-babb-4a78-878d-7be80cb0f052, revision 27309b62085945bff282
 Added an optional reorderable Media list in the project editor. Uploaded photos and videos, YouTube URLs and link cards share the selected project gallery layout. Videos wait for playback and slideshow navigation stops the outgoing player. Existing body media and custom embeds are kept in their existing positions. No published project was migrated to the new list.
 
 Local Hugo fixtures verified Slideshow and Masonry rendering, order, link scheme filtering and legacy rendering. Inline scripts passed syntax checks. Signed-in CMS and phone playback checks pending.
+
+## 9 December 2026 - Centre single project videos
+
+Centred a lone video or YouTube player in the project content area, including when a mixed-media gallery uses a multi-column preset. Multiple media items keep their existing layout and player sizing rules.

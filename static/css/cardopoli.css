@@ -738,3 +738,11 @@ html.cp-terminal body.cp-terminal-capable .cp-project-panel .cp-project-sub{font
 .cp-mixed.cp-slides .cp-media-tile.on { display: block; }
 
 .cp-mixed video { max-height: max(10rem, calc(100svh - 190px)); }
+
+/* A lone player sits on the centre line, including in a multi-column preset. */
+.cp-project .cp-media > .cp-vid:only-child { margin-inline: auto; }
+.cp-mixed:has(> :only-child:is(.cp-video-tile, .cp-youtube-tile)) { display: block; columns: 1 !important; }
+.cp-mixed > :only-child:is(.cp-video-tile, .cp-youtube-tile) {
+  width: min(100%, max(18rem, calc((100svh - 190px) * 16 / 9)));
+  margin-inline: auto;
+}
