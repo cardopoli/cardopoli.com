@@ -18,7 +18,7 @@
   {{- $t := slice }}{{ range (.Params.tags | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}{{ range (.Params.discipline | default slice) }}{{ $t = $t | append (urlize .) }}{{ end }}
   {{- /* home: false (Sveltia "Show on the homepage" off, or Posts > Off the homepage): out of "All", still under its filters */}}
   {{- $off := eq .Params.home false }}
-  <li data-tags=" {{ delimit $t " " }} " data-client="{{ with .Params.client }}{{ urlize . }}{{ end }}" data-client-label="{{ with .Params.client }}{{ replace . "-" " " }}{{ end }}"{{ if $off }} data-home="0" hidden{{ end }}>
+  <li data-post="{{ .File.ContentBaseName }}" data-date="{{ .Date.Format "20060102150405" }}" data-tags=" {{ delimit $t " " }} " data-client="{{ with .Params.client }}{{ urlize . }}{{ end }}" data-client-label="{{ with .Params.client }}{{ replace . "-" " " }}{{ end }}"{{ if $off }} data-home="0" hidden{{ end }}>
     <a href="{{ .RelPermalink }}">
       {{- /* the tile's alt text: the cover photo's own, from the post text; otherwise the post title */}}
       {{- $pg := . }}{{ $alt := .Title }}{{ with .Params.cover }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}
@@ -42,8 +42,15 @@
     const same=(a,b)=>a.type===b.type&&a.value===b.value;
     const keep=(li,f)=>f.type==='client'?li.dataset.client===f.value:f.value?li.dataset.tags.includes(' '+f.value+' '):li.dataset.home!=='0';
     let current=read();
+    const displayOrders = {{ hugo.Data.order | default dict | jsonify | safeJS }};
+    const categoryKeys = {{ slice "commissions" "personal" "ecom" "still-life" "people" "creative-direction" "motion" | jsonify | safeJS }};
     function paint(f,animate=false){
       const before=animate&&!reduced?new Map(items.filter(li=>!li.hidden).map(li=>[li,li.getBoundingClientRect()])):null;
+      const order = f.type === 'tag' && categoryKeys.includes(f.value) ? displayOrders[f.value] : null;
+      const ranks = new Map((order || []).map((slug, index) => [slug, index]));
+      const arranged = ranks.size ? [...items].sort((a,b) =>
+        ((ranks.get(a.dataset.post) ?? Infinity) - (ranks.get(b.dataset.post) ?? Infinity)) || b.dataset.date.localeCompare(a.dataset.date)) : items;
+      if (arranged.some((li,index) => grid.children[index] !== li)) grid.append(...arranged);
       let count=0;for(const li of items){li.getAnimations?.().forEach(x=>x.cancel());li.hidden=!keep(li,f);if(!li.hidden)count++;}
       for(const link of links){if(f.type==='tag'&&link.dataset.tag===f.value)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');}
       const curated=links.find(l=>l.dataset.tag===f.value), client=items.find(li=>li.dataset.client===f.value);

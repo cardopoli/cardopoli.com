@@ -73,6 +73,7 @@
   input.ti { width: 100%; font: 500 13px/1.3 var(--sans); border: 1px solid transparent; background: transparent; padding: 3px 6px; margin: -3px -6px; border-radius: 4px; }
   input.ti:hover { border-color: var(--line); } input.ti:focus { border-color: var(--ink); background: #fff; outline: none; }
   input.ti::placeholder { color: #b9b6ae; font-weight: 400; }
+ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.drop-target{outline:2px solid var(--ink);outline-offset:-2px} #oSet{min-height:42px} .actions label{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap} @media(max-width:650px){#tab-posts,#tab-clients,#tab-tags{overflow-x:auto}.actions.show{max-height:33vh;overflow:auto}.pending.show{bottom:calc(33vh + 8px);max-width:calc(100vw - 36px)}}
 </style>
 <script src="settings.js"></script>
 <link rel="stylesheet" href="/css/backend.css">
@@ -87,6 +88,7 @@
   </div>
   <nav class="tabs">
     <button data-tab="posts" class="on">All posts</button>
+    <button data-tab="clients">Clients</button>
     <button data-tab="tags">Tags</button>
     <button data-tab="order">Display order</button>
     <button data-tab="organise" hidden>Organise</button>
@@ -98,19 +100,24 @@
 
   <section id="tab-posts">
     <div class="bar">
-      <input id="q" type="search" placeholder="Search titles, tags…" size="28">
+      <input id="q" type="search" aria-label="Search posts" placeholder="Search posts, clients, tags…" size="28">
       <select id="fSection" hidden><option value="">All sections</option></select>
-      <select id="fProject"></select>
+      <select id="fProject" aria-label="Category"></select>
+      <select id="fClient" aria-label="Client"></select>
+      <select id="fDiscipline" aria-label="Discipline"></select>
       <select id="fTag"><option value="">All tags</option></select>
       <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option><option value="offhome">Off the homepage</option></select>
       <span class="muted" id="count"></span>
     </div>
     <table>
-      <thead><tr><th><input type="checkbox" id="all" title="Select all listed"></th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th class="tcol">Tags</th><th></th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all matching posts" title="Select all matching posts"></th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th>Client</th><th class="tcol">Tags</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
 
+  <section id="tab-clients" hidden>
+    <table><thead><tr><th>Client</th><th>Posts</th><th>Actions</th></tr></thead><tbody id="clientRows"></tbody></table>
+  </section>
   <section id="tab-tags" hidden>
     <p class="muted">Every tag in use, with how many posts have it. Rename a tag to merge it into another (e.g. rename <i>exhibition</i> to <i>exhibitions</i>).</p>
     <table><thead><tr><th>Tag</th><th>Posts</th><th></th></tr></thead><tbody id="tagrows"></tbody></table>
@@ -119,7 +126,7 @@
   <section id="tab-order" hidden>
     <div class="bar">
       <label>Page: <select id="oKey"></select></label>
-      <span class="muted">Posts you place come first, in your order; the rest follow, newest first.</span>
+      <span class="muted">Drag posts into the placed list and reorder them there. The rest follow by date. The arrow buttons also move placed posts.</span>
     </div>
     <div class="sep">Placed by you</div>
     <ol class="order" id="oSet"></ol>
@@ -136,11 +143,14 @@
 
 <div class="actions" id="actions">
   <strong id="selN"></strong>
+  <label>Client <input id="aClient" list="clientList" placeholder="Choose or type a client"></label><button class="b" id="setClient">Assign</button><button class="b" id="clearClient">Clear client</button>
+  <label>Discipline <select id="aDiscipline"></select></label><button class="b" id="addDiscipline">Add discipline</button><button class="b" id="remDiscipline">Remove discipline</button>
   <span class="tcol"><input id="aTag" list="tagList" placeholder="tag" size="14"><button class="b" id="addTag">Add tag</button><button class="b" id="remTag">Remove tag</button></span>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
   <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
   <button class="b" id="clearSel">Clear selection</button>
 </div>
+<datalist id="clientList"></datalist>
 <datalist id="tagList"></datalist>
 
 <div class="pending" id="pending">
@@ -162,7 +172,7 @@ const G = S.groups || null;          // { word, words, list: [...] } or { word, 
 const WORK = SECTIONS[0].path;       // where "Move folder" puts posts (enricopolicardo.com)
 const TAGS = S.tags !== false;
 const $ = id => document.getElementById(id);
-let token = '', posts = [], projects = [], order = {}, ops = new Map(), orderDirty = false, selected = new Set();
+let token = '', posts = [], projects = [], order = {}, ops = new Map(), orderDirty = false, originalOrder = {}, selected = new Set();
 
 /* ---------- front matter: read and change single fields, leaving everything else as it is ---------- */
 const split = text => { const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text); return m ? { fm: m[1], body: m[2] } : null; };
@@ -225,11 +235,11 @@ async function load() {
   posts = found.map(e => {
     const s = texts[e.path] != null && split(texts[e.path]); if (!s) return null;
     const date = getField(s.fm, 'date') || getField(s.fm, 'visit_date') || '';
-    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), fm: s.fm, draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, home: !(getField(s.fm, 'home') === 'false' || getField(s.fm, 'home') === false), body: s.body };
+    const p = { id: e.path, slug: e.slug, path: e.path, entry: e.entry, sec: e.sec, url: getField(s.fm, 'url') || '', title: getField(s.fm, 'title') || '', label: getField(s.fm, 'label') || '', date: String(date), client: String(getField(s.fm, 'client') || '').trim(), discipline: asList(getField(s.fm, 'discipline')), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), fm: s.fm, draft: getField(s.fm, 'draft') === 'true' || getField(s.fm, 'draft') === true, home: !(getField(s.fm, 'home') === 'false' || getField(s.fm, 'home') === false), body: s.body };
     p.photos = (p.body.match(/!\[/g) || []).length + (s.fm.match(/^\s*- image:/gm) || []).length; return p;
   }).filter(Boolean).sort((a, b) => (S.dates === false ? 0 : b.date.localeCompare(a.date)) || (a.title || a.slug).localeCompare(b.title || b.slug));
   order = {};
-  if (ORDER) { const d = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { order: object(expression: "${BRANCH}:${ORDER}") { ... on Blob { text } } } }`); order = parseOrder(d.repository.order ? d.repository.order.text : ''); }
+  if (ORDER) { const d = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { order: object(expression: "${BRANCH}:${ORDER}") { ... on Blob { text } } } }`); order = parseOrder(d.repository.order ? d.repository.order.text : ''); originalOrder = structuredClone(order); }
 }
 const editUrl = p => `../#/collections/${encodeURIComponent(p.sec.collection)}/entries/${p.entry.split("/").map(encodeURIComponent).join("/")}`;
 const viewUrl = p => p.url || (p.sec.url || '/{slug}/').replace('{slug}', encodeURIComponent(p.slug));
@@ -238,9 +248,13 @@ function orderText() { let t = '# Order of posts on the home page and on each pr
 
 /* ---------- changes (kept as a list per post, replayed on the latest version when saving) ---------- */
 function applyOps(p, list) {
-  const q = { title: p.title, tags: [...p.tags], projects: [...p.projects], draft: p.draft, home: p.home };
+  const q = { title: p.title, client: p.client, discipline: [...p.discipline], tags: [...p.tags], projects: [...p.projects], draft: p.draft, home: p.home };
   for (const o of list) {
     if (o.t === 'title') q.title = o.v;
+    if (o.t === 'client') q.client = o.v;
+    if (o.t === 'renameClient' && same(q.client, o.from)) q.client = o.v;
+    if (o.t === 'addDiscipline' && !q.discipline.includes(o.v)) q.discipline.push(o.v);
+    if (o.t === 'remDiscipline') q.discipline = q.discipline.filter(value => value !== o.v);
     if (o.t === 'addTag' && !q.tags.some(x => same(x, o.v))) q.tags.push(o.v);
     if (o.t === 'remTag') q.tags = q.tags.filter(x => !same(x, o.v));
     if ((o.t === 'addProj' || o.t === 'moveProj') && !q.projects.includes(o.v)) q.projects.push(o.v);
@@ -252,7 +266,7 @@ function applyOps(p, list) {
 }
 const view = p => ({ ...p, ...applyOps(p, ops.get(p.id) || []) });
 function addOp(slugs, op) { for (const s of slugs) { const l = ops.get(s) || []; l.push(op); ops.set(s, l); } render(); }
-const words = { moveProj: v => `move folder to ${projTitle(v)} (keep other ${G ? G.words : ''})`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', home: v => v ? 'on the homepage' : 'off the homepage', title: v => v ? `title “${v}”` : 'remove title' };
+const words = { client: v => v ? `assign client “${v}”` : "clear client", renameClient: v => `rename or merge client into “${v}”`, addDiscipline: v => `add discipline ${disciplineNames[v] || v}`, remDiscipline: v => `remove discipline ${disciplineNames[v] || v}`, moveProj: v => `move folder to ${projTitle(v)} (keep other ${G ? G.words : ''})`, addTag: v => `add tag “${v}”`, remTag: v => `remove tag “${v}”`, addProj: v => `add to ${projTitle(v)}`, remProj: v => `remove from ${projTitle(v)}`, draft: v => v ? 'hide' : 'show', home: v => v ? 'on the homepage' : 'off the homepage', title: v => v ? `title “${v}”` : 'remove title' };
 const projTitle = s => (projects.find(p => p.slug === s) || {}).title || s;
 const nameOf = p => p.title || p.label || p.slug;
 
@@ -275,10 +289,12 @@ async function save() {
         const cur = await gh(`/repos/${REPO}/contents/${encodeURI(p.path)}?ref=${head}`);
         const text = new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
         const s = split(text); if (!s) continue;
-        const fresh = { title: String(getField(s.fm, 'title') || ''), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: String(getField(s.fm, 'draft')) === 'true', home: String(getField(s.fm, 'home')) !== 'false' };
+        const fresh = { title: String(getField(s.fm, 'title') || ''), client: String(getField(s.fm, 'client') || '').trim(), discipline: asList(getField(s.fm, 'discipline')), tags: asList(getField(s.fm, 'tags')), projects: asList(getField(s.fm, 'projects')), draft: String(getField(s.fm, 'draft')) === 'true', home: String(getField(s.fm, 'home')) !== 'false' };
         const q = applyOps(fresh, list);
         let fm = s.fm;
         if (q.title !== fresh.title) fm = setField(fm, 'title', q.title);
+        if (q.client !== fresh.client) fm = setField(fm, 'client', q.client);
+        if (JSON.stringify(q.discipline) !== JSON.stringify(fresh.discipline)) fm = setField(fm, 'discipline', q.discipline);
         if (G && (q.projects.join() !== fresh.projects.join() || getField(s.fm, 'projects') !== undefined)) fm = setField(fm, 'projects', q.projects);
         if (TAGS && (q.tags.join() !== fresh.tags.join() || getField(s.fm, 'tags') !== undefined)) fm = setField(fm, 'tags', q.tags);
         if (q.draft !== fresh.draft || getField(s.fm, 'draft') !== undefined) fm = setField(fm, 'draft', q.draft);
@@ -308,7 +324,12 @@ async function save() {
         files.push({ path: destination, mode: '100644', type: 'blob', content: `---\n${fm}\n---\n${s.body}` });
       }
       if (manifestDirty) { if (new Set(manifest.map(x=>x.git)).size !== manifest.length) throw new Error('Duplicate media destination'); files.push({path:manifestPath,mode:'100644',type:'blob',content:JSON.stringify(manifest,null,2)+'\n'}); }
-      if (orderDirty) files.push({ path: ORDER, mode: '100644', type: 'blob', content: orderText() });
+      if (orderDirty) {
+        const result = await gql(`{ repository(owner: "${OWNER}", name: "${NAME}") { order: object(expression: ${JSON.stringify(head + ':' + ORDER)}) { ... on Blob { text } } } }`);
+        const latest = parseOrder(result.repository.order?.text || '');
+        if (JSON.stringify(latest) !== JSON.stringify(originalOrder)) throw new Error('Display order changed in another session. Review those changes before saving your order.');
+        files.push({ path: ORDER, mode: '100644', type: 'blob', content: orderText() });
+      }
       if (!files.length) break;
       const tree = await gh(`/repos/${REPO}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: files }) });
       const n = ops.size;
@@ -328,24 +349,51 @@ async function save() {
 /* ---------- screens ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function note(t, bad) { $('msg').innerHTML = t ? `<div class="note${bad ? ' err' : ''}">${esc(t)}</div>` : ''; }
-function filtered() {
+const disciplineNames = S.organise?.levels.find(level => level.field === 'discipline')?.names || {};
+const filterOptions = (id, first, values) => {
+  const select = $(id), previous = select.value;
+  select.replaceChildren(new Option(first, ''), ...values.map(([value, name]) => new Option(name, value)));
+  if ([...select.options].some(option => option.value === previous)) select.value = previous;
+};
+function renderClients(viewed) {
+  const clients = new Map();
+  for (const post of viewed) {
+    if (!post.client) continue;
+    const key = post.client.toLowerCase();
+    const entry = clients.get(key) || { name: post.client, count: 0 };
+    entry.count++;
+    clients.set(key, entry);
+  }
+  const sorted = [...clients.values()].sort((a, b) => a.name.localeCompare(b.name));
+  filterOptions('fClient', 'All clients', [['-', 'Unassigned'], ...sorted.map(({ name }) => [name.toLowerCase(), name])]);
+  $('clientList').replaceChildren(...sorted.map(({ name }) => new Option(name)));
+  $('clientRows').innerHTML = sorted.map(({name, count}) => `<tr><td>${esc(name)}</td><td>${count}</td><td><button class="b" data-client="${esc(name)}">Show posts</button> <button class="b" data-merge-client="${esc(name)}">Rename / merge</button></td></tr>`).join('');
+}
+function filtered(viewed = posts.map(view)) {
   const q = $('q').value.trim().toLowerCase(), fp = $('fProject').value, ft = $('fTag').value, fh = $('fHidden').value, fs = $('fSection').value;
-  return posts.map(view).filter(p => (!q || [p.title, p.label, p.slug, ...p.tags].join(' ').toLowerCase().includes(q)) && (!fs || p.sec.path === fs)
+  const client = $('fClient').value, discipline = $('fDiscipline').value;
+  return viewed.filter(p => (!client || (client === '-' ? !p.client : same(p.client, client)))
+    && (!discipline || (discipline === '-' ? !p.discipline.length : p.discipline.includes(discipline)))
+    && (!q || [p.title, p.label, p.slug, p.client, ...p.tags].join(' ').toLowerCase().includes(q)) && (!fs || p.sec.path === fs)
     && (!fp || (fp === '-' ? !p.projects.length : p.projects.includes(fp))) && (!ft || p.tags.some(t => same(t, ft)))
     && (!fh || (fh === 'offhome' ? !p.home : (fh === 'hidden') === p.draft)));
 }
 function allTags() { const m = new Map(); for (const p of posts.map(view)) for (const t of p.tags) { const k = t.toLowerCase(); const e = m.get(k) || { tag: t, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); }
 function render() {
-  const list = filtered();
+  const viewed = posts.map(view);
+  renderClients(viewed);
+  const list = filtered(viewed);
   $('count').textContent = `${list.length} of ${posts.length} posts`;
   $('rows').innerHTML = list.map(p => `<tr class="${selected.has(p.id) ? 'sel' : ''} ${ops.has(p.id) ? 'changed' : ''}" data-s="${esc(p.id)}">
-    <td><input type="checkbox" ${selected.has(p.id) ? 'checked' : ''}></td>
+    <td><input type="checkbox" aria-label="Select${esc(nameOf(p))}" ${selected.has(p.id) ? 'checked' : ''}></td>
     <td><input class="ti" data-t="${esc(p.id)}" value="${esc(p.title)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter"><div class="muted small">${SECTIONS.length > 1 ? esc(p.sec.label) + ' · ' : ''}${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}${S.homeSwitch && !p.home ? ' · <span class="chip hid">off the homepage</span>' : ''}</div></td>
     <td class="muted small dcol">${esc(p.date.slice(0, 10))}</td>
     <td class="gcol">${p.projects.map(s => `<span class="chip p">${esc(projTitle(s))}</span>`).join('')}</td>
+    <td>${p.client ? `<button class="b small" data-client="${esc(p.client)}">${esc(p.client)}</button>` : '<span class="muted">Unassigned</span>'}</td>
     <td class="tcol">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</td>
     <td class="links small"><a href="${editUrl(p)}" target="_blank" rel="noopener">Edit</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a></td></tr>`).join('');
-  $('all').checked = list.length && list.every(p => selected.has(p.id));
+  $('all').checked = list.length > 0 && list.every(p => selected.has(p.id));
+  $('all').indeterminate = !$('all').checked && list.some(p => selected.has(p.id));
   $('selN').textContent = `${selected.size} selected`;
   $('actions').classList.toggle('show', selected.size > 0);
   const tags = allTags();
@@ -355,14 +403,17 @@ function render() {
   const n = [...ops.values()].filter(l => l.length).length;
   $('pending').classList.toggle('show', n > 0 || orderDirty);
   $('pendList').innerHTML = [...ops].filter(([, l]) => l.length).map(([s, l]) => `<li>${esc(nameOf(posts.find(p => p.id === s) || { slug: s }))}: ${l.map(o => esc(words[o.t](o.v))).join(', ')}</li>`).join('') + (orderDirty ? '<li>Order on the site changed</li>' : '');
-  renderOrder(); renderChecks(); renderTree();
+  const activeTab = document.querySelector('nav.tabs button.on')?.dataset.tab;
+  if (activeTab === 'order') renderOrder();
+  if (activeTab === 'check') renderChecks();
+  if (activeTab === 'organise') renderTree();
 }
 /* Organise: a tree of the material by the levels in settings.js (organise.levels), e.g. discipline > genre > client.
    Each level: { field, label, names: { value: 'Shown name' }, only: [values to use] }. Posts go under every value they have. */
 function renderTree() {
   const O = S.organise; if (!O || !$('tree')) return;
   const vals = (p, L) => {
-    let v = L.field === 'projects' ? p.projects : L.field === 'tags' ? p.tags : getField(p.fm, L.field);
+    let v = L.field === 'projects' ? p.projects : L.field === 'tags' ? p.tags : p[L.field] ?? getField(p.fm, L.field);
     v = Array.isArray(v) ? v : asList(v);
     if (L.only) v = v.filter(x => L.only.includes(x));
     return v.length ? v : ['-'];
@@ -380,10 +431,10 @@ function renderTree() {
 }
 function renderOrder() {
   const key = $('oKey').value || 'home';
-  const pool = posts.map(view).filter(p => !p.draft && (key === 'home' || p.projects.includes(key)));
+  const pool = posts.map(view).filter(p => !p.draft && (key === 'home' ? (!S.homeSwitch || p.home) : p.projects.includes(key)));
   const set = (order[key] || []).map(s => pool.find(p => p.slug === s)).filter(Boolean);
-  const rest = pool.filter(p => !set.includes(p));
-  const row = (p, i, placed) => `<li data-s="${esc(p.slug)}"><span class="n">${i + 1}</span><span class="t">${esc(nameOf(p))} <span class="muted small">${esc(p.date.slice(0, 10))}</span></span>` +
+  const rest = pool.filter(p => !set.includes(p)).sort((a, b) => b.date.localeCompare(a.date));
+  const row = (p, i, placed) => `<li draggable="true" data-s="${esc(p.slug)}"><span class="drag-grip" aria-hidden="true">⋮⋮</span><span class="n">${i + 1}</span><span class="t">${esc(nameOf(p))} <span class="muted small">${esc(p.date.slice(0, 10))}</span></span>` +
     (placed ? `<button data-o="up">↑</button><button data-o="down">↓</button><button data-o="top">top</button><button data-o="out">back to date order</button>` : `<button data-o="in">place at the end of my order</button><button data-o="first">place first</button>`) + '</li>';
   $('oSet').innerHTML = set.map((p, i) => row(p, i, true)).join('') || '<li class="muted">Nothing placed yet: the page is newest first.</li>';
   $('oRest').innerHTML = rest.map((p, i) => row(p, set.length + i, false)).join('');
@@ -402,14 +453,38 @@ function renderChecks() {
 let missing = [];
 
 /* ---------- events ---------- */
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab); });
-['q', 'fSection', 'fProject', 'fTag', 'fHidden'].forEach(id => $(id).addEventListener('input', render));
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab); render(); });
+['q', 'fSection', 'fProject', 'fTag', 'fHidden', 'fClient', 'fDiscipline'].forEach(id => $(id).addEventListener('input', render));
 $('rows').addEventListener('change', e => { const i = e.target.closest('input.ti'); if (!i) return; const p = posts.find(x => x.id === i.dataset.t); const v = i.value.trim(); if (p && v !== view(p).title) addOp([p.id], { t: 'title', v }); });
 $('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.ti')) e.target.blur(); });
-$('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr || e.target.closest('a, input.ti')) return; const s = tr.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s); render(); });
+$('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr || e.target.closest('a, button, input.ti')) return; const s = tr.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s); render(); });
 $('all').onchange = e => { for (const p of filtered()) e.target.checked ? selected.add(p.id) : selected.delete(p.id); render(); };
 $('clearSel').onclick = () => { selected.clear(); render(); };
 const tagVal = () => { const v = $('aTag').value.trim(); if (!v) $('aTag').focus(); return v; };
+filterOptions('fDiscipline', 'All disciplines', [['-', 'Unassigned'], ...Object.entries(disciplineNames)]);
+filterOptions('aDiscipline', 'Choose a discipline', Object.entries(disciplineNames));
+$('setClient').onclick = () => { const v = $('aClient').value.trim(); if (v) addOp(selected, { t: 'client', v }); };
+$('clearClient').onclick = () => addOp(selected, { t: 'client', v: '' });
+for (const t of ['addDiscipline', 'remDiscipline']) {
+  $(t).onclick = () => { const v = $('aDiscipline').value; if (v) addOp(selected, { t, v }); };
+}
+function showClient(event) {
+  const button = event.target.closest('[data-client]');
+  if (!button) return;
+  for (const id of ['q', 'fSection', 'fProject', 'fTag', 'fHidden', 'fDiscipline']) $(id).value = '';
+  $('fClient').value = button.dataset.client.toLowerCase();
+  document.querySelector('[data-tab=posts]').click();
+  render();
+}
+$('rows').addEventListener('click', showClient);
+$('clientRows').addEventListener('click', event => {
+  showClient(event);
+  const button = event.target.closest('[data-merge-client]');
+  if (!button) return;
+  const from = button.dataset.mergeClient;
+  const v = (prompt('Rename or merge this client into:', from) || '').trim();
+  if (v && v !== from) addOp(posts.map(view).filter(p => same(p.client, from)).map(p => p.id), { t: 'renameClient', from, v });
+});
 $('addTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'addTag', v }); };
 $('remTag').onclick = () => { const v = tagVal(); if (v) addOp(selected, { t: 'remTag', v }); };
 $('addProj').onclick = () => addOp(selected, { t: 'addProj', v: $('aProj').value });
@@ -429,6 +504,46 @@ $('tagrows').addEventListener('click', e => {
   if (b.dataset.rename) { const to = (prompt(`Rename “${b.dataset.rename}” to (an existing tag merges them):`, b.dataset.rename) || '').trim(); if (to && to !== b.dataset.rename) { const s = with_(b.dataset.rename); addOp(s, { t: 'remTag', v: b.dataset.rename }); addOp(s, { t: 'addTag', v: to }); } }
 });
 $('oKey').onchange = renderOrder;
+const placedList = $('oSet');
+let dragged = '';
+$('tab-order').addEventListener('dragstart', event => {
+  const row = event.target.closest('li[data-s]');
+  if (!row) return;
+  dragged = row.dataset.s;
+  event.dataTransfer.setData('text/plain', dragged);
+  event.dataTransfer.effectAllowed = 'move';
+});
+function clearDrop() {
+  placedList.querySelector('.drop-target')?.classList.remove('drop-target');
+}
+$('tab-order').addEventListener('dragend', () => { dragged = ''; clearDrop(); });
+placedList.addEventListener('dragover', event => {
+  if (!dragged) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  clearDrop();
+  event.target.closest('li')?.classList.add('drop-target');
+});
+placedList.addEventListener('dragleave', event => {
+  if (!placedList.contains(event.relatedTarget)) clearDrop();
+});
+placedList.addEventListener('drop', event => {
+  if (!dragged) return;
+  event.preventDefault();
+  clearDrop();
+  const key = $('oKey').value || 'home';
+  const target = event.target.closest('li[data-s]');
+  const slug = dragged;
+  dragged = '';
+  if (target?.dataset.s === slug) return;
+  const list = (order[key] || []).filter(value => value !== slug);
+  const index = target ? list.indexOf(target.dataset.s) : -1;
+  const below = target && event.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2;
+  list.splice(index < 0 ? list.length : index + Number(below), 0, slug);
+  order[key] = list;
+  orderDirty = true;
+  render();
+});
 document.querySelector('#tab-order').addEventListener('click', e => {
   const b = e.target.closest('button[data-o]'); if (!b) return;
   const key = $('oKey').value || 'home', s = b.closest('li').dataset.s, l = (order[key] = order[key] || []), i = l.indexOf(s);

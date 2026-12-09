@@ -3,9 +3,9 @@
 window.POSTS = {
   repo: 'cardopoli/cardopoli.com', branch: 'main',
   sections: [{ label: 'Work', path: 'content/work', collection: 'work', url: '/work/{slug}/' }],
-  groups: { word: 'filter', words: 'filters', list: ['commissions', 'personal', 'ecom', 'still-life', 'people', 'creative-direction', 'motion'], none: 'They only show under All on the home page.' },
+  groups: { word: 'category', words: 'categories', list: ['commissions', 'personal', 'ecom', 'still-life', 'people', 'creative-direction', 'motion'], none: 'They only show under All on the home page.' },
   tags: true,
-  order: 'data/order.yml', homeLabel: 'Home page grid',
+  order: 'data/order.yml', orderPages: 'all', homeLabel: 'Home page grid',
   homeSwitch: true,
   dates: false,
   // Organise tab: discipline > genre > client > project (organising only, not shown on the site)
