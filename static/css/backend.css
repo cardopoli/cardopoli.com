@@ -165,3 +165,26 @@ body[data-tool="overview"] .workflow a{color:inherit;text-decoration:underline}
 
 /* Cardopoli Posts-style management family, 9 Dec 2026. */
 body[data-tool="tasker"],body[data-tool="terms"]{--tool:#b1b4dc;--tool-ink:#111;margin:0;background:#fcfcfc;color:#111}body[data-tool="terms"] h1{font:500 26px/1.2 var(--sans)}body[data-tool="terms"] .crumbs{display:flex;gap:10px}body[data-tool="terms"] .find{border-radius:8px}body[data-tool="overview"]{--tool:#b1b4dc;--tool-ink:#111;--bg:#fcfcfc;--ink:#111;--dim:#666;--faint:#e6e6e6;background:#fcfcfc!important;color:#111;color-scheme:light;border-top-color:var(--tool)}body[data-tool="overview"] .crumbs .here,body[data-tool="overview"] .row .t,body[data-tool="overview"] .row .t a,body[data-tool="overview"] .tool{color:#111}body[data-tool="overview"] .tools,body[data-tool="overview"] .row,body[data-tool="overview"] .workflow{background:#fff!important;border-color:#e6e6e6!important}body[data-tool="overview"] .tool{border-color:#e6e6e6!important}body[data-tool="overview"] .tool:hover{background:#f3f1eb!important}body[data-tool="overview"] .tool .go{border:1px solid #cfcfcf}body[data-tool="overview"] .tool .what,body[data-tool="overview"] .row .p,body[data-tool="overview"] h2.mono,body[data-tool="overview"] .group h2,body[data-tool="overview"] .status,body[data-tool="overview"] .changes .loading,body[data-tool="overview"] #changes>*{color:#666}body[data-tool="overview"] .search input{background:#fff!important;color:#111!important;border-color:#cfcfcf!important}body[data-tool="overview"] .search input::placeholder{color:#666}body[data-tool="overview"] a:hover{color:#111}body[data-tool="overview"] #cp-owner a:hover{color:#fff}body[data-tool="overview"] #cp-owner .here:hover{color:#111}body[data-tool="overview"] .foot{border-color:#e6e6e6;color:#666}
+
+/* Admin overview and Posts: keep controls readable on narrow screens. */
+body[data-tool="overview"] { min-height: 100vh; }
+body[data-tool="overview"] .wrap { padding-inline: clamp(14px, 4vw, 24px) !important; }
+body[data-tool="overview"] .search { position: static; }
+body[data-tool="overview"] .tool { min-height: 0; }
+body[data-tool="overview"] .row :is(.t,.p), body[data-tool="overview"] .tool .what { min-width: 0; overflow-wrap: anywhere; }
+body[data-tool="overview"] :is(input,a,summary):focus-visible { outline: 2px solid #9175bf; outline-offset: 3px; }
+body[data-tool="posts"] nav.tabs { flex-wrap: wrap; gap: 0 16px; }
+body[data-tool="posts"] nav.tabs button[hidden] { display: none; }
+body[data-tool="posts"] #tab-posts .bar :is(input,select) { max-width: 100%; }
+@media (max-width: 580px) {
+  body[data-tool="overview"] header.top { flex-wrap: wrap; }
+  body[data-tool="overview"] .row { grid-template-columns: minmax(0,1fr); }
+  body[data-tool="overview"] .row .acts { grid-column: 1; margin-top: 6px; }
+  body[data-tool="posts"] :is(header,main) { padding-inline: 14px; }
+}
+
+/* Cardopoli uses the light admin palette. */
+body[data-tool="overview"] :is(.tool .go,.row .acts a) { background: #fff; color:#333; border-color:#d0d0d0; }
+body[data-tool="overview"] .row .acts a.cms { background:#171717; color:#fff !important; border-color:#171717; }
+body[data-tool="overview"] .row .acts a:hover { border-color:#555; }
+body[data-tool="overview"] .status[data-state="ok"] .dot { background:#23764e; }

@@ -89,7 +89,7 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
   </div>
   <nav class="tabs">
     <button data-tab="posts" class="on">All posts</button>
-    <button data-tab="clients">Clients</button>
+    <button data-tab="clients" hidden>Clients</button>
     <button data-tab="tags">Manage tags</button>
     <button data-tab="order">Display order</button>
     <button data-tab="organise" hidden>Browse by group</button>
@@ -104,14 +104,14 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
       <input id="q" type="search" aria-label="Search posts" placeholder="Search posts, clients, tags…" size="28">
       <select id="fSection" hidden><option value="">All sections</option></select>
       <select id="fProject" aria-label="Category"></select>
-      <select id="fClient" aria-label="Client"></select>
-      <select id="fDiscipline" aria-label="Discipline"></select>
+      <select id="fClient" hidden aria-label="Client"></select>
+      <select id="fDiscipline" hidden aria-label="Discipline"></select>
       <select id="fTag"><option value="">All tags</option></select>
       <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option><option value="offhome">Off the homepage</option></select>
       <span class="muted" id="count"></span>
     </div>
     <table>
-      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all matching posts" title="Select all matching posts"></th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th>Client</th><th class="tcol">Tags</th><th></th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all matching posts" title="Select all matching posts"></th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th class="client-col">Client</th><th class="tcol">Tags</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
@@ -147,8 +147,8 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 <div class="actions" id="actions">
   <strong id="selN"></strong>
   <span class="tcol bulk-tags"><input id="aTag" list="tagList" aria-label="Tags for selected posts" placeholder="Choose or type tags"><button class="b go" id="addTag">Add tags</button><button class="b" id="remTag">Remove tags</button><small class="muted">Separate multiple tags with commas.</small></span>
-  <label>Client <input id="aClient" list="clientList" placeholder="Choose or type a client"></label><button class="b" id="setClient">Assign</button><button class="b" id="clearClient">Clear client</button>
-  <label>Discipline <select id="aDiscipline"></select></label><button class="b" id="addDiscipline">Add discipline</button><button class="b" id="remDiscipline">Remove discipline</button>
+  <label class="client-action">Client <input id="aClient" list="clientList" placeholder="Choose or type a client"></label><button class="b client-action" id="setClient">Assign</button><button class="b client-action" id="clearClient">Clear client</button>
+  <label class="discipline-action">Discipline <select id="aDiscipline"></select></label><button class="b discipline-action" id="addDiscipline">Add discipline</button><button class="b discipline-action" id="remDiscipline">Remove discipline</button>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
   <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
   <button class="b" id="clearSel">Clear selection</button>
@@ -384,7 +384,7 @@ function filtered(viewed = posts.map(view)) {
 function allTags() { const m = new Map(); for (const p of posts.map(view)) for (const t of p.tags) { const k = t.toLowerCase(); const e = m.get(k) || { tag: t, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); }
 function render() {
   const viewed = posts.map(view);
-  renderClients(viewed);
+  if (S.clients) renderClients(viewed);
   const list = filtered(viewed);
   $('count').textContent = `${list.length} of ${posts.length} posts`;
   $('rows').innerHTML = list.map(p => `<tr class="${selected.has(p.id) ? 'sel' : ''} ${ops.has(p.id) ? 'changed' : ''}" data-s="${esc(p.id)}">
@@ -392,7 +392,7 @@ function render() {
     <td><input class="ti" data-t="${esc(p.id)}" value="${esc(p.title)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter"><div class="muted small">${SECTIONS.length > 1 ? esc(p.sec.label) + ' · ' : ''}${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}${S.homeSwitch && !p.home ? ' · <span class="chip hid">off the homepage</span>' : ''}</div></td>
     <td class="muted small dcol">${esc(p.date.slice(0, 10))}</td>
     <td class="gcol">${p.projects.map(s => `<span class="chip p">${esc(projTitle(s))}</span>`).join('')}</td>
-    <td>${p.client ? `<button class="b small" data-client="${esc(p.client)}">${esc(p.client)}</button>` : '<span class="muted">Unassigned</span>'}</td>
+    <td class="client-col">${p.client ? `<button class="b small" data-client="${esc(p.client)}">${esc(p.client)}</button>` : '<span class="muted">Unassigned</span>'}</td>
     <td class="tcol">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</td>
     <td class="links small"><a href="${editUrl(p)}" target="_blank" rel="noopener">Edit</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a></td></tr>`).join('');
   $('all').checked = list.length > 0 && list.every(p => selected.has(p.id));
@@ -574,6 +574,14 @@ document.querySelector('#tab-order').addEventListener('click', e => {
 addEventListener('beforeunload', e => { if ([...ops.values()].some(l => l.length) || orderDirty) e.preventDefault(); });
 
 /* ---------- start ---------- */
+if (S.clients) {
+  $('fClient').hidden = false;
+  document.querySelector('[data-tab=clients]').hidden = false;
+} else {
+  document.head.insertAdjacentHTML('beforeend', '<style>.client-col,.client-action{display:none!important}</style>');
+}
+if (Object.keys(disciplineNames).length) $('fDiscipline').hidden = false;
+else document.head.insertAdjacentHTML('beforeend', '<style>.discipline-action{display:none!important}</style>');
 if (!G) { $('fProject').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.gcol{display:none!important}</style>'); }
 if (!TAGS) { $('fTag').hidden = true; document.querySelector('[data-tab=tags]').hidden = true; document.head.insertAdjacentHTML('beforeend', '<style>.tcol{display:none!important}</style>'); }
 if (!ORDER) document.querySelector('[data-tab=order]').hidden = true;

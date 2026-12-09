@@ -200,3 +200,7 @@ Added client and discipline filters and bulk editing to the posts manager, with 
 ## 9 December 2026 - Bulk tags and clearer navigation
 
 Renamed the Tags and Organise tabs to Manage tags and Browse by group. Promoted bulk tagging in the selection bar and allowed several comma-separated tags to be staged in one action. Checked inline JavaScript syntax.
+
+## 9 December 2026 - Shared admin workflow
+
+Synced the Posts manager and improved responsive Overview and Posts styling. Posts tools follow site settings for tags, clients, browsing and order. Preserved each site's Overview links, theme and content configuration. Checked shared JavaScript syntax. Deployed browser verification pending.
