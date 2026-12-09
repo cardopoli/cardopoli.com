@@ -6,6 +6,7 @@ discipline: ["creative-direction"]
 client: "Farfetch & Browns"
 tags: ["creative direction", "farfetch", "browns fashion"]
 cover: "01.jpg"
+columns: "slide"
 tumblr_id: "808807693033848832"
 aliases: ["/post/808807693033848832/", "/work/creative-direction-2025-01-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts

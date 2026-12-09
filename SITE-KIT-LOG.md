@@ -204,3 +204,7 @@ Renamed the Tags and Organise tabs to Manage tags and Browse by group. Promoted 
 ## 9 December 2026 - Shared admin workflow
 
 Synced the Posts manager and improved responsive Overview and Posts styling. Posts tools follow site settings for tags, clients, browsing and order. Preserved each site's Overview links, theme and content configuration. Checked shared JavaScript syntax. Deployed browser verification pending.
+
+## 9 December 2026 - Farfetch & Browns Art Direction slideshow
+
+Set the existing Farfetch & Browns Art Direction post to Slideshow. Source check confirmed all eight existing images, their order, the cover and aliases were preserved. Production and desktop/mobile checks are pending at commit time.
