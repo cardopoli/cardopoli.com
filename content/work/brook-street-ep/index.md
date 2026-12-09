@@ -1,16 +1,30 @@
 ---
-title: "BROOK STREET - EP"
+title: BROOK STREET
+subtitle: ''
 date: 2021-01-01
-draft: true
-home: true
-cover: "Portfolio/brook-street-ep-01-_DSC6075.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: ""
+cover: Portfolio/brook-street-ep-01-_DSC6075.jpg
+columns: masonry
+projects:
+  - commissions
+discipline:
+  - photography
+client: BROWNS FASHION
+project: ''
+tags:
+  - COMMISSIONS
+  - BROWNS FASHION
 credits:
-  - { role: "Year", name: "2021", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2021'
+    link: ''
+    source: Dropbox commission folder year; precise shoot date not established
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
 ---
 
 ![](Portfolio/brook-street-ep-01-_DSC6075.jpg)
