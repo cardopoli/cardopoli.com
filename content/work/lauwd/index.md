@@ -20,3 +20,9 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Arranging amaranth in the shop - Lauwd flower shop, Peckham](02.jpg)
 ![Two women in pink and white dresses in the flower shop - Lauwd flower shop, Peckham](03.jpg)
 ![The Lauwd founders among plants and flowers - Lauwd flower shop, Peckham](04.jpg)
+
+![](Portfolio/lauwd-01-_R003249.jpg)
+
+Project for Sage Flowers, Peckham, with Lauwd.
+
+{{< youtube-lite id="J9tL1Wle0I8" title="Sage Flowers - Lauwd" >}}

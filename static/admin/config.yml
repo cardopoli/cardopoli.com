@@ -49,7 +49,7 @@ collections:
       - { label: "Creative direction", field: projects, pattern: "^creative-direction$" }
       - { label: "Motion", field: projects, pattern: "^motion$" }
       - { label: "Off the homepage", field: home, eq: false }
-      - { label: "Hidden", field: draft, eq: true }
+      - { label: "Unpublished drafts", field: draft, eq: true }
       - { label: "Discipline: Photography", field: discipline, pattern: "^photography$" }
       - { label: "Discipline: Motion / video", field: discipline, pattern: "^motion$" }
       - { label: "Discipline: Creative / art direction", field: discipline, pattern: "^creative-direction$" }
@@ -94,7 +94,7 @@ collections:
       - { name: body, label: Photos and text, widget: markdown, modes: [rich_text, raw], required: false, hint: "Photos one after another (no empty line between) sit side by side." }
       - { name: outputs, label: Outputs, widget: hidden, default: ["html"] }
       - { name: home, label: Show on the homepage, widget: boolean, default: true, required: false, hint: "Off: the post stays on the site and under its filters (Commissions, People...), just not in the homepage selection. Hide from the site takes it off everywhere." }
-      - { name: draft, label: Hide from the site, widget: boolean, default: false, required: false }
+      - { name: draft, label: Unpublished draft, widget: boolean, default: false, required: false, hint: "On: not built or published. Off: publishes on the next successful deployment." }
 
   - name: funnels
     label: Funnels

@@ -19,3 +19,4 @@ outputs: ["html"]   # no PDF reader page for Tumblr posts
 ![Dora Atim sitting at the foot of a tree - portraits of Dora Atim](03.jpg)
 ![Dora Atim against a tree in shade - portraits of Dora Atim](04.jpg)
 ![Dora Atim's hands on a Nike jacket - portraits of Dora Atim](05.jpg)
+![](Portfolio/dora-atim-01-_DSC4261.jpg)
