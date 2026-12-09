@@ -1,16 +1,20 @@
 ---
+draft: false
+home: true
+feature_on_links: false
 title: VICOLO MOLINO x FABRIC
-subtitle: ''
-date: 2026-01-01
 cover: Portfolio/vicolo-molino-fabric-01-_DSC0380.jpg
-columns: overview
+columns: masonry
+text_layout: panel
+date: 2026-01-01
+client: ''
 projects:
   - commissions
 discipline:
   - photography
-client: ''
-project: ''
 tags: []
+subtitle: ''
+project: ''
 credits:
   - role: Year
     name: '2026'
@@ -21,8 +25,6 @@ ink: '#111111'
 description: ''
 outputs:
   - html
-home: true
-draft: false
 ---
 
 ![](Portfolio/vicolo-molino-fabric-01-_DSC0380.jpg)
