@@ -1,16 +1,28 @@
 ---
-title: "MARSHES - FABRIC"
+title: MARSHES - FABRIC
+subtitle: ''
 date: 2018-01-01
-draft: true
-home: true
-cover: "Portfolio/marshes-fabric-01-_DSC4639.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: "fabric"
+cover: Portfolio/marshes-fabric-01-_DSC4639.jpg
+columns: overview
+projects:
+  - commissions
+discipline:
+  - photography
+client: fabric
+project: ''
+tags: []
 credits:
-  - { role: "Year", name: "2018", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2018'
+    link: ''
+    source: Dropbox commission folder year; precise shoot date not established
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+home: true
+draft: false
 ---
 
 ![](Portfolio/marshes-fabric-01-_DSC4639.jpg)
