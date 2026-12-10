@@ -746,3 +746,6 @@ html.cp-terminal body.cp-terminal-capable .cp-project-panel .cp-project-sub{font
   width: min(100%, max(18rem, calc((100svh - 190px) * 16 / 9)));
   margin-inline: auto;
 }
+
+.cp-mixed .cp-inline-media > .cp-vid { margin-bottom: 0; }
+.cp-mixed .cp-inline-media video { aspect-ratio: auto; }

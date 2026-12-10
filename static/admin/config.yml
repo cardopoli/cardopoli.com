@@ -83,6 +83,7 @@ collections:
           - { name: title, label: Title or photo alt text, widget: string, required: false }
       - { name: body, label: Text and custom embeds, widget: markdown, modes: [rich_text, raw], required: false }
       - { name: columns, label: Media layout, widget: select, options: [{ label: "Automatic", value: "" }, { label: "1 (one under the other, full width)", value: "1" }, { label: "2", value: "2" }, { label: "3", value: "3" }, { label: "Slideshow (one at a time, arrows)", value: "slide" }, { label: "Overview (small equal-height photographs)", value: "overview" }, { label: "Masonry (uncropped columns)", value: "masonry" }], required: false, default: "" }
+      - { name: media_in_gallery, label: Include videos from the post body in the gallery, widget: boolean, required: false, default: false }
       - { name: text_layout, label: Text layout, widget: select, options: [{ label: "Information panel", value: "panel" }, { label: "Full text below photos", value: "full" }], required: false, default: "panel" }
       - { name: date, label: Date, widget: datetime, time_format: false, date_format: "D MMM YYYY", hint: "Sets the order: newest first." }
       - { name: client, label: Client, widget: string, required: false }

@@ -230,3 +230,9 @@ Local Hugo fixtures verified Slideshow and Masonry rendering, order, link scheme
 ## 9 December 2026 - Centre single project videos
 
 Centred a lone video or YouTube player in the project content area, including when a mixed-media gallery uses a multi-column preset. Multiple media items keep their existing layout and player sizing rules.
+
+## 10 December 2026 - Campaign videos in the gallery
+
+Added a per-project option to interleave body videos and photos in source order. Enabled it on the ReThinkable Festival 2025 campaign, retaining its Masonry layout, video poster and existing copy. Other projects retain their current selection. Slideshow exits pause local videos and restore the YouTube poster.
+
+Local Hugo fixture verified that photo, video, photo and YouTube appear in body order and the video poster is retained. Inline JavaScript syntax passed. Production verification follows deployment.

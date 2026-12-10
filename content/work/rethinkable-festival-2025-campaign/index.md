@@ -8,6 +8,7 @@ feature_on_links: false
 title: RETHINKABLE FESTIVAL 2025 - CAMPAIGN
 cover: 01.png
 columns: masonry
+media_in_gallery: true
 text_layout: panel
 date: 2025-01-01T14:31:00
 client: ReThinkable
