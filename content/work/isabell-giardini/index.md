@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805554525983391744"
 aliases: ["/post/805554525983391744/", "/work/commissions-2026-01-16/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Isabell Giardini sitting on a pink car at dusk - portraits of Isabell Giardini](01.jpg)

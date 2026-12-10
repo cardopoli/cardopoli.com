@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "824035380329431040"
 aliases: ["/post/824035380329431040/", "/work/people-2026-08-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Charlie Boxer in red shirt and apron - portraits of Charlie Boxer at Italo, Vauxhall](01.jpg)

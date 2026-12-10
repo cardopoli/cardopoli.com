@@ -9,6 +9,7 @@ cover: "cover.jpg"
 tumblr_id: "805627834438664192"
 aliases: ["/post/805627834438664192/", "/work/personal-2026-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 {{< video src="01.mp4" poster="cover.jpg" >}}

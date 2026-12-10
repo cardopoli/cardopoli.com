@@ -14,6 +14,7 @@ cover: "01.jpg"
 tumblr_id: "824036839644184576"
 aliases: ["/post/824036839644184576/", "/work/commissions-2026-08-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Fiorious in a studded jacket, half in shadow - portraits of Fiorious](01.jpg)

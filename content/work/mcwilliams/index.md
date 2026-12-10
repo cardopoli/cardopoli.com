@@ -13,6 +13,7 @@ cover: "01.jpg"
 tumblr_id: "805285301018836992"
 aliases: ["/post/805285301018836992/", "/work/commissions-2026-02/", "/post/808079184643686400/", "/work/commissions-2026-02-5/", "/work/mcwilliams-billboard/", "/post/807986213122424832/", "/work/commissions-2026-02-2/", "/work/mcwilliams-detail-blue/", "/post/807986247236796416/", "/work/commissions-2026-02-3/", "/work/mcwilliams-detail-green/", "/post/808078781838475264/", "/work/commissions-2026-02-4/", "/work/mcwilliams-detail-red/", "/work/mcwilliams-details/", "/post/808097935656140802/", "/work/commissions-2026-02-9/", "/work/mcwilliams-embroidery/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Stacked McWilliam bags - McWilliam campaign, Cork](01.jpg)

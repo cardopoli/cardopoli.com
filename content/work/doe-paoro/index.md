@@ -13,6 +13,7 @@ cover: "01.jpg"
 tumblr_id: "824035476136755200"
 aliases: ["/post/824035476136755200/", "/work/people-2026-08-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Doe Paoro in a white knit jumper - portraits of Doe Paoro](01.jpg)

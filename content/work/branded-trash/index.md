@@ -10,6 +10,7 @@ cover: "01.jpg"
 tumblr_id: "805556249932546048"
 aliases: ["/post/805556249932546048/", "/work/personal-2025-01-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 ![Branded Trash book cover in yellow - Branded Trash, a book by Enrico Policardo](01.jpg)

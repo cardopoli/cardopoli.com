@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "808795611627421696"
 aliases: ["/post/808795611627421696/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Riverberations collage in magenta - Walk, Talk, Forage, Dance, Connect for Pixxelpoint, Nova Gorica](01.jpg)

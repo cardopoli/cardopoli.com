@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "808902226072551424"
 aliases: ["/post/808902226072551424/", "/work/motion-2025-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 ![La Cena di Nanà title on green - La Cena di Nanà, a Super 8 short film by Enrico Policardo](01.jpg)

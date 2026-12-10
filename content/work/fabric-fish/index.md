@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805631242295967744"
 aliases: ["/post/805631242295967744/", "/work/commissions-2026-01-22/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Fish and a mackerel twisted together on red - still life artwork for fabric London](01.jpg)

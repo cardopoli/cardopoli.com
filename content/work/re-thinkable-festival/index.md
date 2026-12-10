@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "808725804327567360"
 aliases: ["/post/808725804327567360/", "/post/808803322126647296/", "/work/creative-direction-2025-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![ReThinkable lettering on blue - ReThinkable Festival, Gorizia and Nova Gorica](17.jpg)

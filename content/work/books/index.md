@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805559158170599424"
 aliases: ["/post/805559158170599424/", "/work/personal-2025-01-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![This Was Tomorrow book cover with a pen - This Was Tomorrow, a book by Enrico Policardo and Judith Martin](01.jpg)

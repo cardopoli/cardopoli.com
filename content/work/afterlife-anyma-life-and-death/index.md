@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "805629155723067393"
 aliases: ["/post/805629155723067393/", "/work/commissions-2026-01-19/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Orange and pink powder explosion against black - still life for Afterlife's Anyma, Life & Death](01.jpg)

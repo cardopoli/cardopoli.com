@@ -4,7 +4,7 @@ date: 2019-01-01
 draft: true
 home: true
 cover: "Portfolio/elisa-bruno-01-_DSC6903.jpg"
-columns: ""
+columns: masonry
 projects: ["commissions"]
 discipline: ["photography"]
 client: ""

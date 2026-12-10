@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "808794281706979328"
 aliases: ["/post/808794281706979328/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Off The Coop poster wall in red - posters for Off The Coop, London](01.jpg)

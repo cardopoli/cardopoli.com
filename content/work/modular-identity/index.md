@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805633971622985728"
 aliases: ["/post/805633971622985728/", "/work/commissions-2025-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Modular club poster: vintage car in a circle - identity and posters for Modular](01.jpg)

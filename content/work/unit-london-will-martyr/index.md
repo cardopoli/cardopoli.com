@@ -4,7 +4,7 @@ date: 2018-01-01
 draft: true
 home: true
 cover: "Portfolio/unit-london-will-martyr-01-_R025678.jpg"
-columns: "2"
+columns: masonry
 projects: ["commissions"]
 discipline: ["photography"]
 client: "Unit London"

@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "824035290343686144"
 aliases: ["/post/824035290343686144/", "/work/people-2026-08-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Paul Insect holding a painted portrait over his face - Paul Insect in his studio for Avant Arte](01.jpg)

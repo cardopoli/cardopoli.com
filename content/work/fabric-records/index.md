@@ -6,7 +6,7 @@ title: FABRIC RECORDS
 subtitle: ''
 date: 2026-01-09T19:22:00
 cover: 02.webp
-columns: ''
+columns: masonry
 projects:
   - commissions
 discipline:

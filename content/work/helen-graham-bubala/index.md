@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "824036925860167680"
 aliases: ["/post/824036925860167680/", "/work/commissions-2026-08-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Helen Graham laughing at the kitchen counter - Helen Graham, chef at Bubala, London](01.jpg)

@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "824035205301059584"
 aliases: ["/post/824035205301059584/", "/work/people-2026-08-3/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Black and white portrait, hand in her hair - portraits of Sarah and Ruby](01.jpg)

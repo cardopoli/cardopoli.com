@@ -754,3 +754,20 @@ html.cp-terminal body.cp-terminal-capable .cp-project-panel .cp-project-sub{font
 @media (max-width:640px) {
   html.cp-terminal .cp-project .cp-main > .cp-media:first-child { padding-top: 64px; }
 }
+
+/* Project layout picker: stacked media and a horizontal, swipeable carousel. */
+.cp-gallery.c1 .plate { width: fit-content; max-width: 100%; margin-inline: auto; }
+.cp-gallery.c1 .plate img { width: auto; max-width: 100%; max-height: 82svh; object-fit: contain; }
+.cp-gallery.c1 .cp-media-tile { width: min(100%, 68rem); margin-inline: auto; }
+.cp-gallery.ccarousel {
+  display: flex; gap: var(--cp-gap); margin-bottom: 0; align-items: start;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
+}
+.cp-gallery.ccarousel[hidden] { display: none; }
+.cp-gallery.ccarousel > :is(.plate,.cp-media-tile) {
+  flex: 0 0 min(84%, 56rem); min-width: 0; margin: 0; scroll-snap-align: start;
+}
+.cp-gallery.ccarousel .plate img { width: 100%; height: clamp(12rem, 54svh, 32rem); object-fit: contain; }
+
+.cp-gallery.cmasonry.n2 { columns: 2; }
+.cp-gallery.ccarousel::after { content: ""; flex: 0 0 max(0px, calc(100% - min(84%, 56rem) - var(--cp-gap))); }

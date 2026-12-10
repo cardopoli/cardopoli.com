@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "824036012727648256"
 aliases: ["/post/824036012727648256/", "/work/people-2026-08-7/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Dora Atim in a Nike jacket by a tree - portraits of Dora Atim](01.jpg)

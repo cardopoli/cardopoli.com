@@ -6,7 +6,7 @@ title: CORK MIDSUMMER FESTIVAL 2026
 subtitle: ''
 date: 2026-04-13T16:28:00
 cover: 01.jpg
-columns: ''
+columns: masonry
 projects:
   - commissions
 discipline:

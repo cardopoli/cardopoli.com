@@ -9,6 +9,7 @@ cover: "01.gif"
 tumblr_id: "805636249818972160"
 aliases: ["/post/805636249818972160/", "/work/motion-2026-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 ![Shiny green leaf with a stud and a button - still life GIF by Enrico Policardo](01.gif)

@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805558803093438464"
 aliases: ["/post/805558803093438464/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![This Was Tomorrow collage: No Kings No Masters - This Was Tomorrow book](01.jpg)

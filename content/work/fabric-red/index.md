@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805630611881607168"
 aliases: ["/post/805630611881607168/", "/work/commissions-2026-01-21/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Red ink billowing through blue water - still life artwork for fabric London](01.jpg)

@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "824037159014170624"
 aliases: ["/post/824037159014170624/", "/work/commissions-2026-08-4/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Henry Hudson at his desk in the studio - Henry Hudson in his studio for Avant Arte](01.jpg)

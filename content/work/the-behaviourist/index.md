@@ -12,6 +12,7 @@ cover: "01.jpg"
 tumblr_id: "824034994005639168"
 aliases: ["/post/824034994005639168/", "/work/people-2026-08-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Silhouette before a blue-lit crowd - The Behaviourist club night](01.jpg)

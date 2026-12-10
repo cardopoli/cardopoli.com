@@ -12,6 +12,7 @@ cover: "01.gif"
 tumblr_id: "806903352510251008"
 aliases: ["/post/806903352510251008/", "/work/commissions-2026-01-26/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Saint Laurent chain bracelet up close - still life for Saint Laurent](01.gif)

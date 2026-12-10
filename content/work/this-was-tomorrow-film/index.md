@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805556155887812609"
 aliases: ["/post/805556155887812609/", "/work/personal-2025-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 ![Film still: But don't we need utopias? - This Was Tomorrow film](01.jpg)

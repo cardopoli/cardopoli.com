@@ -10,6 +10,7 @@ cover: "01.jpg"
 tumblr_id: "824036612679794688"
 aliases: ["/post/824036612679794688/", "/work/commissions-2026-08/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Model with shaved head in a black fabric long-sleeve - fabric London Never Not Making Noise campaign](01.jpg)

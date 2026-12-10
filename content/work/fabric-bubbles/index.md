@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805629979565146112"
 aliases: ["/post/805629979565146112/", "/work/commissions-2026-01-20/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Soap bubbles bursting in white mist on black - still life artwork for fabric London](01.jpg)

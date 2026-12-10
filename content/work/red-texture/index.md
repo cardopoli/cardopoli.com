@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805291218888163328"
 aliases: ["/post/805291218888163328/", "/work/commissions-2026-01-2/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Red cement texture with a horizontal groove - texture study by Enrico Policardo](01.jpg)

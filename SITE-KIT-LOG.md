@@ -240,3 +240,7 @@ Local Hugo fixture verified that photo, video, photo and YouTube appear in body 
 ## 10 December 2026 - Published project video audit
 
 Scanned all 66 published work pages. Tested the 10 video projects with live HTML and media in Chromium at 1440px and 390px, in Standard and Terminal mode. Fixed the Terminal title panel intercepting Black Texture Film’s Play button on mobile. All 40 checks passed after the fix: seven local files played in each test configuration, and four YouTube players opened their correct embeds. YouTube returned metadata for all four videos; third-party playback was not watched end to end.
+
+## 10 December 2026 - Clear project media layouts
+
+Replaced the Automatic and numbered choices in the editor with Single column, Slideshow, Carousel, Mosaic and Masonry. Single column centres media with a viewport height limit on photographs. Carousel uses horizontal scroll snapping, arrow buttons and keyboard navigation. Mosaic uses the existing equal-height Overview layout. Converted 55 unset or numbered project settings to explicit layouts: 12 Single column and 43 Masonry. McDonald's Bag is explicitly Single column. Other saved layout choices and media, copy and publication state are preserved. Existing automatic grids now use the named Masonry layout where applicable, which can show two columns on phones. Local Hugo build and Chromium carousel checks passed at 390px and 1440px, including the last item and keyboard navigation. Deployment verification follows.

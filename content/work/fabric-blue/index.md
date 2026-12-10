@@ -9,6 +9,7 @@ cover: "01.gif"
 tumblr_id: "805304332935364608"
 aliases: ["/post/805304332935364608/", "/work/commissions-2026-01-14/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Square hollow pressed into blue pigment - still life artwork for fabric London](01.gif)

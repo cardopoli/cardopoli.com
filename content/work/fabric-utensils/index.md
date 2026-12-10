@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805298942298537984"
 aliases: ["/post/805298942298537984/", "/work/commissions-2026-01-8/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Knife, spoon, spatula and brush on a baking tray - still life artwork for fabric London](01.jpg)

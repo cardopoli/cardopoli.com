@@ -16,6 +16,7 @@
 {{- $mixed := partial "project-media.html" (dict "page" . "items" .Params.project_media) -}}
 {{- $n := add (len $galleryItems) (len (.Params.project_media | default slice)) -}}
 {{- $cols := .Params.columns | default "" | string -}}
+{{- if eq $n 1 -}}{{- $cols = "1" -}}{{- end -}}
 {{- $auto := cond (gt $n 5) "many" (string $n) -}}
 {{- $text = trim $text " \n" -}}
 {{- $bookReader := .Params.book_reader -}}
@@ -51,7 +52,7 @@
       }
     </style>
     {{ else }}
-    {{ if or $galleryItems $mixed }}<div class="cp-gallery{{ if or $mixed $inline }} cp-mixed{{ end }} {{ if $cols }}c{{ $cols }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ end }}>{{ $mixed }}{{ range $galleryItems }}{{ if hasPrefix . `<a class="plate"` }}{{ . | safeHTML }}{{ else }}<div class="cp-media-tile cp-video-tile cp-media cp-inline-media">{{ . | safeHTML }}</div>{{ end }}{{ end }}</div>{{ end }}
+    {{ if or $galleryItems $mixed }}<div class="cp-gallery{{ if or $mixed $inline }} cp-mixed{{ end }} {{ if $cols }}c{{ $cols }}{{ if and (eq $cols "masonry") (eq $n 2) }} n2{{ end }}{{ else }}n{{ $auto }}{{ end }}"{{ if eq $cols "slide" }} data-slides{{ else if eq $cols "carousel" }} data-carousel aria-label="Project media carousel" tabindex="0"{{ end }}>{{ $mixed }}{{ range $galleryItems }}{{ if hasPrefix . `<a class="plate"` }}{{ . | safeHTML }}{{ else }}<div class="cp-media-tile cp-video-tile cp-media cp-inline-media">{{ . | safeHTML }}</div>{{ end }}{{ end }}</div>{{ end }}
     {{ end }}
     {{ if $fullText }}{{ with $text }}<section class="cp-full-text cp-body" aria-label="Project text">{{ . | safeHTML }}</section>{{ end }}{{ end }}
     <nav class="cp-pager" aria-label="More">
@@ -102,6 +103,49 @@
     let x0 = null; g.addEventListener('touchstart', e => { x0 = e.target.closest('video, iframe, button') ? null : e.touches[0].clientX; }, { passive: true });
     g.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
     show(0);
+  })();
+</script>
+<script>
+  (() => {
+    const gallery = document.querySelector('[data-carousel]');
+    if (!gallery) return;
+    const items = [...gallery.children];
+    if (items.length < 2) return;
+    const bar = document.createElement('div');
+    bar.className = 'cp-slidebar';
+    const step = direction => {
+      const left = gallery.getBoundingClientRect().left;
+      const current = items.reduce((nearest, item, index) =>
+        Math.abs(item.getBoundingClientRect().left - left) < Math.abs(items[nearest].getBoundingClientRect().left - left) ? index : nearest, 0);
+      const target = items[Math.min(items.length - 1, Math.max(0, current + direction))];
+      target.scrollIntoView({ block: 'nearest', inline: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
+    for (const [direction, label, arrow] of [[-1,'Previous item','←'],[1,'Next item','→']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = direction < 0 ? 'cp-prev' : 'cp-next';
+      button.setAttribute('aria-label', label);
+      button.textContent = arrow;
+      button.addEventListener('click', () => step(direction));
+      bar.append(button);
+    }
+    gallery.after(bar);
+    gallery.addEventListener('keydown', event => {
+      if (event.target !== gallery || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    gallery.addEventListener('scroll', () => {
+      const bounds = gallery.getBoundingClientRect();
+      for (const item of items) {
+        const rect = item.getBoundingClientRect();
+        if (rect.right > bounds.left && rect.left < bounds.right) continue;
+        item.querySelector('video')?.pause();
+        const trigger = item.querySelector('.cp-youtube-trigger');
+        if (trigger) { item.querySelector('iframe')?.remove(); trigger.hidden = false; }
+        item.dispatchEvent(new Event('slideleave'));
+      }
+    }, { passive: true });
   })();
 </script>
 <script>

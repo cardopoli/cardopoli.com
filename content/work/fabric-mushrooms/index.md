@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805297990143180800"
 aliases: ["/post/805297990143180800/", "/work/commissions-2026-01-7/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Mushrooms bursting through white powder - still life artwork for fabric London](01.jpg)

@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "805296178643238912"
 aliases: ["/post/805296178643238912/", "/work/commissions-2026-01-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Minor Figures oat milk carton on a café table - still life for Minor Figures](01.jpg)

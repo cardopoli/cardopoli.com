@@ -13,6 +13,7 @@ cover: "01.jpg"
 tumblr_id: "824034747535818752"
 aliases: ["/post/824034747535818752/", "/work/people-2026-08/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Gallerist with folded arms at Unit London - Unit London gallery](01.jpg)

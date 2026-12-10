@@ -13,6 +13,7 @@ cover: "01.jpg"
 tumblr_id: "824037356690702336"
 aliases: ["/post/824037356690702336/", "/work/commissions-2026-08-5/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Pure Reason Revolution seated on white blocks - band portraits of Pure Reason Revolution](01.jpg)

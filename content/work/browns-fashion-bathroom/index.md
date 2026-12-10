@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805296960481476608"
 aliases: ["/post/805296960481476608/", "/work/commissions-2026-01-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Aesop hand balm tube on pale blue tiles - still life for Browns Fashion](01.jpg)

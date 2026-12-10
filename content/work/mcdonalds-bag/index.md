@@ -8,7 +8,7 @@ feature_on_links: false
 title: MCDONALD'S BAG
 cover: 01.gif
 project_media: []
-columns: slide
+columns: "1"
 media_in_gallery: false
 text_layout: panel
 date: 2025-01-01T13:52:00

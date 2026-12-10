@@ -14,6 +14,7 @@ cover: "01.gif"
 tumblr_id: "805300269735886848"
 aliases: ["/post/805300269735886848/", "/work/commissions-2026-01-10/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Lit windows of the Barbican towers at night - night photography at the Barbican, London](01.gif)

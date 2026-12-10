@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "805286444307447808"
 aliases: ["/post/805286444307447808/", "/work/commissions-2026-01/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: "1"
 ---
 
 ![Leonardo Ulian's circuit-board mandala - artwork by Leonardo Ulian, photographed by Enrico Policardo](01.jpg)

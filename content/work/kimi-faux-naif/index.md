@@ -9,6 +9,7 @@ cover: "01.jpg"
 tumblr_id: "805554137512181760"
 aliases: ["/post/805554137512181760/", "/work/commissions-2026-01-15/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Kimi shading her eyes in a printed dress - portraits of Kimi of Faux Naïf](01.jpg)

@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "824049135357460480"
 aliases: ["/post/824049135357460480/", "/work/commissions-2026-08-6/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Lauwd founders outside the shop at night - Lauwd flower shop, Peckham](01.jpg)

@@ -11,6 +11,7 @@ cover: "01.jpg"
 tumblr_id: "824036284175646720"
 aliases: ["/post/824036284175646720/", "/work/people-2026-08-9/"]
 outputs: ["html"]   # no PDF reader page for Tumblr posts
+columns: masonry
 ---
 
 ![Elliot Dodd silhouetted at his desk under a lamp - Elliot Dodd in his studio for Avant Arte](01.jpg)
