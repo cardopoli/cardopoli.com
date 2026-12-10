@@ -5,7 +5,7 @@ resourceDir = ".cache/hugo"
 
 # hugo-site-kit. `npm run setup` fills in the name, address and repo below for you.
 baseURL = "https://cardopoli.com/"
-languageCode = "en-gb"
+locale = "en-gb"
 title = "Cardopoli"
 disableKinds = ["taxonomy", "term"]
 

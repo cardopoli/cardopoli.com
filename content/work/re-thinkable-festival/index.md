@@ -21,9 +21,9 @@ Creative Direction | Brand System | Programme Architecture
 
 ReThinkable is not just a festival. It’s a framework.
 
-![ReThinkable festival poster in pink - ReThinkable Festival, Gorizia and Nova Gorica](02.png)
-![ReThinkable poster, 24-26 October 2025, Gorizia and Nova Gorica - ReThinkable Festival, Gorizia and Nova Gorica](03.png)
-![ReThinkable poster: (In)Dependency(ies) - ReThinkable Festival, Gorizia and Nova Gorica](04.png)
+![ReThinkable festival poster in pink - ReThinkable Festival, Gorizia and Nova Gorica](02.jpg)
+![ReThinkable poster, 24-26 October 2025, Gorizia and Nova Gorica - ReThinkable Festival, Gorizia and Nova Gorica](03.jpg)
+![ReThinkable poster: (In)Dependency(ies) - ReThinkable Festival, Gorizia and Nova Gorica](04.jpg)
 
 Conceived as a cross-border cultural platform between Italy and Slovenia, the project brings together sustainability, design, music, architecture, food systems and civic life under one coherent visual and conceptual language. My role was to define that language and hold it together.
 
