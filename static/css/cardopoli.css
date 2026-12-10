@@ -749,3 +749,8 @@ html.cp-terminal body.cp-terminal-capable .cp-project-panel .cp-project-sub{font
 
 .cp-mixed .cp-inline-media > .cp-vid { margin-bottom: 0; }
 .cp-mixed .cp-inline-media video { aspect-ratio: auto; }
+
+/* Keep the Terminal title panel clear of the play button on short mobile films. */
+@media (max-width:640px) {
+  html.cp-terminal .cp-project .cp-main > .cp-media:first-child { padding-top: 64px; }
+}

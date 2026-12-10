@@ -236,3 +236,7 @@ Centred a lone video or YouTube player in the project content area, including wh
 Added a per-project option to interleave body videos and photos in source order. Enabled it on the ReThinkable Festival 2025 campaign, retaining its Masonry layout, video poster and existing copy. Other projects retain their current selection. Slideshow exits pause local videos and restore the YouTube poster.
 
 Local Hugo fixture verified that photo, video, photo and YouTube appear in body order and the video poster is retained. Inline JavaScript syntax passed. Production verification follows deployment.
+
+## 10 December 2026 - Published project video audit
+
+Scanned all 66 published work pages. Tested the 10 video projects with live HTML and media in Chromium at 1440px and 390px, in Standard and Terminal mode. Fixed the Terminal title panel intercepting Black Texture Film’s Play button on mobile. All 40 checks passed after the fix: seven local files played in each test configuration, and four YouTube players opened their correct embeds. YouTube returned metadata for all four videos; third-party playback was not watched end to end.
