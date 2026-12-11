@@ -7,7 +7,8 @@
   <a href="?" data-tag="">All</a>
   {{- /* each filter wears a colour from the cardopoli palette, in turn; the chosen one goes black */ -}}
   {{- $pal := slice "#ff6b1a" "#b1b4dc" "#d9adc8" "#c4bad8" "#c99fe6" "#c85028" -}}
-  {{- range $i, $t := . }}{{ $c := index $pal (mod $i (len $pal)) }}<a href="?tag={{ urlize $t }}" data-tag="{{ urlize $t }}">{{ $t }}</a>{{ end }}
+  {{- /* a filter button only shows when at least one published post carries it, so no button leads to an empty grid */ -}}
+  {{- range $i, $t := . }}{{ $c := index $pal (mod $i (len $pal)) }}{{ $n := 0 }}{{ range $pages }}{{ $pt := slice }}{{ range (.Params.tags | default slice) }}{{ $pt = $pt | append (urlize .) }}{{ end }}{{ range (.Params.projects | default slice) }}{{ $pt = $pt | append (urlize .) }}{{ end }}{{ range (.Params.discipline | default slice) }}{{ $pt = $pt | append (urlize .) }}{{ end }}{{ if in $pt (urlize $t) }}{{ $n = add $n 1 }}{{ end }}{{ end }}{{ if $n }}<a href="?tag={{ urlize $t }}" data-tag="{{ urlize $t }}">{{ $t }}</a>{{ end }}{{ end }}
 </nav>
 {{ end }}
 {{ if $pages }}
