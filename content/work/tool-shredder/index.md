@@ -1,14 +1,30 @@
 ---
-title: "Shredder"
-date: 2026-12-03
-draft: true
+draft: false
 home: false
-tags: ["tools"]
-discipline: ["web-design"]
-cover: "cover.jpg"
-link: "https://cardopoli.github.io/tools/shredder.html"
-columns: "1"
-text_layout: "panel"
+feature_on_links: false
+title: Shredder
+cover: cover.jpg
+link: https://cardopoli.github.io/tools/shredder.html
+link_label: ''
+project_media: []
+columns: '1'
+media_in_gallery: false
+text_layout: panel
+date: 2026-12-03
+client: ''
+projects: []
+discipline:
+  - web-design
+tags:
+  - tools
+subtitle: ''
+project: ''
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
 ---
 
 Put type through the machine: photocopy, toner skip, ink bleed, 1-bit dither, glitch slices, torn strips, misregister. Reroll for a new take, export transparent PNGs.
