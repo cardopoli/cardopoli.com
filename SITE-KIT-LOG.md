@@ -254,3 +254,6 @@ Confirmed 10 December: Enrico opened /admin/ in Chrome 150 and the editor loads.
 ## 11 December 2026 - Tools section (drafts)
 
 Seven tool posts as drafts in content/work/tool-*: Processing Studio, Positive Film, 1-bit reduction, Shredder (with the two Photoshop scripts), WordPress MCP Bridge, Writing desk, Music. Tagged `tools`, `home: false` (only under the Tools filter, not in All). Descriptions copied word for word from the tools directory (tools repo assets/js/directory.js): two copies now, so an edit in one place does not reach the other. Screenshots taken from the live tools with Enrico's Lauwd photo as the demo image; the Writing desk shot is cropped so none of his drafts show; Music shows his Dropbox library. New front matter `link` / `link_label` (editor: "Link button") renders an "Open the tool" button under the title, opens in a new tab, announced to screen readers. "tools" added to featured_tags; filter buttons now show only when at least one published post carries them, so Tools stays hidden until a tool post is published. Kit candidate if a second site wants it: the link button and the empty-filter guard.
+
+## 14 Dec 2026 - Tools: PDF tab
+- Tools page synced from hugo-site-kit (new Files › PDF tab: lighter PDFs in the browser, nothing uploaded; see kit docs/pdf.md). "pdf" added to studio.json tabs and to the Sveltia Tools tab list.

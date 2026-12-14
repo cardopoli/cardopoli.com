@@ -169,6 +169,14 @@ table.ref code { background:var(--shade); padding:2px 5px; font-size:10px; }
 .prev-only > .out-head, .prev-only > textarea { display:none !important; }
 .prev-only .prev { margin-top:0; }
 .isbn-btns { display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s4); }
+/* pdf */
+.pdf-drop { border:1px dashed var(--muted); padding:var(--s5) var(--s4); text-align:center; font-size:11px; color:var(--muted); cursor:pointer; margin-bottom:var(--s4); }
+.pdf-drop.over, .pdf-drop:hover { border-color:var(--accent); color:var(--ink); }
+.pdf-drop b { display:block; font-size:13px; color:var(--ink); margin-bottom:4px; font-weight:500; }
+.pdf-list { font-size:11px; line-height:1.7; margin:var(--s4) 0; }
+.pdf-row { display:flex; gap:var(--s3); align-items:center; justify-content:space-between; border-top:1px solid var(--rule); padding:8px 0; flex-wrap:wrap; }
+.pdf-row .nm { overflow-wrap:anywhere; flex:1 1 200px; }
+.pdf-row .st { color:var(--muted); }
 
 /* mobile */
 @media (max-width:760px) {
@@ -393,6 +401,32 @@ table.ref code { background:var(--shade); padding:2px 5px; font-size:10px; }
       </div>
     </section>
 
+    <!-- PDF -->
+    <section class="panel" id="p-pdf">
+      <h2 class="h">PDF</h2>
+      <p class="lede">Makes PDFs lighter for the website or email. It re-saves the photos inside as JPEG at the size you choose, and repacks two-tone artwork (dithered or line images saved as greyscale) as 1-bit without changing a single dot. Text, vectors and images that are already 1-bit stay exactly as they are. Everything happens in this browser: the files are not uploaded anywhere.</p>
+      <div class="pdf-drop" id="pdf-drop" tabindex="0" role="button" aria-label="Choose PDFs">
+        <b>Drop PDFs here</b>or click to choose. Several at once is fine.
+      </div>
+      <input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple hidden>
+      <div class="g2">
+        <div><label class="fl" for="pdf-q">Photos</label>
+          <select id="pdf-q">
+            <option value="1600|0.72">Web · 1600 px long side</option>
+            <option value="2400|0.8" selected>Standard · 2400 px</option>
+            <option value="3500|0.88">High · 3500 px</option>
+            <option value="0|0">Lossless only · two-tone repack, photos untouched</option>
+          </select>
+          <div class="hint">Standard suits screens and home printing. Not for files going to a printer: colour photos become RGB.</div>
+        </div>
+        <div><label class="fl">&nbsp;</label>
+          <button class="cp" type="button" id="pdf-go" disabled>Compress</button>
+          <div class="hint">If a file comes out no smaller, you get the original back.</div>
+        </div>
+      </div>
+      <div class="pdf-list" id="pdf-list"></div>
+    </section>
+
     <!-- ISBN -->
     <section class="panel" id="p-isbn">
       <h2 class="h">ISBN</h2>
@@ -594,9 +628,10 @@ var PALETTE = [
 var TOOLS = [
   ['Embed', [['image','Image'],['layout','Layout'],['audio','Audio'],['playlist','Playlist'],['video','Video'],['gallery','Gallery'],['iframe','iFrame']]],
   ['Make',  [['qr','QR'],['isbn','ISBN'],['colour','Colour'],['css','CSS'],['type','Type']]],
+  ['Files', [['pdf','PDF']]],
   ['Library',[['snippets','Snippets'],['ref','Reference']]]
 ];
-var NO_OUTPUT = { colour:1, type:1, ref:1 };
+var NO_OUTPUT = { colour:1, type:1, ref:1, pdf:1 };
 
 /* ============ PER-SITE SETTINGS ============
    This file is the same on every site. What changes lives in studio.json next to it
@@ -1052,6 +1087,201 @@ function isbnSave(fmt) {
   img.src = URL.createObjectURL(new Blob([res.svg], { type: 'image/svg+xml' }));
 }
 
+/* ============ PDF: lighter PDFs, in the browser ============
+   pdf-lib 1.17.1 (MIT), loaded only when Compress is pressed. Only 8-bit greyscale/RGB photos
+   (JPEG or Flate) are re-saved as JPEG, and two-tone greyscale/RGB images become 1-bit (lossless); JBIG2, CCITT, JPEG 2000, CMYK, indexed and masked images,
+   text and vectors are left as they are. A file that does not get smaller comes back unchanged. */
+var PDF_LIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+var PDF_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
+var pdfFiles = [];
+function pdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise(function (ok, no) {
+    var sc = document.createElement('script'); sc.src = PDF_LIB; sc.integrity = PDF_SRI; sc.crossOrigin = 'anonymous';
+    sc.onload = function () { ok(window.PDFLib); }; sc.onerror = function () { no(new Error('Could not load the PDF library - check the connection.')); };
+    document.head.appendChild(sc);
+  });
+}
+function mb(n) { return n < 1e6 ? Math.round(n / 1e3) + ' KB' : (n / 1e6).toFixed(1) + ' MB'; }
+function pdfWire() {
+  var drop = $('pdf-drop'), input = $('pdf-file');
+  if (!drop) return;
+  drop.onclick = function () { input.click(); };
+  drop.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
+  input.onchange = function () { pdfAdd(input.files); input.value = ''; };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = function () { drop.classList.remove('over'); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove('over'); pdfAdd(e.dataTransfer.files); };
+  $('pdf-go').onclick = pdfRun;
+}
+function pdfAdd(list) {
+  Array.prototype.forEach.call(list, function (f) {
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') pdfFiles.push({ file: f, row: null });
+  });
+  pdfPaint();
+}
+function pdfPaint() {
+  var box = $('pdf-list'); box.innerHTML = '';
+  pdfFiles.forEach(function (it) {
+    var r = document.createElement('div'); r.className = 'pdf-row';
+    r.innerHTML = '<span class="nm"></span><span class="st"></span>';
+    r.querySelector('.nm').textContent = it.file.name + ' · ' + mb(it.file.size);
+    r.querySelector('.st').textContent = it.status || 'ready';
+    if (it.url) {
+      var a = document.createElement('a'); a.className = 'cp'; a.href = it.url; a.download = it.outName; a.textContent = 'Download';
+      r.appendChild(a);
+    }
+    it.row = r; box.appendChild(r);
+  });
+  $('pdf-go').disabled = !pdfFiles.some(function (it) { return !it.url; });
+}
+function pdfSay(it, msg) { it.status = msg; if (it.row) it.row.querySelector('.st').textContent = msg; }
+function pdfRun() {
+  var q = v('pdf-q').split('|'), maxPx = +q[0], qual = +q[1];
+  $('pdf-go').disabled = true;
+  pdfLib().then(function (L) {
+    var todo = pdfFiles.filter(function (it) { return !it.url; });
+    return todo.reduce(function (p, it) { return p.then(function () { return pdfOne(L, it, maxPx, qual); }); }, Promise.resolve());
+  }).catch(function (e) { toast(e.message); }).then(pdfPaint);
+}
+function pdfOne(L, it, maxPx, qual) {
+  pdfSay(it, 'reading…');
+  return it.file.arrayBuffer().then(function (buf) {
+    var orig = new Uint8Array(buf);
+    return L.PDFDocument.load(orig, { updateMetadata: false }).then(function (doc) {
+      var N = L.PDFName.of, imgs = [];
+      doc.context.enumerateIndirectObjects().forEach(function (e) {
+        var o = e[1];
+        if (o instanceof L.PDFRawStream && o.dict.get(N('Subtype')) === N('Image')) imgs.push(e);
+      });
+      var done = 0, changed = 0;
+      var chain = imgs.reduce(function (p, e) {
+        return p.then(function () {
+          pdfSay(it, 'photos ' + (++done) + ' / ' + imgs.length);
+          return pdfImage(L, doc, e[0], e[1], maxPx, qual).then(function (yes) { if (yes) changed++; }, function () {});
+        });
+      }, Promise.resolve());
+      return chain.then(function () {
+        pdfSay(it, 'saving…');
+        return doc.save({ useObjectStreams: true });
+      }).then(function (out) {
+        var smaller = out.length < orig.length * 0.98, bytes = smaller ? out : orig;
+        it.url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        it.outName = smaller ? it.file.name.replace(/\.pdf$/i, '') + '_web.pdf' : it.file.name;
+        it.status = smaller
+          ? mb(orig.length) + ' → ' + mb(out.length) + ' (' + Math.round(100 - out.length / orig.length * 100) + '% lighter, ' + changed + ' of ' + imgs.length + ' images re-saved)'
+          : 'nothing worth shrinking here - original kept';
+      });
+    });
+  }).catch(function (e) {
+    it.status = /encrypt/i.test(e.message) ? 'password-protected - remove the password first' : 'could not read this PDF (' + e.message.slice(0, 60) + ')';
+  });
+}
+/* one image object: decode, shrink, JPEG; replaced only if smaller */
+function pdfImage(L, doc, ref, s, maxPx, qual) {
+  var N = L.PDFName.of, d = s.dict;
+  var num = function (k) { var x = d.get(N(k)); return x && x.asNumber ? x.asNumber() : 0; };
+  var filt = d.get(N('Filter')); if (filt instanceof L.PDFArray) filt = filt.size() === 1 ? filt.get(0) : 'many';
+  var cs = d.get(N('ColorSpace')); if (cs instanceof L.PDFRef) cs = doc.context.lookup(cs);
+  var ch = 0;
+  if (cs === N('DeviceGray')) ch = 1; else if (cs === N('DeviceRGB')) ch = 3;
+  else if (cs instanceof L.PDFArray && cs.get(0) === N('ICCBased')) {
+    var icc = doc.context.lookup(cs.get(1)); var n = icc && icc.dict && icc.dict.get(N('N')); ch = n ? n.asNumber() : 0;
+    if (ch !== 1 && ch !== 3) ch = 0;
+  }
+  var W = num('Width'), H = num('Height');
+  if (!ch || num('BitsPerComponent') !== 8 || d.get(N('ImageMask')) || d.get(N('Mask')) || d.get(N('Decode')) || !W || !H) return Promise.resolve(false);
+  if (Math.max(W, H) * Math.min(W, H) < 40000) return Promise.resolve(false);   // tiny: not worth it
+  var bitmap;
+  if (filt === N('DCTDecode') && !maxPx) return Promise.resolve(false);
+  if (filt === N('DCTDecode')) bitmap = createImageBitmap(new Blob([s.contents], { type: 'image/jpeg' }));
+  else if (filt === N('FlateDecode')) {
+    var raw = L.decodePDFRawStream(s).decode();
+    var dp = d.get(N('DecodeParms')); if (dp instanceof L.PDFArray) dp = dp.get(0);
+    var pred = dp && dp.get && dp.get(N('Predictor')) ? dp.get(N('Predictor')).asNumber() : 1;
+    if (pred >= 10) raw = pngUnfilter(raw, W, H, ch); else if (pred !== 1) return Promise.resolve(false);
+    if (!raw || raw.length < W * H * ch) return Promise.resolve(false);
+    var two = pdfTwoTone(raw, W, H, ch);
+    if (two) return pdfOneBit(L, doc, ref, d, two, W, H, s.contents.length);
+    if (!maxPx) return Promise.resolve(false);
+    var px = new Uint8ClampedArray(W * H * 4);
+    for (var i = 0, j = 0; i < W * H; i++, j += ch) {
+      px[i*4] = raw[j]; px[i*4+1] = raw[j + (ch === 3 ? 1 : 0)]; px[i*4+2] = raw[j + (ch === 3 ? 2 : 0)]; px[i*4+3] = 255;
+    }
+    bitmap = createImageBitmap(new ImageData(px, W, H));
+  } else return Promise.resolve(false);
+  return bitmap.then(function (bm) {
+    var k = Math.min(1, maxPx / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = 'high'; cx.drawImage(bm, 0, 0, w, h);
+    return new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', qual); });
+  }).then(function (blob) { return blob.arrayBuffer(); }).then(function (ab) {
+    var jpg = new Uint8Array(ab);
+    if (jpg.length >= s.contents.length * 0.95) return false;
+    var nd = d.clone(doc.context);
+    ['DecodeParms', 'Length', 'DL'].forEach(function (k) { nd.delete(N(k)); });
+    var dims = jpgSize(jpg);
+    nd.set(N('Filter'), N('DCTDecode')); nd.set(N('ColorSpace'), N('DeviceRGB')); nd.set(N('BitsPerComponent'), L.PDFNumber.of(8));
+    nd.set(N('Width'), L.PDFNumber.of(dims[0])); nd.set(N('Height'), L.PDFNumber.of(dims[1]));
+    doc.context.assign(ref, L.PDFRawStream.of(nd, jpg));
+    return true;
+  });
+}
+/* scans, drawings and 1-bit artwork saved as greyscale or RGB: only two tones in the whole image.
+   Repacked as 1 bit per pixel, losslessly: every dot stays where it was. */
+function pdfTwoTone(raw, W, H, ch) {
+  var a = raw[0], b = -1, n = W * H;
+  for (var i = 0; i < n; i++) {
+    var j = i * ch, g = raw[j];
+    if (ch === 3 && (raw[j+1] !== g || raw[j+2] !== g)) return null;
+    if (g === a) continue;
+    if (b < 0) b = g; else if (g !== b) return null;
+  }
+  if (b < 0) b = a;
+  var lo = Math.min(a, b), hi = Math.max(a, b), row = (W + 7) >> 3, bits = new Uint8Array(row * H);
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (raw[(y * W + x) * ch] === hi) bits[y * row + (x >> 3)] |= 128 >> (x & 7);
+  return { bits: bits, lo: lo, hi: hi };
+}
+function pdfOneBit(L, doc, ref, d, two, W, H, oldLen) {
+  var N = L.PDFName.of;
+  var zip = new Response(new Blob([two.bits]).stream().pipeThrough(new CompressionStream('deflate')));
+  return zip.arrayBuffer().then(function (ab) {
+    var z = new Uint8Array(ab);
+    if (z.length >= oldLen * 0.95) return false;
+    var nd = d.clone(doc.context);
+    ['DecodeParms', 'Length', 'DL'].forEach(function (k) { nd.delete(N(k)); });
+    nd.set(N('Filter'), N('FlateDecode')); nd.set(N('BitsPerComponent'), L.PDFNumber.of(1));
+    if (two.lo === 0 && two.hi === 255) nd.set(N('ColorSpace'), N('DeviceGray'));
+    else nd.set(N('ColorSpace'), doc.context.obj([N('Indexed'), N('DeviceGray'), 1, L.PDFHexString.of(('0' + two.lo.toString(16)).slice(-2) + ('0' + two.hi.toString(16)).slice(-2))]));
+    doc.context.assign(ref, L.PDFRawStream.of(nd, z));
+    return true;
+  });
+}
+function jpgSize(b) {   // width/height from the JPEG's own header
+  for (var i = 2; i < b.length - 8;) {
+    if (b[i] !== 0xFF) { i++; continue; }
+    var m = b[i+1], len = (b[i+2] << 8) | b[i+3];
+    if (m >= 0xC0 && m <= 0xC3) return [(b[i+7] << 8) | b[i+8], (b[i+5] << 8) | b[i+6]];
+    i += 2 + len;
+  }
+  return [0, 0];
+}
+function pngUnfilter(src, W, H, ch) {
+  var row = W * ch, out = new Uint8Array(row * H), prev = new Uint8Array(row);
+  for (var y = 0, p = 0; y < H; y++) {
+    var t = src[p++], cur = out.subarray(y * row, (y + 1) * row);
+    if (p + row > src.length) return null;
+    for (var x = 0; x < row; x++) {
+      var a = x >= ch ? cur[x - ch] : 0, b = prev[x], c = x >= ch ? prev[x - ch] : 0, r = src[p++], pr;
+      if (t === 0) pr = 0; else if (t === 1) pr = a; else if (t === 2) pr = b; else if (t === 3) pr = (a + b) >> 1;
+      else { var pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      cur[x] = (r + pr) & 255;
+    }
+    prev = cur;
+  }
+  return out;
+}
+
 BUILD.css = function (o) {
   var el = v('cs-el');
   $('cs-custom-row').hidden = el !== 'custom';
@@ -1188,7 +1418,7 @@ function boot(cfg) {
   applySettings(cfg);
   var tabs = allTabs(), saved = store('tool');
   current = tabs.indexOf(saved) >= 0 ? saved : tabs[0];
-  buildRail(); initPalette(); paintCards(); paintRecent(); paintColour(); paintType(); go(current);
+  buildRail(); initPalette(); paintCards(); paintRecent(); paintColour(); paintType(); pdfWire(); go(current);
 }
 fetch('studio.json', { cache: 'no-cache' })
   .then(function (r) { return r.ok ? r.json() : null; })

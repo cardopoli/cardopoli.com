@@ -331,6 +331,7 @@ collections:
               - { label: "iFrame", value: iframe }
               - { label: "QR codes", value: qr }
               - { label: "ISBN barcodes", value: isbn }
+              - { label: "PDF (lighter PDFs)", value: pdf }
               - { label: "Colour", value: colour }
               - { label: "CSS", value: css }
               - { label: "Type", value: type }
