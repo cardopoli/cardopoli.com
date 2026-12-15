@@ -41,7 +41,7 @@ async function sources(env,h){
     const p=(await read(env,folder(h)+'portfolio-picks.json',{jobs:{}})).data;
     if(!obj(p.jobs))throw Error('Invalid portfolio picks');
     for(const [k,v] of Object.entries(p.jobs)){
-      if(!k.startsWith(ROOT)||!obj(v)||!['new','add','skip'].includes(v.choice))continue;
+      if(!k.startsWith('/')||k.length>2000||/[\x00-\x1f\\]/.test(k)||k.split('/').slice(1).some(s=>!s||s==='.'||s==='..')||!obj(v)||!['new','add','skip'].includes(v.choice))continue;
       const frames=Array.isArray(v.frames)?[...new Set(v.frames.filter(x=>typeof x==='string'&&x.startsWith(k+'/')&&!x.split('/').includes('..')))]:[];
       out.push(await source('portfolio',k,k.split('/').pop(),{choice:v.choice,site:String(v.site||''),frames}));
     }

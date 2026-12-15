@@ -26,7 +26,7 @@ const ON_SITE = [
 const PRIVATE = /maya|rosamond|sunflower|wellbeing|eagles|airbnb|bookings models|e-com tests|export for video|^matt$|^ben$|^noah$|^max_|^javier$|^chloe_|greeners/i;
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const safe = p => typeof p === 'string' && p.startsWith(ROOT + '/') && !p.split('/').some(s => s === '..');
+const safe = p => typeof p === 'string' && p.startsWith('/') && p.length <= 2000 && !/[\x00-\x1f\\]/.test(p) && !p.split('/').slice(1).some(s => !s || s === '.' || s === '..');
 const asciiArg = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
 export async function sheet(request, env, url) {
@@ -81,10 +81,15 @@ export async function sheet(request, env, url) {
     <h2><span>${esc(j.name)} <small>${esc(j.year)}</small></span>${j.site ? `<a class="sh-on" href="/work/${esc(j.site)}/" target="_blank" rel="noopener">On the site ↗</a>` : '<span class="sh-new">Not on the site</span>'}</h2>
     <ul class="sh-frames"><li class="sh-wait">Loading frames…</li></ul>
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
-  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Every job in Dropbox › COMMISSIONS, newest first, ${jobs.length} folders. Up to ${SAMPLE} frames each, spread across the folder.
+  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). Up to ${SAMPLE} frames each, spread across the folder.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
   <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/studio/tasks?site=cardopoli.com">Tasker</a>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
+  <section id="sh-browser" aria-label="All Dropbox" style="margin:20px 0 35px">
+  <h2>All Dropbox</h2><p>Open a folder, mark individual photographs, choose a Tasker action and save picks. The commissions overview remains below.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="sh-root" type="button">Dropbox root</button><button id="sh-up" type="button">Up</button><input id="sh-search" type="search" placeholder="Search Dropbox" aria-label="Search Dropbox"><button id="sh-search-go" type="button">Search</button><button id="sh-browse-folder" type="button">Show folder</button></div>
+  <p id="sh-crumb" style="overflow-wrap:anywhere"></p><p id="sh-browse-msg" role="status"></p><div id="sh-folders" style="display:flex;gap:8px;flex-wrap:wrap"></div><div id="sh-current-job"></div><button id="sh-more" type="button" hidden>Load more</button></section>
+  <h2>Commissions overview</h2>
   ${jobs.filter(j => !j.priv).map(card).join('')}
   <details class="sh-priv"><summary>Possibly private or not portfolio material (${jobs.filter(j => j.priv).length})</summary>${jobs.filter(j => j.priv).map(card).join('')}</details>`;
   const head = `<style>
@@ -111,13 +116,60 @@ const load=async sec=>{const ul=sec.querySelector('.sh-frames');const r=await (a
    +(r.total>r.frames.length?'<li class="sh-wait">+'+(r.total-r.frames.length)+' more in Dropbox</li>':'')};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);load(e.target)}}),{rootMargin:'600px'});
 document.querySelectorAll('.sh-job').forEach(s=>{mark(s);io.observe(s)});
-document.addEventListener('click',e=>{const b=e.target.closest('.sh-acts button');if(b){const s=b.closest('.sh-job'),j=P[s.dataset.path]=P[s.dataset.path]||{};j.choice=j.choice===b.dataset.v?'':b.dataset.v;j.site=s.dataset.site||undefined;mark(s);msg('Not saved yet');return}
+document.addEventListener('click',e=>{const b=e.target.closest('.sh-acts button');if(b){const s=b.closest('.sh-job'),j=P[s.dataset.path]=P[s.dataset.path]||{};j.choice=j.choice===b.dataset.v?'':b.dataset.v;j.site=s.dataset.site||undefined;document.querySelectorAll('.sh-job').forEach(other=>{if(other.dataset.path===s.dataset.path){mark(other);other.querySelectorAll('li[data-p]').forEach(li=>li.classList.toggle('on',(j.frames||[]).includes(li.dataset.p)));}});msg('Not saved yet');return}
   const li=e.target.closest('.sh-frames li[data-p]');if(li){const s=li.closest('.sh-job'),j=P[s.dataset.path]=P[s.dataset.path]||{};j.frames=j.frames||[];const p=li.dataset.p,i=j.frames.indexOf(p);
-    if(i<0)j.frames.push(p);else j.frames.splice(i,1);li.classList.toggle('on',i<0);if(!j.choice&&j.frames.length)j.choice=s.dataset.site?'add':'new';mark(s);msg('Not saved yet')}});
+    if(i<0)j.frames.push(p);else j.frames.splice(i,1);li.classList.toggle('on',i<0);if(!j.choice&&j.frames.length)j.choice=s.dataset.site?'add':'new';document.querySelectorAll('.sh-job').forEach(other=>{if(other.dataset.path===s.dataset.path){mark(other);other.querySelectorAll('li[data-p]').forEach(li=>li.classList.toggle('on',(j.frames||[]).includes(li.dataset.p)));}});msg('Not saved yet')}});
 document.addEventListener('dblclick',e=>{const li=e.target.closest('.sh-frames li[data-p]');if(li)window.open('?do=t&s=big&p='+enc(li.dataset.p),'_blank')});
 document.getElementById('sh-hide').onchange=e=>document.body.classList.toggle('sh-hide',e.target.checked);
 document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?(r.taskSync?'Saved to Dropbox / Tasker':'Saved to Dropbox; Tasker sync needed'):'Not saved: '+r.error)};
 addEventListener('beforeunload',e=>{if(document.getElementById('sh-msg').textContent==='Not saved yet'){e.preventDefault();e.returnValue=''}});
-})();</script>`;
+
+const el=id=>document.getElementById(id), bmsg=t=>el('sh-browse-msg').textContent=t;
+const api='/admin/dropbox-picker-api';
+let current='',query='',cursor=null,rows=[],generation=0;
+const parent=p=>p.slice(0,p.lastIndexOf('/'));
+function make(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
+function btn(text,fn){const b=make('button',text);b.type='button';b.onclick=fn;return b;}
+function renderBrowser(){
+  const folders=el('sh-folders'), jobs=el('sh-current-job');folders.replaceChildren();jobs.replaceChildren();
+  el('sh-crumb').textContent='Dropbox'+current+(query?' / Search: '+query:'');
+  el('sh-up').disabled=!current;el('sh-more').hidden=!cursor;
+  const groups=new Map();
+  for(const e of rows){
+    if(e.folder){folders.append(btn(e.name,()=>browse(e.path)));continue;}
+    if(!e.image||!/\\.(jpe?g|png|gif|webp|avif)$/i.test(e.name))continue;
+    const key=parent(e.path);if(!key)continue;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(e);
+  }
+  // Root files are intentionally not a portfolio job; open their Dropbox folder first.
+  if(current&&!query&&!groups.has(current))groups.set(current,[]);
+  for(const [key,images] of groups){
+    const sec=make('section');sec.className='sh-job';sec.dataset.path=key;
+    const existing=[...document.querySelectorAll('.sh-job')].find(s=>s.dataset.path===key&&s.dataset.site);
+    sec.dataset.site=P[key]?.site||existing?.dataset.site||'';
+    sec.append(make('h2',key));
+    const ul=make('ul');ul.className='sh-frames';
+    for(const e of images){const li=make('li');li.dataset.p=e.path;li.classList.toggle('on',(P[key]?.frames||[]).includes(e.path));const img=make('img');img.loading='lazy';img.alt=e.name;img.title=e.name;img.src=api+'?'+new URLSearchParams({do:'thumb',p:e.path});li.append(img);ul.append(li);}
+    sec.append(ul);
+    const actions=make('p');actions.className='sh-acts';
+    for(const [value,label] of [['new','New post'],...(sec.dataset.site?[['add','Add frames']]:[]),['skip','Skip']]){const b=make('button',label);b.type='button';b.dataset.v=value;actions.append(b);}
+    const n=make('span');n.className='sh-n';actions.append(n);sec.append(actions);jobs.append(sec);mark(sec);
+  }
+}
+async function browse(p='',q='',append=false){
+  const n=++generation;if(!append){current=p;query=q;cursor=null;rows=[];}
+  bmsg(query?'Searching Dropbox…':'Loading Dropbox…');
+  try{const params=new URLSearchParams({do:query?'search':'list',p:current});if(query)params.set('q',query);if(append&&cursor)params.set('cursor',cursor);
+    const res=await fetch(api+'?'+params,{credentials:'same-origin',cache:'no-store'});const data=await res.json();if(!res.ok)throw Error(data.error||'Dropbox request failed');if(n!==generation)return;
+    const seen=new Set(rows.map(e=>e.path));for(const e of data.entries||[])if(!seen.has(e.path)){rows.push(e);seen.add(e.path);}cursor=data.cursor||null;renderBrowser();bmsg(rows.length+' files and folders loaded.');
+  }catch(e){if(n===generation)bmsg(e.message);}
+}
+el('sh-root').onclick=()=>browse('');el('sh-up').onclick=()=>browse(parent(current));el('sh-browse-folder').onclick=()=>browse(current);
+el('sh-search-go').onclick=()=>{const q=el('sh-search').value.trim();q?browse('',q):browse(current);};
+el('sh-search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('sh-search-go').click();}};
+el('sh-more').onclick=()=>browse(current,query,true);
+browse('');
+\n})();</script>`;
   return page('Contact sheet', body + script, head);
 }
