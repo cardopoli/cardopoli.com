@@ -9,9 +9,15 @@ title: CORK MIDSUMMER FESTIVAL 2026
 cover: 01.jpg
 link: ''
 link_label: ''
-project_media: []
-columns: carousel
-media_in_gallery: false
+project_media:
+  - file: https://www.dropbox.com/scl/fi/9kgjdfs7e9p1buqymevgm/case-cork-bb12.mp4?rlkey=m5q55j6a2q4e15zzxxoq6xlcw&dl=1
+    url: ''
+    title: ''
+  - file: https://www.dropbox.com/scl/fi/88krq5h2xppu9l6b1eri5/case-cork-bb48.mp4?rlkey=1gimhini24ux3yf2c2vtm3j8c&dl=1
+    url: ''
+    title: ''
+columns: masonry
+media_in_gallery: true
 text_layout: panel
 date: 2026-04-13T16:28:00
 client: 3b1
@@ -44,7 +50,7 @@ outputs:
 tumblr_id: '813793670702743553'
 ---
 
-![](https://www.dropbox.com/scl/fi/9kgjdfs7e9p1buqymevgm/case-cork-bb12.mp4?rlkey=m5q55j6a2q4e15zzxxoq6xlcw&dl=1)![Blurred silhouettes against orange light - Cork Midsummer Festival 2026 campaign](01.jpg)
+![Blurred silhouettes against orange light - Cork Midsummer Festival 2026 campaign](01.jpg)
 
 ![A figure's shadow on an orange wall - Cork Midsummer Festival 2026 campaign](02.jpg)
 
