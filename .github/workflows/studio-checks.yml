@@ -1,0 +1,20 @@
+name: Studio checks
+on:
+  push:
+    branches: [studio-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check module syntax
+        run: |
+          for f in static/js/studio-*.mjs src/studio-preview-*.mjs; do node --check "$f"; done
+      - name: Studio unit tests
+        run: node --test tests/studio-*.test.mjs

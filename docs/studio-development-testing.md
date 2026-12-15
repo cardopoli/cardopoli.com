@@ -25,3 +25,7 @@ Run `node tests/studio-terminal.test.mjs`. Compare Studio Terminal against the p
 ## Sandbox management
 
 Open Clients, Media, Tasker, Design and Settings in the workspace. Use fictional names only. Create a client/project, archive/restore it, select test filenames and create a test task, review/approve/complete it, save colours and export records. Reload to verify persistence. Local storage is isolated from production; this does not validate live Dropbox or client integration. Run `node --test tests/studio-sandbox.test.mjs`.
+
+## Local demo and CI
+
+Use `/admin/editor/?demo=1` on localhost or an isolated preview. Demo saves text and external media references in local storage only; local binary previews and recovery are supported, but binary saves require authenticated branch mode. Use fictional media only. Legacy Markdown-to-card conversion disabled until build-media compatibility is proven. Test recovery by adding a small non-sensitive local JPEG, reloading, selecting the same draft and clicking Recover. CI runs syntax checks and all Studio tests on branch pushes. No deployment job.

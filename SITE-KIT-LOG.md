@@ -361,3 +361,7 @@ Fixed preview allowlist blocking the editor settings script. Hardened legacy ima
 ## Studio round 5 - functional management sandbox
 
 Replaced empty management panels with local-only fictional client/project, media selection, task approval, design and export workflows. State transitions validated; reversible archive and immutable reducer. No production services or records accessed. This is a test harness, not live management integration. Regression fixtures authored; execution pending.
+
+## 15 December 2026 - Studio round 6: local demo, file recovery and CI
+
+Added no-credential demo mode, IndexedDB recovery of unsaved local uploads, confirmed-commit refresh error handling and branch-only CI. Disabled legacy conversion pending build media compatibility. Demo is local only; actual client and Dropbox service integration remains outstanding. Tests authored, workflow results not yet verified. Production main untouched.
