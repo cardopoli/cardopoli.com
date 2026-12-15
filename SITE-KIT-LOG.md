@@ -365,3 +365,7 @@ Replaced empty management panels with local-only fictional client/project, media
 ## 15 December 2026 - Studio round 6: local demo, file recovery and CI
 
 Added no-credential demo mode, IndexedDB recovery of unsaved local uploads, confirmed-commit refresh error handling and branch-only CI. Disabled legacy conversion pending build media compatibility. Demo is local only; actual client and Dropbox service integration remains outstanding. Tests authored, workflow results not yet verified. Production main untouched.
+
+## 15 December 2026 - Studio round 7: interaction and visual refinement
+
+Shared interaction layer with responsive canvas/inspector, sticky action bar, save status, native command dialog, keyboard shortcuts, restrained transitions and reduced-motion support. Retained exact orange VT323 terminal stylesheet, no production writes. Source structure checks passed; CI and browser acceptance pending.

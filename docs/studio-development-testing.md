@@ -29,3 +29,7 @@ Open Clients, Media, Tasker, Design and Settings in the workspace. Use fictional
 ## Local demo and CI
 
 Use `/admin/editor/?demo=1` on localhost or an isolated preview. Demo saves text and external media references in local storage only; local binary previews and recovery are supported, but binary saves require authenticated branch mode. Use fictional media only. Legacy Markdown-to-card conversion disabled until build-media compatibility is proven. Test recovery by adding a small non-sensitive local JPEG, reloading, selecting the same draft and clicking Recover. CI runs syntax checks and all Studio tests on branch pushes. No deployment job.
+
+## Interaction refinement
+
+Test the split canvas / inspector at 1440px, 900px and 390px. Command/Ctrl+K opens Quick actions; Escape closes; Enter executes first matching action. Command/Ctrl+S saves only when editing; native text undo remains available in inputs. Check dirty status, transitions, navigation history, reduced-motion preference, and orange/black Terminal contrast. Actual browser acceptance pending.
