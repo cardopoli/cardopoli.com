@@ -37,3 +37,7 @@ Test the split canvas / inspector at 1440px, 900px and 390px. Command/Ctrl+K ope
 ## Visual text editor
 
 Open a demo post. Visual mode is default for supported paragraph blocks. Edit text directly, select words and apply bold or italic, toggle a heading, press Enter to add a block. Switch to Markdown source and verify protected images, shortcodes, HTML and unsupported blocks survive unchanged. Undo/redo and recovery must refresh visual mode. This intentionally conservative visual editor does not yet provide arbitrary rich HTML, visual tables or fully mixed-media document editing. Browser acceptance required.
+
+## Functional Terminal signal
+
+Borrowed the public terminal-mode.js wave and Links studio-index.js radial pulsation. Ready/error are static; unsaved edits produce slow motion; loading/saving accelerate only during actual activity. Text labels remain visible in Clean mode. Test pause/play, reduced motion, hidden-tab suspension, narrow screens and no false progress claims. Browser acceptance pending.

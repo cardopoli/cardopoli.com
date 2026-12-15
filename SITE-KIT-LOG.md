@@ -373,3 +373,7 @@ Shared interaction layer with responsive canvas/inspector, sticky action bar, sa
 ## 15 December 2026 - Studio round 8: visual text editing
 
 Verified previous round GitHub Actions test check successful. Added native visual text blocks with inline bold/italic, headings, paragraph insertion, Markdown source switch and protected unsupported source blocks. Preserves untouched Markdown bytes; no production content changes. Added regression fixture; new CI and browser acceptance pending. Live integration and exact Hugo preview remain open.
+
+## Studio round 9 - functional Terminal motion
+
+Reused public orange wave and radial pulse equations and phosphor styling in shared activity indicator. Actual editor status controls speed/amplitude; ready/error static, no invented progress. Clean mode uses quiet text/dot. Pause, reduced-motion, visibility and offscreen guards. Added signal fixture. No public site changes. CI/browser verification pending.

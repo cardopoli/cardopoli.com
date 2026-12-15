@@ -1,6 +1,7 @@
+import {mountSignal} from './studio-signal.mjs';
 import {animateEntry,commandMenu} from './studio-interaction.mjs';
 import {sandbox} from './studio-sandbox.mjs';
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);const signal=mountSignal($('studio-signal'));
 const sections=[['Overview','Website and development status'],['Posts','Visual catalogue and mixed-media editor'],['Media','Dropbox browsing and contact sheet'],['Clients','Client profiles, projects and deliverables'],['Tasker','Requests, review and completion'],['Design','Layouts, typography and colours'],['Settings','Connections and environment']];
 let active='Overview';function node(tag,text){const x=document.createElement(tag);if(text)x.textContent=text;return x;}
 function btn(label,fn){const b=node('button',label);b.onclick=fn;return b;}

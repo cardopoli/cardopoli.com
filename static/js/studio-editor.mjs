@@ -1,3 +1,4 @@
+import {mountSignal} from './studio-signal.mjs';
 import {mountVisual} from './studio-visual.mjs';
 import {animateEntry,commandMenu,isTyping} from './studio-interaction.mjs';
 import {loadPostCatalog,coverPath} from './post-catalog.mjs';
@@ -10,8 +11,9 @@ const demoMode=new URLSearchParams(location.search).get('demo')==='1';
 const demo=demoMode?openDemo(localStorage):null;
 const $=id=>document.getElementById(id),repo=window.POSTS.repo,base='/repos/'+repo,branch='studio-development';
 let loadGeneration=0,token='',catalogue=[],original=null,slug='',blobSha='',items=[],uploads=new Map(),cover='',dirty=false,converted=false,mediaDirty=false,saving=false,isNew=false,initial={},dbPath='',dbQuery='',dbCursor=null,dbGeneration=0;
-const text=(id,s)=>$(id).textContent=s,notice=s=>{text('status',s);$('status').dataset.busy=String(/^(Loading|Opening|Saving)/.test(s));syncSaveState();};
-function syncSaveState(){const n=$('save-state');n.dataset.dirty=String(dirty);n.textContent=saving?'Saving…':dirty?'Unsaved changes':'No unsaved changes';}
+const signal=mountSignal($('studio-signal'));signal.set('loading');
+const text=(id,s)=>$(id).textContent=s,notice=s=>{text('status',s);$('status').dataset.busy=String(/^(Loading|Opening|Saving)/.test(s));syncSaveState();if(/^(Loading|Opening)/.test(s))signal.set('loading');else if(/failed|unavailable|error|not confirmed|changed elsewhere/i.test(s))signal.set('error');};
+function syncSaveState(){const n=$('save-state');n.dataset.dirty=String(dirty);n.textContent=saving?'Saving…':dirty?'Unsaved changes':'No unsaved changes';signal.set(saving?'saving':dirty?'editing':'ready');}
 function el(tag,value){const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;}
 function button(label,fn){const e=el('button',label);e.type='button';e.onclick=fn;return e;}
 const visual=mountVisual({source:$('body'),host:$('visual-body'),toggle:$('visual-toggle'),status:$('visual-status'),toolbar:document.querySelector('.formatting'),onChange:()=>{mark();drawLegacy();}});
