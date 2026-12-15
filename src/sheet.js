@@ -55,7 +55,7 @@ export async function sheet(request, env, url) {
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=6"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
+    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=7"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
   }
   // a sample of frames from one job
   if (d === 'job') {

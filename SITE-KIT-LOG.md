@@ -301,3 +301,7 @@ Added metadata fields for new posts: client, categories, disciplines, tags, date
 ## 15 December 2026 - Searchable existing-post destination
 
 Replaced manually typed slug with searchable current GitHub catalogue, using the existing Posts settings and Sveltia sign-in. Includes unpublished drafts, title, client, categories, tags and approximate photo count. Published local cover previews where available; draft/unavailable covers use placeholders. Requires selection of an actual catalogue entry before submission; title follows selected post and cover choice is disabled for additions. No new credentials, repository writes from browser, content edits or task migrations. Static source review only; authenticated selector and add-to-existing workflow still need live verification.
+
+## 15 December 2026 - Intent-led request labels
+
+Project builder primary action and confirmation now distinguish requesting a new post from requesting additions to an existing post. Tasker is explained as the review mechanism, not the action itself. Existing submission and approval semantics unchanged. Static source review; deployment and live acceptance pending.
