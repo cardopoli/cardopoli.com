@@ -25,6 +25,7 @@ import { notes, notePage } from './notes.js';
 import { taskPage } from './tasker.js';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
+import { dropboxPicker } from './dropbox-picker.js';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -163,6 +164,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === '/admin/dropbox-picker-api') return await dropboxPicker(request, env, url);
       if (url.pathname === '/inbox') return await inbox(request, env);
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate

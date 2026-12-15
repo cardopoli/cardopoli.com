@@ -257,3 +257,7 @@ Seven tool posts as drafts in content/work/tool-*: Processing Studio, Positive F
 
 ## 14 Dec 2026 - Tools: PDF tab
 - Tools page synced from hugo-site-kit (new Files › PDF tab: lighter PDFs in the browser, nothing uploaded; see kit docs/pdf.md). "pdf" added to studio.json tabs and to the Sveltia Tools tab list.
+
+## 15 December 2026 - Dropbox media picker pilot
+
+Added an owner-only read-only Dropbox browser linked from the existing admin owner navigation. Uses existing inbox authentication without modifying credentials, public Dropbox routes, Sveltia version/config, Tasker, notes, picks, client routes or build scripts. Browses website Photos and commission media, previews images, downloads explicitly selected supported files within the existing 25 MB CMS upload limit. TIFFs excluded. Normal Sveltia upload remains the insertion path; no automatic publication, share creation or durable streaming references in this pilot. Added mocked tests for ownership, path restrictions, types, download revision and listing. Tests supplied but not executed in connector environment; deployment and authenticated browser acceptance pending. No changes to Branded Trash or other posts. Wider Site Kit rollout deferred.
