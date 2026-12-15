@@ -1,0 +1,19 @@
+# Studio development - owner acceptance guide
+
+Branch studio-development. Never merge until owner approval. No deployment of this branch to the production Worker. Use a local Hugo server or a separate authenticated preview Worker with separate storage and secrets. Existing /studio and /admin/manage routes are production-capable legacy tools; do not use them on a preview bound to production data. Workspace intentionally does not link those mutation interfaces. Existing Dropbox read-only picker requires owner authentication and is optional for local testing.
+
+## Run
+
+Clone private repo, checkout studio-development, npm ci, npm run dev. Open localhost:1313/admin/workspace/. GitHub authentication on localhost requires an approved OAuth callback; without it use source tests and UI shell only. Do not copy tokens or secrets into source. Run node tests/studio-editor.test.mjs and node tests/studio-branch.test.mjs. Run npm run build with approved test media only. Never deploy using the production wrangler config from this branch.
+
+## Manual acceptance
+
+1. Desktop 1440px, mobile 390px, keyboard-only Tab/Enter/Escape; check no clipping, focus visible, headings and labels. Toggle Clean/Terminal and reload. Check all sections.
+2. Sign in in an isolated approved environment. Search and filter Posts; open existing post, compare title, credits, body and image order. Save a harmless test draft, verify commit is on studio-development, not main. Test conflict from two tabs. Test preview controls and unsaved warning.
+3. Add JPEG, GIF, MP4, MP3, PDF, Dropbox public video link; check playback, ordering, cover and preservation of original media. Verify no TIFF. Check link errors. Upload limit 10 MB. Test Dropbox import only with chosen non-sensitive test media.
+4. Test client, contact sheet and Tasker write actions only after fixture storage exists. Verify no production records changed. These modules are not yet implemented in the new workspace.
+5. Verify main commit unchanged; compare public pages with baseline. Check build and regression tests. Do not mark checkboxes as passed without actual verification.
+
+## Pending gates
+
+Rich text, automatic migration-free unified legacy ordering, recovery, actual site preview, isolated client/Tasker/contact sheet fixture workflows, global design, settings, browser and accessibility tests, deployment isolation. No claim of release readiness. The current workspace is a first development integration, not a finished replacement.

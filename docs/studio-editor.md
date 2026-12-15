@@ -9,3 +9,7 @@ Renderer: shared exact-host Dropbox URL normalisation for photo/video/media card
 ## Visual refinement
 
 Clean theme uses existing local Inter Tight and IBM Plex Mono fonts, Posts lavender accent, white background and restrained controls. Terminal theme is dark green, monospace, saved locally per browser. Both use the same editing functions. Thumbnail catalogue with explicit All/Published/Drafts filter and grid/list. Published local cover previews are best effort; missing/draft images have placeholders. Existing simple Markdown images shown without migration; enlarged media cards and desktop/mobile composition dialog include recognised legacy images. Preview is approximate, not Hugo-rendered; complex shortcodes remain source text. No save or media pipeline changes. Browser testing pending.
+
+## Isolated development
+
+Owner authorised branch-only development. See docs/studio-development-testing.md. Workspace shell and branch-only post save implemented; live client and Tasker writes intentionally not connected.
