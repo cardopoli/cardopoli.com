@@ -337,3 +337,7 @@ Owner requested clean editor aesthetic, previews and optional terminal style. Ad
 ## 15 December 2026 - Isolated Studio development workspace
 
 Owner authorised branch-only iteration. Added unified navigation and persistent theme, isolated post catalogue/save target, and owner acceptance guide. Production client and Tasker writes are not integrated; do not deploy with production bindings. Source checks added, execution and browser acceptance pending. No changes to main or other sites.
+
+## 15 December 2026 - Studio development: terminal identity
+
+Owner corrected the terminal colour scheme. Reused exact public Cardopoli orange/black palette, VT323 font and phosphor glow in a shared Studio terminal stylesheet loaded by workspace and editor. Removed green palettes. Glow restricted to headings; photographs retain original colours. Source parity checks passed in connector execution; Node fixture and browser visual acceptance remain pending. Main and other sites untouched.

@@ -1,0 +1,29 @@
+/* Cardopoli terminal palette, extracted from the public cardopoli.css terminal rules.
+   Shared by Studio workspace and editor; no public layout selectors or image filters. */
+@font-face{font-family:VT323;src:url('/fonts/VT323-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+:root[data-theme=terminal]{
+  --cp-paper:#090909;
+  --cp-ink:#ff6b1a;
+  --cp-dim:#df985f;
+  --cp-soft:#22140d;
+  --cp-accent:#ff6b1a;
+  --cp-font:VT323,'Courier New',monospace;
+  --cp-mono:VT323,'Courier New',monospace;
+  --cp-phosphor:0 0 1px #ff9b43,0 0 3px rgba(255,107,26,.95),0 0 8px rgba(255,128,20,.65),0 0 16px rgba(255,157,30,.32),0 0 26px rgba(255,176,0,.14);
+  --bg:var(--cp-paper);--paper:var(--cp-soft);--ink:var(--cp-ink);--muted:var(--cp-dim);
+  --line:#59301b;--accent:var(--cp-accent);--accent-ink:var(--cp-paper);--tile:var(--cp-soft);
+  --focus:var(--cp-ink);--font:var(--cp-font);--mono:var(--cp-mono);--radius:0px;color-scheme:dark;
+}
+:root[data-theme=terminal] body{font:400 20px/1.35 var(--font);background:var(--bg)}
+:root[data-theme=terminal] :is(header strong,.section-head h1,.section-head h2,main>h1,nav button[aria-current=page]){font-weight:400;text-shadow:var(--cp-phosphor)}
+:root[data-theme=terminal] :is(header strong,.section-head h1,.section-head h2,main>h1){font-size:26px;letter-spacing:0}
+:root[data-theme=terminal] :is(button,input,select,textarea,.tile,.panel,.card,.post-tile,dialog){border-radius:0}
+:root[data-theme=terminal] :is(.primary,nav button[aria-current=page]){background:var(--accent);color:var(--accent-ink);text-shadow:none}
+:root[data-theme=terminal] :is(.muted,#status,#count,.environment,.post-caption small){font-size:16px}
+:root[data-theme=terminal] :is(.card p,.card .actions button,.legacy-tile figcaption,#cover-info){font-size:16px}
+:root[data-theme=terminal] .post-caption strong{font-size:19px;font-weight:400}
+:root[data-theme=terminal] .header-tools{font-size:18px}
+:root[data-theme=terminal] #title{font-size:26px;font-weight:400}
+:root[data-theme=terminal] :is(img,video,canvas){filter:none;text-shadow:none}
+@media(max-width:640px){:root[data-theme=terminal] body{font-size:18px}:root[data-theme=terminal] :is(header strong,.section-head h1,.section-head h2,main>h1,#title){font-size:22px}:root[data-theme=terminal] .header-tools{font-size:16px}}
+@media(prefers-contrast:more){:root[data-theme=terminal] *{text-shadow:none!important}}

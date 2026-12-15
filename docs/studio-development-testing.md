@@ -17,3 +17,7 @@ Clone private repo, checkout studio-development, npm ci, npm run dev. Open local
 ## Pending gates
 
 Rich text, automatic migration-free unified legacy ordering, recovery, actual site preview, isolated client/Tasker/contact sheet fixture workflows, global design, settings, browser and accessibility tests, deployment isolation. No claim of release readiness. The current workspace is a first development integration, not a finished replacement.
+
+## Terminal identity
+
+Run `node tests/studio-terminal.test.mjs`. Compare Studio Terminal against the public site's black/orange VT323 mode. Confirm the shared glow is restricted to headings, controls are readable, photographs remain unfiltered, Clean mode is unaffected, and high-contrast preference disables glow. The shared Studio stylesheet derives tokens from public CSS without changing public pages. Future palette edits must keep both in sync.
