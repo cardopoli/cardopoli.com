@@ -317,3 +317,7 @@ Added authenticated import of assistant-supplied verified result receipts, with 
 ## 15 December 2026 - Preserve selection on request ID conflict
 
 Fixed reused submission identity after successful requests. Same payload retries retain ID; editing a confirmed sent selection rotates ID without clearing photos, order, cover or classification. Confirmed submissions disable repeat send. Explicit conflict recovery retains the entire basket and only rotates ID after a definitive payload mismatch; network/sync failures retain ID. Existing source records and registry untouched. Equivalent pure identity fixture passed in connector JS; committed Node fixture not yet run, browser and deployment verification pending. Goldie selection stays in browser storage.
+
+## 15 December 2026 - Fabric x Sennheiser at The Shard draft
+
+Tasker batch ffd8470d-e608-4ace-b37b-7e54018d5142, revision b9743e718b1c543518a440e8cfa9ed1f7bb23fc118d7443e74c206e1735f89be. Owner approved 17 Goldie JPEGs only, excluding the unrelated Off Licence frame P1110706.jpg from the submitted basket. All 17 copies succeeded in Dropbox Photos/Portfolio with unique ordered names. No unselected media, TIFFs or original changes. Corrected Sennheiser spelling; retained submitted client, categories, discipline, tags, date and draft status. Overview layout, first selected frame as provisional cover. No descriptive copy invented. Original notes, picks and registry retained; separate Off Licence task unchanged. Build, draft exclusion and authenticated preview verification outstanding at commit time.
