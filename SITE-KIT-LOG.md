@@ -353,3 +353,7 @@ Added bounded undo/redo, revision-matched browser recovery for text/media refere
 ## Studio round 3 - text formatting and layout previews
 
 Source-preserving formatting toolbar, safe DOM text preview subset, layout-specific composition previews for existing layout choices. No HTML injection or automatic body migration. This remains Markdown with formatting controls, not full WYSIWYG or exact Hugo preview. Test fixtures authored; browser tests pending.
+
+## Studio round 4 - source integrity and asynchronous safety
+
+Fixed preview allowlist blocking the editor settings script. Hardened legacy image extraction against fenced code, comments and indented code; rejected encoded traversal and ambiguous media paths. Added stale post-load and Dropbox-import guards, deduplicated uploaded blob paths and rejected empty files. Regression fixture authored. No production mutations. Browser and Node execution remain pending.
