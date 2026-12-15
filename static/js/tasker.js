@@ -56,6 +56,7 @@ const prompts = {
   review: ['Save the reviewed plan', '<label>Plan for this task<textarea name="result" required maxlength="8000"></textarea></label>', 'Save plan'],
   approve: ['Approve this task?', '<p>This approves the saved plan for the current task revision.</p>', 'Approve task'],
   complete: ['Log verified completion', '<label>What did you verify?<textarea name="result" required maxlength="8000"></textarea></label><label>Full GitHub commit URL<input type="url" name="commit" required></label><label class="check"><input type="checkbox" required> I checked the deployed result.</label>', 'Log completion'],
+  reconcile: ['Close previously completed work', '<p>Use this only for work you previously approved and which has already been implemented. The task moves to History; notes and selections remain intact.</p><label>Verified result<textarea name="result" required maxlength="8000"></textarea></label><label>Full GitHub commit URL<input type="url" name="commit" required></label><label class="check"><input type="checkbox" name="confirmed" value="yes" required> I previously approved this work and have verified the result.</label>', 'Close task'],
   reset: ['Return this task to Inbox?', '<p>You’ll need to prepare it for review again.</p>', 'Return to Inbox'],
   exclude: ['Exclude this task', '<label>Reason<textarea name="result" required maxlength="8000"></textarea></label>', 'Exclude task'],
   reopen: ['Reopen this task?', '<p>The task will return to Inbox.</p>', 'Reopen task'],

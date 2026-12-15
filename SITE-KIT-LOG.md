@@ -305,3 +305,7 @@ Replaced manually typed slug with searchable current GitHub catalogue, using the
 ## 15 December 2026 - Intent-led request labels
 
 Project builder primary action and confirmation now distinguish requesting a new post from requesting additions to an existing post. Tasker is explained as the review mechanism, not the action itself. Existing submission and approval semantics unchanged. Static source review; deployment and live acceptance pending.
+
+## 15 December 2026 - Close historical Tasker work
+
+Added owner-confirmed reconciliation for active tasks already approved in conversation and implemented. Requires matching revision, full commit URL, verified result and explicit confirmation; archives previous state and moves task to History. No notes or picks removed; unresolved tasks stay open. No registry mutation in this commit. Authenticated live verification pending.

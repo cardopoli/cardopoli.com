@@ -103,9 +103,9 @@ export function act(reg,b,uuid=()=>crypto.randomUUID()){
     if(!nonempty(b.result))throw Error('Reviewed plan required');
     t.plan=b.result.trim().slice(0,8000);t.status='reviewed';
   }else if(b.action==='approve'&&t.status==='reviewed'){t.status='approved';t.approvedAt=now();}
-  else if(b.action==='complete'&&t.status==='approved'){
+  else if((b.action==='complete'&&t.status==='approved')||(b.action==='reconcile'&&['prepared','reviewed','approved'].includes(t.status))){
     if(!nonempty(b.result)||typeof b.commit!=='string'||!/^https:\/\/github\.com\/cardopoli\/[a-zA-Z0-9._-]+\/commit\/[a-f0-9]{40}$/i.test(b.commit))throw Error('Verified result and full GitHub commit URL required');
-    t.result=b.result.trim().slice(0,8000);t.commit=b.commit;t.status='completed';t.completedAt=now();archive(t,'verified completion');
+    if(b.action==='reconcile'){if(b.confirmed!=='yes')throw Error('Confirm prior approval and verified result');archive(t,'owner reconciled previously completed work');}t.result=b.result.trim().slice(0,8000);t.commit=b.commit;t.status='completed';t.completedAt=now();archive(t,'verified completion');
   }else if(b.action==='exclude'&&!terminal(t.status)){
     if(!nonempty(b.result))throw Error('Exclusion reason required');archive(t,'excluded',{reason:b.result.trim().slice(0,8000)});t.status='excluded';
   }else if(b.action==='reopen'&&['completed','excluded'].includes(t.status)){
@@ -115,7 +115,7 @@ export function act(reg,b,uuid=()=>crypto.randomUUID()){
   }else throw Error('Invalid task transition');
   return {};
 }
-function handover(h,b){return 'Review prepared website tasks for '+h+'. Batch '+b+'. Read cardopoli/hugo-site-kit START-HERE.md, current handover and site docs/tasker.md. Read private Dropbox Back end/tasker-registry.json and current source files. Use only this batch and exact matching task revisions and active states. Check current main, propose a grouped plan and await explicit approval. No unselected photos or TIFF publication. Keep notes/picks intact. Verify and log each completed task separately; owner records review, approval and verified completion in Tasker.';}
+function handover(h,b){return 'Review prepared website tasks for '+h+'. Batch '+b+'. Read cardopoli/hugo-site-kit START-HERE.md, current handover and site docs/tasker.md. Read private Dropbox Back end/tasker-registry.json and current source files. Use only this batch and exact matching task revisions and active states. Check current main, propose a grouped plan and await explicit approval. No unselected photos or TIFF publication. Keep notes/picks intact. Verify and log each completed task separately; owner records review, approval and verified completion in Tasker. For previously completed work, owner may reconcile with verified commit and result.';}
 export async function syncTasks(env,h){
   const {reg,rev}=await load(env,h);await write(env,path(h),reg,rev);return Object.values(reg.tasks);
 }
@@ -155,6 +155,7 @@ function row(t) {
     + '<details class="task-details"><summary>Task details</summary>' + detail + classification
     + (t.kind === 'note' ? '<a href="' + esc('https://' + t.key) + '">Open page</a>' : '')
     + (t.plan && !batchActive(t) ? '<p>' + esc(t.plan) + '</p>' : '')
+    + (batchActive(t) ? '<div class="actions">'+button('reconcile','Close previously completed work')+'</div>' : '')
     + (more ? '<div class="actions">' + more + '</div>' : '')
     + (t.history?.length ? '<details><summary>Revision history (' + t.history.length + ')</summary><pre>'
       + esc(JSON.stringify(t.history,null,2)) + '</pre></details>' : '')
@@ -209,7 +210,7 @@ export function renderTasker(reg, h, params) {
     + link('batches','In progress',all.filter(batchActive).length) + link('history','History',done.length)
     + '</nav></header><main class="tasker-main"><p id="tasker-status" role="status" class="status"></p>'
     + (tab === 'inbox' ? inbox : tab === 'batches'
-      ? '<div class="intro"><div><h2>In progress</h2><p>Review and approve tasks, then log each result once verified.</p></div></div>'
+      ? '<div class="intro"><div><h2>In progress</h2><p>Review and approve new work. For work already implemented and verified, use Close previously completed work under Task details.</p></div></div>'
         + (active.length ? active.map((b,i) => batchCard(reg,h,b,params.has('batch') ? b.id === params.get('batch') : i === 0)).join('')
           : empty('Nothing in progress. Prepare a batch from your Inbox to get started.'))
       : '<div class="intro"><div><h2>History</h2><p>Completed, excluded and withdrawn tasks.</p></div></div>'
