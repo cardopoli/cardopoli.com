@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 home: true
 feature_on_links: false
 title: Fabric x Sennheiser @ The Shard, London
