@@ -34,7 +34,7 @@ export function createPicker({isOwner,accessToken,fetcher=fetch}) {
         const cursor=url.searchParams.get('cursor');
         const q=(url.searchParams.get('q')||'').trim();
         if(!q||q.length>200)return json({error:'Enter a search term (up to 200 characters)'},400);
-        const r=await rpc(cursor?'search/continue_v2':'search_v2',cursor?{cursor}:{query:q,options:{path,max_results:100,filename_only:true}});
+        const r=await rpc(cursor?'search/continue_v2':'search_v2',cursor?{cursor}:{query:q,options:{path,max_results:50,filename_only:true}});
         if(!r.ok)return json({error:'Dropbox search unavailable ('+r.status+'). Folder browsing still works.'},502);
         const data=await r.json();
         const entries=(data.matches||[]).map(m=>m.metadata?.metadata).filter(e=>e&&allowedPath(e.path_display)&& (e['.tag']==='folder'||e['.tag']==='file'&&TYPES.test(e.name))).map(e=>({name:e.name,path:e.path_display,folder:e['.tag']==='folder',size:e.size||0,image:IMAGES.test(e.name)}));
@@ -42,7 +42,7 @@ export function createPicker({isOwner,accessToken,fetcher=fetch}) {
       }
       if(action==='list'){
         const cursor=url.searchParams.get('cursor');
-        const r=await rpc(cursor?'list_folder/continue':'list_folder',cursor?{cursor}:{path,recursive:false,limit:100,include_deleted:false});
+        const r=await rpc(cursor?'list_folder/continue':'list_folder',cursor?{cursor}:{path,recursive:false,limit:50,include_deleted:false});
         if(!r.ok)return json({error:'Dropbox folder unavailable ('+r.status+')'},502);
         const data=await r.json();
         const entries=(data.entries||[]).filter(e=>allowedPath(e.path_display)&& (e['.tag']==='folder'||e['.tag']==='file'&&TYPES.test(e.name))).map(e=>({name:e.name,path:e.path_display,folder:e['.tag']==='folder',size:e.size||0,image:IMAGES.test(e.name)}));

@@ -12,7 +12,7 @@ import { syncTasks } from './tasker.js';
 const ROOT = '/00_Images/00_Photos/COMMISSIONS';
 const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
 const IMG = /\.(jpe?g|png|gif|webp|tiff?)$/i;
-const SAMPLE = 10;
+const SAMPLE = 50;
 
 // jobs already on cardopoli.com (folder name -> post), so the sheet can say "on the site"
 const ON_SITE = [
@@ -39,9 +39,10 @@ export async function sheet(request, env, url) {
     if (!safe(p)) return json({ error: 'bad path' }, 400);
     const all = (await list(env, p, true) || []).filter(e => e['.tag'] === 'file' && IMG.test(e.name) && !/_hu_|thumb/i.test(e.name))
       .sort((a, b) => a.path_display.localeCompare(b.path_display));
-    const step = Math.max(1, all.length / SAMPLE), pick = [];
-    for (let i = 0; i < all.length && pick.length < SAMPLE; i += step) pick.push(all[Math.floor(i)]);
-    return json({ total: all.length, frames: pick.map(e => ({ path: e.path_display, name: e.name })) });
+    const rawOffset = Number(url.searchParams.get('offset') || 0);
+    if (!Number.isSafeInteger(rawOffset) || rawOffset < 0) return json({error:'Invalid offset'},400);
+    const pick = all.slice(rawOffset, rawOffset + SAMPLE);
+    return json({total:all.length, next:rawOffset+pick.length<all.length?rawOffset+pick.length:null, frames:pick.map(e=>({path:e.path_display,name:e.name}))});
   }
   // one thumbnail
   if (d === 't') {
@@ -81,7 +82,7 @@ export async function sheet(request, env, url) {
     <h2><span>${esc(j.name)} <small>${esc(j.year)}</small></span>${j.site ? `<a class="sh-on" href="/work/${esc(j.site)}/" target="_blank" rel="noopener">On the site ↗</a>` : '<span class="sh-new">Not on the site</span>'}</h2>
     <ul class="sh-frames"><li class="sh-wait">Loading frames…</li></ul>
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
-  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). Up to ${SAMPLE} frames each, spread across the folder.
+  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). ${SAMPLE} photographs per folder page, in filename order. Load more to see the rest.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
   <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/studio/tasks?site=cardopoli.com">Tasker</a>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
@@ -98,7 +99,7 @@ export async function sheet(request, env, url) {
 .sh-job{margin:0 0 40px;padding-top:14px;border-top:1px solid #eee}.sh-job h2{display:flex;justify-content:space-between;gap:12px;font:500 14px/1.3 var(--cp-font);margin:0 0 10px}
 .sh-job h2 small{color:var(--cp-dim);font-weight:400;margin-left:6px}.sh-on,.sh-new{font-size:12px;color:var(--cp-dim);font-weight:400}.sh-on:hover{color:var(--cp-ink)}
 .sh-frames{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
-.sh-frames li{aspect-ratio:1;background:var(--cp-soft);border-radius:3px;overflow:hidden;position:relative}.sh-frames li.sh-wait{aspect-ratio:auto;background:none;color:var(--cp-dim);font-size:13px}
+.sh-frames li{aspect-ratio:1;background:var(--cp-soft);border-radius:3px;overflow:hidden;position:relative}.sh-frames li.sh-wait{aspect-ratio:auto;background:none;color:var(--cp-dim);font-size:13px;grid-column:1/-1;padding:8px 0}.sh-wait button{margin-top:6px;padding:6px 12px;cursor:pointer}
 .sh-frames img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}.sh-frames li.on{outline:3px solid #111;outline-offset:-3px}
 .sh-frames li.on::after{content:"✓";position:absolute;top:4px;right:6px;color:#fff;background:#111;border-radius:50%;width:20px;height:20px;font-size:12px;display:grid;place-items:center}
 .sh-acts{display:flex;gap:8px;align-items:center;margin:10px 0 0}.sh-acts button,.sh-top button{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid #ccc;background:#fff;cursor:pointer}
@@ -110,10 +111,25 @@ body.sh-hide .sh-job.done{display:none}
 const msg=t=>document.getElementById('sh-msg').textContent=t;
 const mark=sec=>{const j=P[sec.dataset.path]||{};sec.querySelectorAll('.sh-acts button').forEach(b=>b.classList.toggle('sel',b.dataset.v===j.choice));sec.classList.toggle('done',!!j.choice);
   const n=(j.frames||[]).length;sec.querySelector('.sh-n').textContent=n?n+' frame'+(n>1?'s':'')+' marked':''};
-const load=async sec=>{const ul=sec.querySelector('.sh-frames');const r=await (await fetch('?do=job&p='+enc(sec.dataset.path))).json();
-  if(!r.frames||!r.frames.length){ul.innerHTML='<li class="sh-wait">No pictures in this folder.</li>';return}
-  const j=P[sec.dataset.path]||{};ul.innerHTML=r.frames.map(f=>'<li data-p="'+f.path.replace(/"/g,'&quot;')+'"'+((j.frames||[]).includes(f.path)?' class="on"':'')+'><img loading="lazy" alt="" src="?do=t&p='+enc(f.path)+'" title="'+f.name.replace(/"/g,'&quot;')+' - click to mark, double-click to see it large"></li>').join('')
-   +(r.total>r.frames.length?'<li class="sh-wait">+'+(r.total-r.frames.length)+' more in Dropbox</li>':'')};
+const load=async(sec,offset=0)=>{
+  if(sec.dataset.loading==='1')return;
+  sec.dataset.loading='1';
+  const ul=sec.querySelector('.sh-frames');
+  const old=ul.querySelector('.sh-wait');if(old)old.remove();
+  const wait=document.createElement('li');wait.className='sh-wait';wait.textContent='Loading photographs…';ul.append(wait);
+  try{
+    const res=await fetch('?do=job&p='+enc(sec.dataset.path)+'&offset='+offset,{cache:'no-store'});
+    const r=await res.json();if(!res.ok||!Array.isArray(r.frames))throw Error(r.error||'Could not load folder');
+    wait.remove();if(offset===0)ul.replaceChildren();
+    const j=P[sec.dataset.path]||{},seen=new Set([...ul.querySelectorAll('li[data-p]')].map(x=>x.dataset.p));
+    for(const f of r.frames){if(seen.has(f.path))continue;const li=document.createElement('li');li.dataset.p=f.path;li.classList.toggle('on',(j.frames||[]).includes(f.path));const img=document.createElement('img');img.loading='lazy';img.alt=f.name;img.title=f.name+' - click to mark';img.src='?do=t&p='+enc(f.path);li.append(img);ul.append(li);seen.add(f.path);}
+    const end=document.createElement('li');end.className='sh-wait';
+    const count=document.createElement('span');count.textContent=seen.size+' / '+r.total+' photographs';end.append(count);
+    if(r.next!==null){const more=document.createElement('button');more.type='button';more.textContent='Load next 50';more.onclick=()=>load(sec,r.next);end.append(document.createElement('br'),more);}
+    ul.append(end);
+  }catch(e){wait.replaceChildren(document.createTextNode(e.message+' '));const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>load(sec,offset);wait.append(retry);}
+  finally{delete sec.dataset.loading;}
+};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);load(e.target)}}),{rootMargin:'600px'});
 document.querySelectorAll('.sh-job').forEach(s=>{mark(s);io.observe(s)});
 document.addEventListener('click',e=>{const b=e.target.closest('.sh-acts button');if(b){const s=b.closest('.sh-job'),j=P[s.dataset.path]=P[s.dataset.path]||{};j.choice=j.choice===b.dataset.v?'':b.dataset.v;j.site=s.dataset.site||undefined;document.querySelectorAll('.sh-job').forEach(other=>{if(other.dataset.path===s.dataset.path){mark(other);other.querySelectorAll('li[data-p]').forEach(li=>li.classList.toggle('on',(j.frames||[]).includes(li.dataset.p)));}});msg('Not saved yet');return}
@@ -133,7 +149,7 @@ function btn(text,fn){const b=make('button',text);b.type='button';b.onclick=fn;r
 function renderBrowser(){
   const folders=el('sh-folders'), jobs=el('sh-current-job');folders.replaceChildren();jobs.replaceChildren();
   el('sh-crumb').textContent='Dropbox'+current+(query?' / Search: '+query:'');
-  el('sh-up').disabled=!current;el('sh-more').hidden=!cursor;
+  el('sh-up').disabled=!current;el('sh-more').hidden=!cursor;el('sh-more').textContent='Load next 50 entries';
   const groups=new Map();
   for(const e of rows){
     if(e.folder){folders.append(btn(e.name,()=>browse(e.path)));continue;}
@@ -170,6 +186,6 @@ el('sh-search-go').onclick=()=>{const q=el('sh-search').value.trim();q?browse(''
 el('sh-search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('sh-search-go').click();}};
 el('sh-more').onclick=()=>browse(current,query,true);
 browse('');
-\n})();</script>`;
+})();</script>`;
   return page('Contact sheet', body + script, head);
 }
