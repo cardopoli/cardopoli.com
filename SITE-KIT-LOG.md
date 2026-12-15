@@ -329,3 +329,7 @@ Tasker batch cfc029c9-cd02-4c5c-b2bf-29dad751fe48, revision fe9e58686b4086392611
 ## 15 December 2026 - Studio editor pilot
 
 Owner approved Cardopoli-only pilot and staged rollout after acceptance. Added separate editor with conservative round-trip editing, ordered media, uploads and Dropbox browser, explicit commits and conflict guard. Shared media URL normalization, audio and PDF support. No existing post migration; Sveltia fallback retained. First-release limitations and tests in docs/studio-editor.md. Tests authored, not executed in this connector environment; build and authenticated browser verification pending. Other sites unchanged.
+
+## 15 December 2026 - Studio visual refinement and theme switch
+
+Owner requested clean editor aesthetic, previews and optional terminal style. Added thumbnail post grid/list, explicit status filter, enlarged media cards, read-only legacy photo previews and desktop/mobile composition dialog. Local persistent Clean/Terminal theme, existing fonts and lavender accent. No post content, storage, shared kit or other sites changed. Draft thumbnails and complex embeds still limited; browser and deployment verification pending.
