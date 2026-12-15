@@ -136,6 +136,7 @@ function row(t) {
       + ' TIFF excluded from publishing' + (p.site ? ' · ' + esc(p.site) : '') + '</p>'
       + '<ul>' + p.frames.map(f => '<li>' + esc(t.key.startsWith('project:')?f:f.split('/').pop()) + '</li>').join('') + '</ul>'
     : '<p>' + esc(p.text || '') + '</p>';
+  const classification=p.metadata?'<p><strong>Post details</strong></p><pre>'+esc(JSON.stringify(p.metadata,null,2))+'</pre>':'';
   const next = {
     prepared: button('review', 'Save reviewed plan', true),
     reviewed: button('approve', 'Approve this task', true),
@@ -151,7 +152,7 @@ function row(t) {
     + (t.plan && batchActive(t) ? '<div class="plan"><strong>Reviewed plan</strong><p>' + esc(t.plan) + '</p></div>' : '')
     + (t.status === 'completed' ? '<p>' + esc(t.result) + '</p><a href="' + esc(t.commit) + '">View commit</a>' : '')
     + next
-    + '<details class="task-details"><summary>Task details</summary>' + detail
+    + '<details class="task-details"><summary>Task details</summary>' + detail + classification
     + (t.kind === 'note' ? '<a href="' + esc('https://' + t.key) + '">Open page</a>' : '')
     + (t.plan && !batchActive(t) ? '<p>' + esc(t.plan) + '</p>' : '')
     + (more ? '<div class="actions">' + more + '</div>' : '')

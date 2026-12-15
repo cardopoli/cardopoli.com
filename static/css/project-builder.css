@@ -56,3 +56,5 @@
 #project-builder .pb-filename{font-size:11px}
 @media(max-width:900px){#project-builder .pb-layout{grid-template-columns:minmax(0,1fr)}#project-builder .pb-basket{position:static}}
 @media(max-width:480px){#project-builder .pb-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}}
+
+.pb-meta{min-width:0;border:0;border-top:1px solid var(--pb-line);padding:12px 0;margin:12px 0}.pb-meta legend{font:12px var(--mono,monospace);text-transform:uppercase;color:#666}.pb-meta-field{display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:12px}.pb-meta-field input:not([type=checkbox]),.pb-meta-field textarea{width:100%}.pb-meta-field:has(input[type=checkbox]){flex-direction:row-reverse;justify-content:flex-end;align-items:center;margin:3px 0;gap:6px}.pb-meta input[type=checkbox]{width:15px;min-height:15px;height:15px;margin:0;padding:0}.pb-meta textarea{min-height:60px;resize:vertical;border:1px solid #ccc;border-radius:8px;padding:8px;font:inherit}.pb-checklist p{margin:12px 0 4px;font-weight:600;font-size:12px}.pb-checklist{display:flex;flex-wrap:wrap;gap:2px 9px}.pb-checklist p{width:100%}.pb-meta small{color:#666;font-size:11px}

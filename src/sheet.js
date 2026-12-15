@@ -44,6 +44,7 @@ export async function sheet(request, env, url) {
     try{
       const b=await request.json();if(!validProjectId(b.id))throw Error('Invalid project ID');
       const payload=projectPayload(b);
+      if(b.choice==='new'&&!b.metadata)throw Error('Post classification required');
       const r=await read(env,projectFile,{projects:{}});
       if(!r.data.projects||typeof r.data.projects!=='object'||Array.isArray(r.data.projects))throw Error('Invalid project picks');
       const existing=r.data.projects[b.id];
@@ -54,7 +55,7 @@ export async function sheet(request, env, url) {
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/js/project-builder.js?v=3" defer></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=4">');
+    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/js/project-builder.js?v=5" defer></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=5">');
   }
   // a sample of frames from one job
   if (d === 'job') {

@@ -8,3 +8,5 @@ Existing source files are not migrated destructively. Notes now use conditional 
 
 
 Project baskets: `/studio/sheet` now assembles a named project with ordered explicit media paths from arbitrary folders, optional cover and new/add action. Browser-local unfinished selection; submit writes a private `project-picks.json` with conditional Dropbox revisions and imports a stable portfolio task keyed `project:<uuid>`. Retry uses the same ID. Existing `portfolio-picks.json` and legacy task IDs/payloads stay intact; old view at `/studio/sheet?legacy=1`. Submission creates a request, not a post or publication. TIFF excluded. Existing post additions require a destination slug. Owner reviews and approves through Tasker as before.
+
+New project submissions collect client, category/projects, optional disciplines, tags, date, homepage visibility and instructions. Draft is mandatory; publishing remains separately approved. Metadata is included in new task revision payloads, and absent legacy metadata stays absent to preserve old task revisions.

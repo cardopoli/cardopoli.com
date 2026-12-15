@@ -8,3 +8,4 @@ assert.throws(()=>projectPayload({title:'Bags',choice:'add',site:'../x',frames:f
 assert.throws(()=>projectPayload({title:'Bags',choice:'new',frames:files,cover:'/other.jpg'}));
 assert(!validFile('/x/../a.jpg'));assert(validProjectId('12345678-1234-1234-1234-123456789abc'));
 console.log('Project basket validation passed');
+const classified=projectPayload({title:'Bags',choice:'new',frames:files,metadata:{client:'fabric',projects:['commissions'],discipline:[],tags:['fabric'],date:'',draft:true,home:true,instructions:''}});assert.equal(classified.metadata.draft,true);assert.deepEqual(classified.metadata.projects,['commissions']);assert(!Object.hasOwn(p,'metadata'));assert.throws(()=>projectPayload({title:'Bags',choice:'new',frames:files,metadata:{...classified.metadata,draft:false}}));

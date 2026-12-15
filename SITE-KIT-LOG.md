@@ -293,3 +293,7 @@ Removed the nested main element and expanded the project builder beyond the clie
 ## 15 December 2026 - Off Licence x Fabric draft
 
 Tasker batch 79c63366-0c4f-4c00-8a1b-42cf94670885, revision 57f16a6b37658e04ab5b4152c2add8cfa29b7189f3e76ec6afa9b7bb0446c4d5. Owner clarified missing add destination should be a new draft, client fabric, commissions, tags fabric and off licence, discipline unspecified. Copied exactly 16 selected JPEGs into Photos/Portfolio, with ordered unique names and matching source byte sizes; no TIFFs or original modifications. Used first selected frame as provisional cover, overview layout and March 1 sorting date from source folder month (not confirmed shoot date). No copy invented. Original picks, notes and Tasker state retained; owner records approval and verified completion. Build, private CMS preview and public draft exclusion need verification.
+
+## 15 December 2026 - Project builder classification
+
+Added metadata fields for new posts: client, categories, disciplines, tags, date, homepage visibility and instructions. Server validates classifications and requires draft status. Existing add requests and historical project payloads remain unchanged; no registry writes or automatic publication. Task details display metadata. Categories and disciplines follow current Sveltia conventions. Manual existing-post slug remains; searchable draft-aware post list and tag autocomplete outstanding. Test fixtures extended; live acceptance pending. Site Kit rollout deferred until verified.
