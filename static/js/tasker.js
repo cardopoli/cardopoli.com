@@ -56,6 +56,7 @@ const prompts = {
   review: ['Save the reviewed plan', '<label>Plan for this task<textarea name="result" required maxlength="8000"></textarea></label>', 'Save plan'],
   approve: ['Approve this task?', '<p>This approves the saved plan for the current task revision.</p>', 'Approve task'],
   complete: ['Log verified completion', '<label>What did you verify?<textarea name="result" required maxlength="8000"></textarea></label><label>Full GitHub commit URL<input type="url" name="commit" required></label><label class="check"><input type="checkbox" required> I checked the deployed result.</label>', 'Log completion'],
+  'record-results': ['Import verified results', '<p>Paste the results receipt supplied after completed work. Each matching task moves to History; unfinished work remains open.</p><label>Results receipt<textarea name="receipt" required rows="10"></textarea></label><label class="check"><input type="checkbox" name="confirmed" value="yes" required> I approved this work and confirm the verified results.</label>', 'Close verified tasks'],
   reconcile: ['Close previously completed work', '<p>Use this only for work you previously approved and which has already been implemented. The task moves to History; notes and selections remain intact.</p><label>Verified result<textarea name="result" required maxlength="8000"></textarea></label><label>Full GitHub commit URL<input type="url" name="commit" required></label><label class="check"><input type="checkbox" name="confirmed" value="yes" required> I previously approved this work and have verified the result.</label>', 'Close task'],
   reset: ['Return this task to Inbox?', '<p>You’ll need to prepare it for review again.</p>', 'Return to Inbox'],
   exclude: ['Exclude this task', '<label>Reason<textarea name="result" required maxlength="8000"></textarea></label>', 'Exclude task'],
@@ -66,7 +67,13 @@ get('cancel').addEventListener('click', () => { if (!busy) dialog.close(); });
 dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 form.addEventListener('submit', event => {
   event.preventDefault();
-  send({ ...pendingJob, ...Object.fromEntries(new FormData(form)) }, get('tasker-error'));
+  const values=Object.fromEntries(new FormData(form));
+  if(pendingJob.action==='record-results'){
+    try{const receipt=JSON.parse(values.receipt);if(!Array.isArray(receipt.items))throw Error('Receipt needs an items array');send({action:'record-results',items:receipt.items,confirmed:values.confirmed},get('tasker-error'));}
+    catch(e){get('tasker-error').textContent=e.message;}
+    return;
+  }
+  send({ ...pendingJob, ...values }, get('tasker-error'));
 });
 get('sync').addEventListener('click', () => send({ action: 'sync' }, status));
 prepare?.addEventListener('click', () =>

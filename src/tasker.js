@@ -98,6 +98,13 @@ export function act(reg,b,uuid=()=>crypto.randomUUID()){
     if(!['development','media'].includes(b.kind)||!nonempty(b.title)||!nonempty(b.text))throw Error('Title and instructions required');
     const id=b.kind+':'+uuid();reg.tasks[id]={id,kind:b.kind,key:id,title:b.title.trim().slice(0,200),payload:{text:b.text.trim().slice(0,8000)},revision:uuid(),status:'draft',batch:null,history:[]};return {};
   }
+  if(b.action==='record-results'){
+    if(!Array.isArray(b.items)||!b.items.length||b.items.length>100||b.confirmed!=='yes')throw Error('Select verified results and confirm prior approval');
+    if(new Set(b.items.map(i=>i.id)).size!==b.items.length)throw Error('Duplicate tasks');
+    for(const i of b.items){const t=find(reg,i);if(!batchActive(t)||t.batch!==i.batch||!reg.batches[i.batch]?.items.some(x=>x.id===i.id&&x.revision===i.revision))throw Error('Task no longer matches its active batch');if(!nonempty(i.result)||typeof i.commit!=='string'||!/^https:\/\/github\.com\/cardopoli\/[a-zA-Z0-9._-]+\/commit\/[a-f0-9]{40}$/i.test(i.commit))throw Error('Each result needs evidence and a full commit URL');}
+    for(const i of b.items)act(reg,{...i,action:'reconcile',confirmed:'yes'},uuid);
+    return {closed:b.items.length};
+  }
   const t=find(reg,b);
   if(b.action==='review'&&t.status==='prepared'){
     if(!nonempty(b.result))throw Error('Reviewed plan required');
@@ -115,7 +122,7 @@ export function act(reg,b,uuid=()=>crypto.randomUUID()){
   }else throw Error('Invalid task transition');
   return {};
 }
-function handover(h,b){return 'Review prepared website tasks for '+h+'. Batch '+b+'. Read cardopoli/hugo-site-kit START-HERE.md, current handover and site docs/tasker.md. Read private Dropbox Back end/tasker-registry.json and current source files. Use only this batch and exact matching task revisions and active states. Check current main, propose a grouped plan and await explicit approval. No unselected photos or TIFF publication. Keep notes/picks intact. Verify and log each completed task separately; owner records review, approval and verified completion in Tasker. For previously completed work, owner may reconcile with verified commit and result.';}
+function handover(h,b){return 'Review prepared website tasks for '+h+'. Batch '+b+'. Read cardopoli/hugo-site-kit START-HERE.md, current handover and site docs/tasker.md. Read private Dropbox Back end/tasker-registry.json and current source files. Use only this batch and exact matching task revisions and active states. Check current main, propose a grouped plan and await explicit approval. No unselected photos or TIFF publication. Keep notes/picks intact. Verify and log each completed task separately; owner records review, approval and verified completion in Tasker. For previously completed work, owner may reconcile with verified commit and result. After approved work, provide a JSON results receipt for Tasker Import verified results: {items:[{id,revision,batch,commit,result}]}. Include only actually verified completed tasks; no pending tasks. Owner confirms prior approval and verification once for the receipt.';}
 export async function syncTasks(env,h){
   const {reg,rev}=await load(env,h);await write(env,path(h),reg,rev);return Object.values(reg.tasks);
 }
@@ -204,7 +211,7 @@ export function renderTasker(reg, h, params) {
       + drafts.map(row).join('') : empty('You’re all caught up. Page notes and photo selections will appear here.'));
   return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<meta name="robots" content="noindex,nofollow"><title>Tasker · ' + esc(h) + '</title>'
-    + '<link rel="stylesheet" href="/css/backend.css"><link rel="stylesheet" href="/css/tasker.css"><script src="/js/tasker.js" defer></script></head>'
+    + '<link rel="stylesheet" href="/css/backend.css"><link rel="stylesheet" href="/css/tasker.css"><script src="/js/tasker.js?v=3" defer></script></head>'
     + '<body data-tool="tasker"><header class="tasker-header"><h1>Tasker <span>' + esc(h) + '</span></h1>'
     + '<nav class="tasker-tabs" aria-label="Task views">' + link('inbox','Inbox',drafts.length)
     + link('batches','In progress',all.filter(batchActive).length) + link('history','History',done.length)
@@ -218,7 +225,8 @@ export function renderTasker(reg, h, params) {
         + (inactive.length ? '<details class="past"><summary>Past batches</summary>' + inactive.map(b => batchCard(reg,h,b,false)).join('') + '</details>' : ''))
     + '<details class="utilities"><summary>Tasker tools</summary><div class="actions"><button type="button" id="sync">Sync Dropbox queue</button>'
     + '<a href="https://' + h + '/manage/">Overview</a><a href="https://' + h + '/manage/#workflow">Workflow guide</a>'
-    + (h === 'cardopoli.com' ? '<a href="/studio/sheet">Contact sheet</a>' : '') + '</div></details>'
+    + (h === 'cardopoli.com' ? '<a href="/studio/sheet">Contact sheet</a>' : '')
+    + button('record-results','Import verified results') + '</div></details>'
     + '<dialog id="tasker-dialog" aria-labelledby="dialog-title"><form id="tasker-form">'
     + '<h2 id="dialog-title"></h2><div id="tasker-fields"></div><p id="tasker-error" role="alert"></p>'
     + '<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>'

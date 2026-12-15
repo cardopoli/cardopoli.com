@@ -309,3 +309,7 @@ Project builder primary action and confirmation now distinguish requesting a new
 ## 15 December 2026 - Close historical Tasker work
 
 Added owner-confirmed reconciliation for active tasks already approved in conversation and implemented. Requires matching revision, full commit URL, verified result and explicit confirmation; archives previous state and moves task to History. No notes or picks removed; unresolved tasks stay open. No registry mutation in this commit. Authenticated live verification pending.
+
+## 15 December 2026 - Batch verified-results receipts
+
+Added authenticated import of assistant-supplied verified result receipts, with one owner confirmation for multiple tasks. Exact active batch and revision, distinct task IDs, full commit URLs and per-task results required. All entries validated before conditional registry write; each task retains individual history. No registry changed here. No automatic verification claim, no notes/picks removed. Browser acceptance pending.
