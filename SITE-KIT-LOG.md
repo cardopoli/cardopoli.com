@@ -341,3 +341,7 @@ Owner authorised branch-only iteration. Added unified navigation and persistent 
 ## 15 December 2026 - Studio development: terminal identity
 
 Owner corrected the terminal colour scheme. Reused exact public Cardopoli orange/black palette, VT323 font and phosphor glow in a shared Studio terminal stylesheet loaded by workspace and editor. Removed green palettes. Glow restricted to headings; photographs retain original colours. Source parity checks passed in connector execution; Node fixture and browser visual acceptance remain pending. Main and other sites untouched.
+
+## Studio round 1 - isolated preview
+
+Separate static-only Worker configuration, no production bindings, production host refusal and route restrictions. Five equivalent policy fixtures passed in JS isolate; actual Node suite pending. Preview URL deliberately not enabled; local/private testing only. Production Worker source retained for eventual integration.

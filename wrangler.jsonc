@@ -1,30 +1,12 @@
-// Cloudflare (Workers with static assets): builds the Hugo site and serves the public/ folder.
-// src/worker.js only handles /dropbox, /dropbox-api, /files/ and /pdf/ (see the top of that file).
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cardopoli",
-  "main": "src/worker.js",
+  "name": "cardopoli-studio-preview",
+  "main": "src/studio-preview-worker.mjs",
   "compatibility_date": "2026-11-10",
-  "build": { "command": "npm run build" },
   "assets": {
     "directory": "public",
     "binding": "ASSETS",
-    "run_worker_first": ["/dropbox", "/dropbox-api", "/inbox", "/studio/*", "/manage", "/manage/*", "/tools/*", "/admin", "/admin/*", "/files/*", "/pdf/*", "/_pdf-map.json"],
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "run_worker_first": true
   },
-  "observability": { "enabled": true },
-  "triggers": { "crons": [] },
-  // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
-  // ALERT_TO (where lead alerts go) is set in the dashboard, not here: this repo is public.
-  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_FROM": "info@cardopoli.com" },
-  // lead alerts (src/inbox.js): Cloudflare Email Sending, free to verified destination addresses
-  "send_email": [{ "name": "EMAIL" }],
-  // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
-  "keep_vars": true,
-  // cardopoli.com and www.cardopoli.com are attached in the dashboard (Settings > Domains & Routes), not here:
-  // the build robot is not allowed to create domains, and listing them here made builds fail. www forwards in src/worker.js
-  // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.
-  // Files you upload to it appear at /files/<name>. See docs/storage.md.
-  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "cardopoli-files" }]
+  "workers_dev": false,
+  "preview_urls": false
 }
