@@ -33,3 +33,7 @@ Use `/admin/editor/?demo=1` on localhost or an isolated preview. Demo saves text
 ## Interaction refinement
 
 Test the split canvas / inspector at 1440px, 900px and 390px. Command/Ctrl+K opens Quick actions; Escape closes; Enter executes first matching action. Command/Ctrl+S saves only when editing; native text undo remains available in inputs. Check dirty status, transitions, navigation history, reduced-motion preference, and orange/black Terminal contrast. Actual browser acceptance pending.
+
+## Visual text editor
+
+Open a demo post. Visual mode is default for supported paragraph blocks. Edit text directly, select words and apply bold or italic, toggle a heading, press Enter to add a block. Switch to Markdown source and verify protected images, shortcodes, HTML and unsupported blocks survive unchanged. Undo/redo and recovery must refresh visual mode. This intentionally conservative visual editor does not yet provide arbitrary rich HTML, visual tables or fully mixed-media document editing. Browser acceptance required.

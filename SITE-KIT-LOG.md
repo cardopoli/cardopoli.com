@@ -369,3 +369,7 @@ Added no-credential demo mode, IndexedDB recovery of unsaved local uploads, conf
 ## 15 December 2026 - Studio round 7: interaction and visual refinement
 
 Shared interaction layer with responsive canvas/inspector, sticky action bar, save status, native command dialog, keyboard shortcuts, restrained transitions and reduced-motion support. Retained exact orange VT323 terminal stylesheet, no production writes. Source structure checks passed; CI and browser acceptance pending.
+
+## 15 December 2026 - Studio round 8: visual text editing
+
+Verified previous round GitHub Actions test check successful. Added native visual text blocks with inline bold/italic, headings, paragraph insertion, Markdown source switch and protected unsupported source blocks. Preserves untouched Markdown bytes; no production content changes. Added regression fixture; new CI and browser acceptance pending. Live integration and exact Hugo preview remain open.
