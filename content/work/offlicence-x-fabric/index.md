@@ -1,15 +1,32 @@
 ---
-draft: true
+draft: false
 home: true
+feature_on_links: false
 title: Off Licence x Fabric
-cover: Portfolio/offlicence-x-fabric-01-P1110698.jpg
+cover: https://www.dropbox.com/scl/fi/ycs343vsnpyiityu14lki/P1110549.jpg?rlkey=gdj84pn7f7a927sc7zyszusyf&dl=1
+link: ''
+link_label: ''
+project_media: []
 columns: overview
+media_in_gallery: false
 text_layout: panel
 date: 2026-03-01
-client: "FABRIC"
-projects: ["commissions"]
+client: FABRIC
+projects:
+  - commissions
 discipline: []
-tags: ["fabric", "off licence", "still life"]
+tags:
+  - fabric
+  - off licence
+  - still life
+subtitle: ''
+project: ''
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
 ---
 
 ![](Portfolio/offlicence-x-fabric-01-P1110698.jpg)
