@@ -289,3 +289,7 @@ Restyled the Dropbox project builder to match Posts and Tasker typography, pale 
 ## 15 December 2026 - Compact contact sheet grid
 
 Removed the nested main element and expanded the project builder beyond the client-page width constraint. Reduced thumbnail minimum width to 100px, tightened spacing, retained a compact selection sidebar and stacked it below 900px. Three thumbnail columns on small phones. Selection, Dropbox, Tasker and publishing logic unchanged. Live visual verification pending.
+
+## 15 December 2026 - Off Licence x Fabric draft
+
+Tasker batch 79c63366-0c4f-4c00-8a1b-42cf94670885, revision 57f16a6b37658e04ab5b4152c2add8cfa29b7189f3e76ec6afa9b7bb0446c4d5. Owner clarified missing add destination should be a new draft, client fabric, commissions, tags fabric and off licence, discipline unspecified. Copied exactly 16 selected JPEGs into Photos/Portfolio, with ordered unique names and matching source byte sizes; no TIFFs or original modifications. Used first selected frame as provisional cover, overview layout and March 1 sorting date from source folder month (not confirmed shoot date). No copy invented. Original picks, notes and Tasker state retained; owner records approval and verified completion. Build, private CMS preview and public draft exclusion need verification.
