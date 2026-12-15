@@ -345,3 +345,7 @@ Owner corrected the terminal colour scheme. Reused exact public Cardopoli orange
 ## Studio round 1 - isolated preview
 
 Separate static-only Worker configuration, no production bindings, production host refusal and route restrictions. Five equivalent policy fixtures passed in JS isolate; actual Node suite pending. Preview URL deliberately not enabled; local/private testing only. Production Worker source retained for eventual integration.
+
+## Studio round 2 - reversible editing
+
+Added bounded undo/redo, revision-matched browser recovery for text/media references and explicit recover action. Local file binary recovery is not supported; refuses such recovery rather than saving broken references. Test fixtures authored; full browser verification pending. No production data changed.
