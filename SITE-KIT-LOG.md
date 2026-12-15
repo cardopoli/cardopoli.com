@@ -273,3 +273,7 @@ Added full Dropbox navigation and search to the existing contact sheet using the
 ## 15 December 2026 - Contact sheet pagination and clearer CMS picker
 
 Replaced the ten-frame commission sample with sequential 50-image pages, an explicit Load next 50 control, counts and retry. Existing marked paths stay selected across pages; no saved picks changed. Shared Dropbox API now requests 50 entries per page for browsing and search. CMS owner navigation uses Choose from Dropbox and opens the existing modal; removed redundant standalone navigation from other owner pages, retaining the URL. Picker explicitly explains the current download/upload limitation. Existing credentials, auth, delivery, notes, Tasker states and posts unchanged. Fixed a stray escaped newline in the prior contact sheet script. No TIFF publication. Static review only; automated and authenticated live tests remain pending, so Site Kit promotion and other sites remain deferred.
+
+## 15 December 2026 - Mobile owner navigation containment
+
+Fixed mobile owner bar and Sveltia floating pill: bounded viewport width and height, safe-area bottom inset, compact wrapping links, hidden grouping labels on small screens, scrollable overflow and non-shrinking text. Desktop links, authentication and Dropbox connections unchanged. Applied to Worker-rendered navigation and shared backend stylesheet on Cardopoli. Static review only; live mobile visual acceptance pending. No Site Kit rollout in this commit.
