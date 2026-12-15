@@ -281,3 +281,7 @@ Fixed mobile owner bar and Sveltia floating pill: bounded viewport width and hei
 ## 15 December 2026 - Project-based Dropbox selection and Posts titles
 
 Replaced default contact sheet with a named project basket spanning arbitrary Dropbox folders. Retained legacy view and existing picks, task IDs and revisions. Ordered selection, optional cover, local resume, pinned folders, 50-entry pagination, new/add destination and explicit Tasker submission. Separate private project-picks.json with conditional writes; retries use stable UUID and show sync errors. No source files copied or published; TIFF excluded. Fixed title clipping using wrapping editable textareas and a wider title column. Added validation test fixture; automated execution and live authenticated end-to-end tests pending. No credentials or other websites changed.
+
+## 15 December 2026 - Project builder styling and paging
+
+Restyled the Dropbox project builder to match Posts and Tasker typography, pale violet action colour, compact folder rows, consistent controls, image-only thumbnail grid, readable basket and responsive layout. Pagination retains thumbnail DOM nodes rather than recreating them, shows concise status, loading indicator and retry; 50-entry API unchanged. Existing selection storage, pins, submission, Tasker, credentials and content unchanged. Static source review only; live desktop/mobile visual verification pending.
