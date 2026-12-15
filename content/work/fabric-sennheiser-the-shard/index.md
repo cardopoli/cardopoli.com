@@ -1,9 +1,14 @@
 ---
 draft: true
 home: true
-title: "Fabric x Sennheiser @ The Shard, London"
-cover: Portfolio/fabric-sennheiser-the-shard-01-5102.jpg
+feature_on_links: false
+title: Fabric x Sennheiser @ The Shard, London
+cover: https://www.dropbox.com/scl/fi/hb48u5oadwxyoraq6sh7h/130926-GOLDIE_theshardxfabricxsenheiser-enricopolicardo-3534.JPG?rlkey=hrwy965rthwk5548v2w3ujztf&dl=1
+link: ''
+link_label: ''
+project_media: []
 columns: overview
+media_in_gallery: false
 text_layout: panel
 date: 2026-09-13
 client: Fabric
@@ -14,6 +19,14 @@ discipline:
   - photography
 tags:
   - clubbing
+subtitle: ''
+project: ''
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
 ---
 
 ![](Portfolio/fabric-sennheiser-the-shard-01-5102.jpg)
