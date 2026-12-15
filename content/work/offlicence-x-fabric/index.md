@@ -6,13 +6,10 @@ cover: Portfolio/offlicence-x-fabric-01-P1110698.jpg
 columns: overview
 text_layout: panel
 date: 2026-03-01
-client: fabric
-projects:
-  - commissions
+client: "FABRIC"
+projects: ["commissions"]
 discipline: []
-tags:
-  - fabric
-  - off licence
+tags: ["fabric", "off licence", "still life"]
 ---
 
 ![](Portfolio/offlicence-x-fabric-01-P1110698.jpg)
