@@ -1,7 +1,7 @@
 ---
 title: "KOIVU KNIVES"
 date: 2019-01-01
-draft: true
+draft: false
 home: true
 cover: "Portfolio/koivu-knives-01-_DSC3667.jpg"
 columns: "masonry"
