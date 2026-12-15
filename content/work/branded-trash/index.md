@@ -1,16 +1,43 @@
 ---
-title: "BRANDED TRASH"
+aliases:
+  - /post/805556249932546048/
+  - /work/personal-2025-01-3/
+draft: false
+home: true
+feature_on_links: false
+title: BRANDED TRASH
+cover: https://www.dropbox.com/scl/fi/e06c9tuii9954y999btzi/805271488555040768_0.gif?rlkey=58znbmfysphhcqg50n7hwbaf2&dl=1
+link: ''
+link_label: ''
+project_media: []
+columns: '1'
+media_in_gallery: false
 text_layout: full
 date: 2025-01-01T17:18:00
-projects: ["personal"]
-discipline: ["photography"]
-client: "Personal"
-tags: ["personal", "branded trash", "book", "environment", "ecology", "climate crisis", "climateaction", "pollutiona", "waste"]
-cover: "01.jpg"
-tumblr_id: "805556249932546048"
-aliases: ["/post/805556249932546048/", "/work/personal-2025-01-3/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
-columns: "1"
+client: Personal
+projects:
+  - personal
+discipline:
+  - photography
+tags:
+  - personal
+  - branded trash
+  - book
+  - environment
+  - ecology
+  - climate crisis
+  - climateaction
+  - pollutiona
+  - waste
+subtitle: ''
+project: ''
+credits: []
+background: ''
+ink: '#111111'
+description: ''
+outputs:
+  - html
+tumblr_id: '805556249932546048'
 ---
 
 ![Branded Trash book cover in yellow - Branded Trash, a book by Enrico Policardo](01.jpg)
