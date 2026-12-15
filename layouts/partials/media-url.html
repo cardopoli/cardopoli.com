@@ -1,0 +1,18 @@
+{{- /* Normalise only exact Dropbox hosts; keep share keys and fragments. */ -}}
+{{- $out := .url -}}
+{{- with try (urls.Parse $out) -}}
+  {{- if not .Err -}}
+    {{- $u := .Value -}}
+    {{- if and (eq $u.Scheme "https") (in (slice "www.dropbox.com" "dropbox.com" "dl.dropbox.com") (lower $u.Hostname)) -}}
+      {{- $parts := split $out "#" -}}
+      {{- $base := index $parts 0 -}}
+      {{- $base = replaceRE "([?&])(dl|raw)=[^&#]*" "$1" $base -}}
+      {{- $base = replaceRE "[?]&+" "?" $base -}}
+      {{- $base = replaceRE "&+" "&" $base -}}
+      {{- $base = replaceRE "[?&]+$" "" $base -}}
+      {{- $out = printf "%s%s%s=1" $base (cond (in $base "?") "&" "?") ($.mode | default "raw") -}}
+      {{- if gt (len $parts) 1 -}}{{- $out = printf "%s#%s" $out (delimit (after 1 $parts) "#") -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

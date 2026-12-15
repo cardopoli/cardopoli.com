@@ -325,3 +325,7 @@ Tasker batch ffd8470d-e608-4ace-b37b-7e54018d5142, revision b9743e718b1c543518a4
 ## 15 December 2026 - Cork Midsummer Festival film additions
 
 Tasker batch cfc029c9-cd02-4c5c-b2bf-29dad751fe48, revision fe9e58686b40863926119e9c1e0bb91ee0f8dff968363ac4ac7fe20505bc3298. Owner explicitly approved adding 17 selected film JPEGs to the published post. All 17 copied successfully into Dropbox Photos/Portfolio with unique ordered names. Appended references after the two existing campaign images, before the more marker; 19 image references total. Existing cover, Masonry layout, credits, text, aliases and visibility preserved. No other batch, picks, notes or original media changed. Build and live gallery verification pending; close task only after verification.
+
+## 15 December 2026 - Studio editor pilot
+
+Owner approved Cardopoli-only pilot and staged rollout after acceptance. Added separate editor with conservative round-trip editing, ordered media, uploads and Dropbox browser, explicit commits and conflict guard. Shared media URL normalization, audio and PDF support. No existing post migration; Sveltia fallback retained. First-release limitations and tests in docs/studio-editor.md. Tests authored, not executed in this connector environment; build and authenticated browser verification pending. Other sites unchanged.

@@ -30,6 +30,7 @@
       {{- else -}}{{- if not (hasPrefix $src "/") -}}{{- $url = printf "%s%s" $page.RelPermalink $src -}}{{- end -}}{{- end -}}
     {{- end -}}
     {{- $path := replaceRE `[?#].*$` "" $src -}}
+    {{- if and $web (findRE `(?i)\.(mp4|webm|ogv|m4v|jpe?g|png|gif|webp|avif|mp3|wav|ogg|m4a|flac|pdf)$` $path) -}}{{- $url = partial "media-url.html" (dict "url" $url "mode" "raw") -}}{{- end -}}
     {{- if findRE `^[A-Za-z0-9_-]{11}$` $id -}}
       <div class="cp-media-tile cp-youtube-tile">
         <a class="cp-youtube-trigger" href="{{ $src }}" data-youtube="{{ $id }}" aria-label="{{ if $title }}Play {{ $title }}{{ else }}Play YouTube video{{ end }}">
@@ -39,12 +40,6 @@
         </a>
       </div>
     {{- else if findRE `(?i)\.(mp4|webm|ogv|m4v)$` $path -}}
-      {{- if in (slice "www.dropbox.com" "dropbox.com") $host -}}
-        {{- $url = replaceRE `([?&])dl=[01](&|$)` "$1raw=1$2" $url -}}
-        {{- if not (findRE `[?&]raw=1(&|$)` $url) -}}
-          {{- $url = printf "%s%sraw=1" $url (cond (in $url "?") "&" "?") -}}
-        {{- end -}}
-      {{- end -}}
       <div class="cp-media-tile cp-video-tile">
         <video controls playsinline preload="none" aria-label="{{ $title | default "Project video" }}" src="{{ $url }}"></video>
         <a class="cp-media-fallback" href="{{ $url }}">Open video ↗</a>
@@ -61,6 +56,10 @@
         {{- end -}}
       {{- end -}}
       <a class="plate" href="{{ $full }}"><img src="{{ $image }}" alt="{{ $title | default $page.Title }}" loading="lazy" decoding="async"></a>
+    {{- else if findRE `(?i)\.(mp3|wav|ogg|m4a|flac)$` $path -}}
+      <div class="cp-media-tile cp-audio-tile"><audio controls preload="none" aria-label="{{ $title | default "Project audio" }}" src="{{ $url }}"></audio><a class="cp-media-fallback" href="{{ $url }}">Open audio ↗</a></div>
+    {{- else if findRE `(?i)\.pdf$` $path -}}
+      <a class="cp-media-tile cp-link-tile" href="{{ $url }}"><strong>{{ $title | default "PDF document" }}</strong><span>Open PDF ↗</span></a>
     {{- else if $web -}}
       <a class="cp-media-tile cp-link-tile" href="{{ $src }}"><strong>{{ $title | default $host }}</strong><span>Open link ↗</span></a>
     {{- end -}}

@@ -16,4 +16,4 @@
 {{- $srcset = $srcset | append (printf "%s %dw" $full.RelPermalink $full.Width) -}}
 <a class="plate" href="{{ $full.RelPermalink }}"><img src="{{ $full.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 740px) 92vw, 60vw" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>
 {{- end -}}
-{{- else -}}<img src="{{ .Destination | safeURL }}" alt="{{ $alt }}" loading="lazy">{{- end -}}
+{{- else -}}<img src="{{ partial "media-url.html" (dict "url" .Destination "mode" "raw") }}" alt="{{ $alt }}" loading="lazy">{{- end -}}

@@ -6,7 +6,7 @@
 {{- $url := "" -}}
 {{- if in $src "://" -}}
   {{- $url = $src -}}
-  {{- if in $url "dropbox.com" }}{{ $url = replace (replace $url "dl=0" "raw=1") "dl=1" "raw=1" }}{{ if not (in $url "raw=1") }}{{ $url = printf "%s%sraw=1" $url (cond (in $url "?") "&" "?") }}{{ end }}{{ end -}}
+  {{- $url = partial "media-url.html" (dict "url" $url "mode" "raw") -}}
 {{- else -}}{{ with .Page.Resources.GetMatch $src }}{{ $url = .RelPermalink }}{{ end }}{{ end -}}
 {{- $poster := "" -}}
 {{- with .Get "poster" -}}
