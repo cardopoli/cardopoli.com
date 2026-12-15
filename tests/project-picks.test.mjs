@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {projectPayload,validFile,validProjectId} from '../src/project-picks.mjs';
+const files=['/Bags/Day 1/a.jpg','/Bags/Day 2/a.jpg','/Other/c.pdf'];
+const p=projectPayload({title:'Bags',choice:'new',frames:files,cover:files[0]});
+assert.deepEqual(p.frames,files);assert.equal(p.cover,files[0]);
+assert.throws(()=>projectPayload({title:'Bags',choice:'new',frames:['/x.tiff']}));
+assert.throws(()=>projectPayload({title:'Bags',choice:'add',site:'../x',frames:files}));
+assert.throws(()=>projectPayload({title:'Bags',choice:'new',frames:files,cover:'/other.jpg'}));
+assert(!validFile('/x/../a.jpg'));assert(validProjectId('12345678-1234-1234-1234-123456789abc'));
+console.log('Project basket validation passed');

@@ -277,3 +277,7 @@ Replaced the ten-frame commission sample with sequential 50-image pages, an expl
 ## 15 December 2026 - Mobile owner navigation containment
 
 Fixed mobile owner bar and Sveltia floating pill: bounded viewport width and height, safe-area bottom inset, compact wrapping links, hidden grouping labels on small screens, scrollable overflow and non-shrinking text. Desktop links, authentication and Dropbox connections unchanged. Applied to Worker-rendered navigation and shared backend stylesheet on Cardopoli. Static review only; live mobile visual acceptance pending. No Site Kit rollout in this commit.
+
+## 15 December 2026 - Project-based Dropbox selection and Posts titles
+
+Replaced default contact sheet with a named project basket spanning arbitrary Dropbox folders. Retained legacy view and existing picks, task IDs and revisions. Ordered selection, optional cover, local resume, pinned folders, 50-entry pagination, new/add destination and explicit Tasker submission. Separate private project-picks.json with conditional writes; retries use stable UUID and show sync errors. No source files copied or published; TIFF excluded. Fixed title clipping using wrapping editable textareas and a wider title column. Added validation test fixture; automated execution and live authenticated end-to-end tests pending. No credentials or other websites changed.

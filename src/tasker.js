@@ -1,6 +1,7 @@
 // Shared Hugo Dropbox Tasker pilot. JSON notes remain authoritative.
 import { isOwner } from './owner.js';
 import { accessToken } from './inbox.js';
+import { projectPayload,validProjectId } from './project-picks.mjs';
 export const sites=Object.freeze({'cardopoli.com':'Cardopoli.com','enricopolicardo.com':'enricopolicardo.com','thiswastomorrow.co.uk':'thiswastomorrow.co.uk'});
 const valid=h=>Object.hasOwn(sites,h);
 const folder=h=>'/03_PROJECTS/ZZ_Websites/'+sites[h]+'/Back end/';
@@ -15,7 +16,7 @@ const now=()=>new Date().toISOString();
 const terminal=s=>['completed','excluded','withdrawn'].includes(s);
 const blank=()=>({version:1,tasks:{},batches:{}});
 const path=h=>folder(h)+'tasker-registry.json';
-async function read(env,p,fallback){
+export async function read(env,p,fallback){
   const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{authorization:'Bearer '+await accessToken(env),'dropbox-api-arg':arg({path:p})}});
   if(r.status===409){const e=await r.json();if(e.error?.['.tag']==='path'&&e.error.path?.['.tag']==='not_found')return {data:fallback,rev:null};}
   if(!r.ok)throw Error('Dropbox read failed ('+r.status+')');
@@ -23,7 +24,7 @@ async function read(env,p,fallback){
   if(!rev||!obj(data))throw Error('Invalid Dropbox data');
   return {data,rev};
 }
-async function write(env,p,data,rev){
+export async function write(env,p,data,rev){
   const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{authorization:'Bearer '+await accessToken(env),'content-type':'application/octet-stream','dropbox-api-arg':arg({path:p,mode:rev?{'.tag':'update',update:rev}:'add',strict_conflict:true,autorename:false,mute:true})},body:JSON.stringify(data,null,2)});
   if(!r.ok)throw Error('Dropbox write conflict or failure ('+r.status+'). Refresh and retry.');
 }
@@ -44,6 +45,13 @@ async function sources(env,h){
       if(!k.startsWith('/')||k.length>2000||/[\x00-\x1f\\]/.test(k)||k.split('/').slice(1).some(s=>!s||s==='.'||s==='..')||!obj(v)||!['new','add','skip'].includes(v.choice))continue;
       const frames=Array.isArray(v.frames)?[...new Set(v.frames.filter(x=>typeof x==='string'&&x.startsWith(k+'/')&&!x.split('/').includes('..')))]:[];
       out.push(await source('portfolio',k,k.split('/').pop(),{choice:v.choice,site:String(v.site||''),frames}));
+    }
+    const projects=(await read(env,folder(h)+'project-picks.json',{projects:{}})).data;
+    if(!obj(projects.projects))throw Error('Invalid project picks');
+    for(const [id,v] of Object.entries(projects.projects)){
+      if(!validProjectId(id))throw Error('Invalid project ID');
+      const payload=projectPayload(v);
+      out.push(await source('portfolio','project:'+id,payload.title,payload));
     }
   }
   return out;
@@ -126,7 +134,7 @@ function row(t) {
     ? '<p>' + esc(({new:'New project',add:'Add to project',skip:'Skip'})[p.choice] || p.choice)
       + ' · ' + p.frames.length + ' selected · ' + p.frames.filter(f => /\\.tiff?$/i.test(f)).length
       + ' TIFF excluded from publishing' + (p.site ? ' · ' + esc(p.site) : '') + '</p>'
-      + '<ul>' + p.frames.map(f => '<li>' + esc(f.split('/').pop()) + '</li>').join('') + '</ul>'
+      + '<ul>' + p.frames.map(f => '<li>' + esc(t.key.startsWith('project:')?f:f.split('/').pop()) + '</li>').join('') + '</ul>'
     : '<p>' + esc(p.text || '') + '</p>';
   const next = {
     prepared: button('review', 'Save reviewed plan', true),

@@ -7,7 +7,8 @@
 import { isOwner } from './owner.js';
 import { dbx, list, page, esc } from './studio.js';
 import { accessToken } from './inbox.js';
-import { syncTasks } from './tasker.js';
+import { syncTasks,read,write } from './tasker.js';
+import { projectPayload,validProjectId } from './project-picks.mjs';
 
 const ROOT = '/00_Images/00_Photos/COMMISSIONS';
 const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
@@ -33,6 +34,28 @@ export async function sheet(request, env, url) {
   if (!(await isOwner(request, env))) return new Response('Not found', { status: 404 });
   const d = url.searchParams.get('do');
 
+  const projectFile='/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/project-picks.json';
+  if(d==='projects'){
+    if(request.method!=='GET')return json({error:'Read only'},405);
+    try{const r=await read(env,projectFile,{projects:{}});return json({projects:r.data.projects});}catch(e){return json({error:e.message},502);}
+  }
+  if(d==='submit-project'){
+    if(request.method!=='POST'||request.headers.get('origin')!==url.origin)return json({error:'Invalid request origin or method'},403);
+    try{
+      const b=await request.json();if(!validProjectId(b.id))throw Error('Invalid project ID');
+      const payload=projectPayload(b);
+      const r=await read(env,projectFile,{projects:{}});
+      if(!r.data.projects||typeof r.data.projects!=='object'||Array.isArray(r.data.projects))throw Error('Invalid project picks');
+      const existing=r.data.projects[b.id];
+      if(existing&&JSON.stringify(projectPayload(existing))!==JSON.stringify(payload))return json({error:'This project was already submitted. Start a new project to change the selection.'},409);
+      if(!existing){r.data.projects[b.id]=payload;await write(env,projectFile,r.data,r.rev);}
+      try{const tasks=await syncTasks(env,'cardopoli.com');const t=tasks.find(t=>t.key==='project:'+b.id);if(!t)throw Error('Project was saved but no task was returned');return json({ok:true,taskId:t.id,status:t.status});}
+      catch(e){return json({error:'Selection saved. Tasker sync failed: '+e.message+'. Retry with the same project.'},502);}
+    }catch(e){return json({error:e.message},409);}
+  }
+  if(!d&&!url.searchParams.has('legacy')){
+    return page('New post from Dropbox', '<main id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></main><script src="/js/project-builder.js" defer></script>', '<link rel="stylesheet" href="/css/project-builder.css">');
+  }
   // a sample of frames from one job
   if (d === 'job') {
     const p = url.searchParams.get('p');
@@ -118,7 +141,7 @@ const load=async(sec,offset=0)=>{
   const old=ul.querySelector('.sh-wait');if(old)old.remove();
   const wait=document.createElement('li');wait.className='sh-wait';wait.textContent='Loading photographs…';ul.append(wait);
   try{
-    const res=await fetch('?do=job&p='+enc(sec.dataset.path)+'&offset='+offset,{cache:'no-store'});
+    const res=await fetch('/studio/sheet?do=job&p='+enc(sec.dataset.path)+'&offset='+offset,{cache:'no-store'});
     const r=await res.json();if(!res.ok||!Array.isArray(r.frames))throw Error(r.error||'Could not load folder');
     wait.remove();if(offset===0)ul.replaceChildren();
     const j=P[sec.dataset.path]||{},seen=new Set([...ul.querySelectorAll('li[data-p]')].map(x=>x.dataset.p));
@@ -137,7 +160,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sh-acts button'
     if(i<0)j.frames.push(p);else j.frames.splice(i,1);li.classList.toggle('on',i<0);if(!j.choice&&j.frames.length)j.choice=s.dataset.site?'add':'new';document.querySelectorAll('.sh-job').forEach(other=>{if(other.dataset.path===s.dataset.path){mark(other);other.querySelectorAll('li[data-p]').forEach(li=>li.classList.toggle('on',(j.frames||[]).includes(li.dataset.p)));}});msg('Not saved yet')}});
 document.addEventListener('dblclick',e=>{const li=e.target.closest('.sh-frames li[data-p]');if(li)window.open('?do=t&s=big&p='+enc(li.dataset.p),'_blank')});
 document.getElementById('sh-hide').onchange=e=>document.body.classList.toggle('sh-hide',e.target.checked);
-document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?(r.taskSync?'Saved to Dropbox / Tasker':'Saved to Dropbox; Tasker sync needed'):'Not saved: '+r.error)};
+document.getElementById('sh-save').onclick=async()=>{msg('Saving…');const r=await (await fetch('/studio/sheet?do=save',{method:'POST',body:JSON.stringify({saved:new Date().toISOString(),jobs:P},null,1)})).json();msg(r.ok?(r.taskSync?'Saved to Dropbox / Tasker':'Saved to Dropbox; Tasker sync needed'):'Not saved: '+r.error)};
 addEventListener('beforeunload',e=>{if(document.getElementById('sh-msg').textContent==='Not saved yet'){e.preventDefault();e.returnValue=''}});
 
 const el=id=>document.getElementById(id), bmsg=t=>el('sh-browse-msg').textContent=t;
