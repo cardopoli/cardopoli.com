@@ -297,3 +297,7 @@ Tasker batch 79c63366-0c4f-4c00-8a1b-42cf94670885, revision 57f16a6b37658e04ab5b
 ## 15 December 2026 - Project builder classification
 
 Added metadata fields for new posts: client, categories, disciplines, tags, date, homepage visibility and instructions. Server validates classifications and requires draft status. Existing add requests and historical project payloads remain unchanged; no registry writes or automatic publication. Task details display metadata. Categories and disciplines follow current Sveltia conventions. Manual existing-post slug remains; searchable draft-aware post list and tag autocomplete outstanding. Test fixtures extended; live acceptance pending. Site Kit rollout deferred until verified.
+
+## 15 December 2026 - Searchable existing-post destination
+
+Replaced manually typed slug with searchable current GitHub catalogue, using the existing Posts settings and Sveltia sign-in. Includes unpublished drafts, title, client, categories, tags and approximate photo count. Published local cover previews where available; draft/unavailable covers use placeholders. Requires selection of an actual catalogue entry before submission; title follows selected post and cover choice is disabled for additions. No new credentials, repository writes from browser, content edits or task migrations. Static source review only; authenticated selector and add-to-existing workflow still need live verification.

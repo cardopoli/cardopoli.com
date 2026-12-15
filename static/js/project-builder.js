@@ -1,3 +1,4 @@
+import {loadPostCatalog,coverPath} from './post-catalog.mjs';
 (() => {
 'use strict';
 const root=document.getElementById('project-app');if(!root)return;
@@ -13,7 +14,30 @@ const layout=node('div',null,'pb-layout'), browse=node('section',null,'pb-browse
 layout.append(browse,basket);root.append(layout);
 const title=node('input');title.placeholder='Project title';title.value=state.title;title.maxLength=200;title.setAttribute('aria-label','Project title');
 const choice=node('select');for(const [v,t] of [['new','Create new post'],['add','Add to existing post']]){const o=node('option',t);o.value=v;choice.append(o);}choice.value=state.choice;
-const site=node('input');site.placeholder='Existing post slug (e.g. bags)';site.value=state.site;site.setAttribute('aria-label','Existing post slug');
+const site=node('input');site.type='hidden';site.value=state.site;
+const destination=node('section',null,'pb-destination'),postSearch=node('input'),postResults=node('div',null,'pb-post-results'),postStatus=node('p',null,'pb-result'),chosen=node('div',null,'pb-post-chosen');
+postSearch.type='search';postSearch.placeholder='Search title, client, category…';postSearch.setAttribute('aria-label','Search existing posts');
+let catalogue=null,catalogueLoading=false;
+const reload=btn('Refresh posts',()=>loadCatalogue(true));
+destination.append(node('h2','Existing post'),chosen,postSearch,postStatus,postResults,reload);
+function choosePost(p){if(submitting)return;site.value=p.slug;title.value=p.title;state.cover='';persist();renderPosts();draw();}
+function renderPosts(){
+ const p=catalogue?.find(x=>x.slug===site.value);chosen.replaceChildren();
+ if(p){chosen.append(node('strong',p.title),node('small',[p.client,p.projects.join(', '),p.draft?'Draft':'Published',p.photos+' photos'].filter(Boolean).join(' · ')),btn('Change post',()=>{site.value='';persist();renderPosts();postSearch.focus();}));}
+ else if(site.value)chosen.append(node('small','Previous destination not verified. Select a matching post below.'));
+ const q=postSearch.value.trim().toLowerCase();postResults.replaceChildren();
+ if(!catalogue)return;
+ const matching=catalogue.filter(p=>[p.title,p.slug,p.client,...p.projects,...p.tags].join(' ').toLowerCase().includes(q));
+ postStatus.textContent=matching.length+' matching posts'+(matching.length>30?' · refine your search to see more':'');
+ for(const p of matching.slice(0,30)){
+  const b=btn('',()=>choosePost(p));b.className='pb-post-row';b.setAttribute('aria-pressed',String(site.value===p.slug));
+  const preview=node('span',null,'pb-post-cover');const url=coverPath(p);
+  if(url){const img=node('img');img.src=url;img.loading='lazy';img.alt='';img.onerror=()=>{img.remove();preview.textContent='—';};preview.append(img);}else preview.textContent=p.draft?'Draft':'Post';
+  const label=node('span',null,'pb-post-label');label.append(node('strong',p.title),node('small',[p.client,p.projects.join(', '),p.draft?'Draft':'Published',p.photos+' photos'].filter(Boolean).join(' · ')));b.append(preview,label);postResults.append(b);
+ }
+}
+async function loadCatalogue(force=false){if(catalogueLoading||catalogue&&!force)return;catalogueLoading=true;postStatus.textContent='Loading posts…';reload.disabled=true;try{catalogue=await loadPostCatalog(window.POSTS);renderPosts();}catch(e){catalogue=null;postResults.replaceChildren();postStatus.replaceChildren(document.createTextNode(e.message+' '));const a=node('a','Open Sveltia');a.href='/admin/';a.target='_blank';a.rel='noopener';postStatus.append(a);}finally{catalogueLoading=false;reload.disabled=false;}}
+postSearch.addEventListener('input',renderPosts);
 const meta=node('fieldset',null,'pb-meta');meta.append(node('legend','Post details'));
 const client=node('input');client.placeholder='Client';client.setAttribute('aria-label','Client');
 const tags=node('input');tags.placeholder='Tags, comma-separated';tags.setAttribute('aria-label','Tags');
@@ -33,17 +57,17 @@ const footer=node('div',null,'pb-footer');footer.append(status,more);more.classN
 status.setAttribute('role','status');searchBar.append(search,btn('Search',()=>open('',search.value.trim())),btn('Clear',()=>{search.value='';open(current);}));
 search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open('',search.value.trim());}};
 browse.append(node('h2','Dropbox'),pins,searchBar,crumb,folders,grid,footer);
-const summary=node('p'), selected=node('ol',null,'pb-selected'), result=node('p'), submit=btn('Send project to Tasker',send), fresh=btn('Start a new project',()=>{if(submitting)return;if(state.frames.length&&!confirm('Start a new selection? Submitted tasks remain in Tasker.'))return;state={id:crypto.randomUUID(),title:'',choice:'new',site:'',frames:[],cover:''};title.value='';choice.value='new';site.value='';loadMetadata();persist();draw();});
-submit.className='pb-primary';fresh.className='pb-secondary';result.className='pb-result';result.setAttribute('role','status');basket.append(node('h2','Project selection'),title,choice,site,meta,summary,selected,submit,fresh,result);
-function persist(){state.title=title.value;state.choice=choice.value;state.site=site.value;site.hidden=choice.value!=='add';meta.hidden=choice.value!=='new';if(choice.value==='new')state.metadata={client:client.value.trim(),projects:cat.controls.filter(x=>x.checked).map(x=>x.value),discipline:disc.controls.filter(x=>x.checked).map(x=>x.value),tags:tags.value.split(',').map(x=>x.trim()).filter(Boolean),date:date.value,draft:true,home:home.checked,instructions:instructions.value};else delete state.metadata;if(!save(storage,state))result.textContent='Browser storage unavailable; keep this tab open.';}
-for(const e of [title,choice,site,client,tags,date,home,instructions,...cat.controls,...disc.controls])e.addEventListener('input',persist);
+const summary=node('p'), selected=node('ol',null,'pb-selected'), result=node('p'), submit=btn('Send project to Tasker',send), fresh=btn('Start a new project',()=>{if(submitting)return;if(state.frames.length&&!confirm('Start a new selection? Submitted tasks remain in Tasker.'))return;state={id:crypto.randomUUID(),title:'',choice:'new',site:'',frames:[],cover:''};title.value='';choice.value='new';site.value='';postSearch.value='';loadMetadata();persist();renderPosts();draw();});
+submit.className='pb-primary';fresh.className='pb-secondary';result.className='pb-result';result.setAttribute('role','status');basket.append(node('h2','Project selection'),title,choice,site,destination,meta,summary,selected,submit,fresh,result);
+function persist(){state.title=title.value;state.choice=choice.value;state.site=site.value;destination.hidden=choice.value!=='add';title.readOnly=choice.value==='add';if(choice.value==='add'){state.cover='';loadCatalogue();}meta.hidden=choice.value!=='new';if(choice.value==='new')state.metadata={client:client.value.trim(),projects:cat.controls.filter(x=>x.checked).map(x=>x.value),discipline:disc.controls.filter(x=>x.checked).map(x=>x.value),tags:tags.value.split(',').map(x=>x.trim()).filter(Boolean),date:date.value,draft:true,home:home.checked,instructions:instructions.value};else delete state.metadata;if(!save(storage,state))result.textContent='Browser storage unavailable; keep this tab open.';}
+for(const e of [title,choice,site,client,tags,date,home,instructions,...cat.controls,...disc.controls])e.addEventListener('input',()=>{persist();if(e===choice){renderPosts();draw();}});
 function link(action,path){return api+'?'+new URLSearchParams({do:action,p:path});}
 function isImage(path){return /\.(jpe?g|png|gif|webp|avif)$/i.test(path);}
 function toggle(p){if(submitting)return;const i=state.frames.indexOf(p);if(i>=0){state.frames.splice(i,1);if(state.cover===p)state.cover='';}else if(state.frames.length<500)state.frames.push(p);persist();draw();}
 function swap(i,j){if(j<0||j>=state.frames.length||submitting)return;[state.frames[i],state.frames[j]]=[state.frames[j],state.frames[i]];persist();draw();}
 function draw(){
   summary.textContent=state.frames.length+' selected from '+new Set(state.frames.map(p=>p.slice(0,p.lastIndexOf('/')))).size+' folders';
-  selected.replaceChildren();for(const [i,p] of state.frames.entries()){const li=node('li');const label=node('div',null,'pb-selection-name');label.append(node('strong',p.split('/').pop()),node('small',p.slice(0,p.lastIndexOf('/'))||'Dropbox'));li.append(label);const actions=node('div',null,'pb-bar pb-selection-actions');actions.append(btn('↑',()=>swap(i,i-1)),btn('↓',()=>swap(i,i+1)),btn('Remove',()=>toggle(p)));if(isImage(p))actions.append(btn(state.cover===p?'Cover selected':'Make cover',()=>{state.cover=p;persist();draw();}));li.append(actions);selected.append(li);}
+  selected.replaceChildren();for(const [i,p] of state.frames.entries()){const li=node('li');const label=node('div',null,'pb-selection-name');label.append(node('strong',p.split('/').pop()),node('small',p.slice(0,p.lastIndexOf('/'))||'Dropbox'));li.append(label);const actions=node('div',null,'pb-bar pb-selection-actions');actions.append(btn('↑',()=>swap(i,i-1)),btn('↓',()=>swap(i,i+1)),btn('Remove',()=>toggle(p)));if(state.choice==='new'&&isImage(p))actions.append(btn(state.cover===p?'Cover selected':'Make cover',()=>{state.cover=p;persist();draw();}));li.append(actions);selected.append(li);}
   // Reuse existing thumbnail nodes while paging or selecting; no repeated image reloads.
   const sorted=[...entries].sort((a,b)=>Number(b.folder)-Number(a.folder)||a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
   const wanted=new Set(sorted.map(e=>e.path));
@@ -67,6 +91,6 @@ function draw(){
 }
 function navigation(){crumb.replaceChildren(btn('Dropbox',()=>open('')));let path='';for(const part of current.split('/').filter(Boolean)){path+='/'+part;const p=path;crumb.append(btn(part,()=>open(p)));}const list=read(pinsKey,[]);pins.replaceChildren(btn('All Dropbox',()=>open('')),btn(list.includes(current)?'Unpin folder':'Pin folder',()=>{save(pinsKey,list.includes(current)?list.filter(x=>x!==current):[current,...list]);navigation();}));for(const p of list)pins.append(btn(p.split('/').pop()||'Dropbox root',()=>open(p)));}
 async function open(p='',q='',append=false){const n=++generation;busy=true;if(!append){current=p;query=q;cursor=null;entries=[];}navigation();status.textContent=append?'Loading more files…':'Opening folder…';draw();try{const params=new URLSearchParams({do:q?'search':'list',p});if(q)params.set('q',q);if(append&&cursor)params.set('cursor',cursor);const r=await fetch(api+'?'+params,{cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error);if(n!==generation)return;const seen=new Set(entries.map(e=>e.path));for(const e of data.entries||[])if(!seen.has(e.path)){entries.push(e);seen.add(e.path);}cursor=data.cursor;const nf=entries.filter(e=>e.folder).length,ni=entries.length-nf;status.textContent=[nf?nf+' folder'+(nf===1?'':'s'):'',ni?ni+' file'+(ni===1?'':'s'):''].filter(Boolean).join(' · ')||(cursor?'No supported files on this page':'Empty folder');if(cursor)status.textContent+=' · More available';}catch(e){if(n===generation){status.textContent=e.message;const retry=btn('Retry',()=>open(p,q,append));retry.className='pb-retry';status.append(' ',retry);}}finally{if(n===generation){busy=false;draw();}}}
-async function send(){if(submitting)return;persist();if(!state.title.trim()){result.textContent='Enter a project title.';title.focus();return;}if(state.choice==='add'&&!state.site.trim()){result.textContent='Enter the existing post slug.';site.focus();return;}if(state.choice==='new'&&!state.metadata.projects.length){result.textContent='Choose at least one category.';cat.controls[0].focus();return;}submitting=true;draw();result.textContent='Saving selection and creating Tasker request…';try{const r=await fetch(endpoint+'?do=submit-project',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(state)});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Task creation failed');result.replaceChildren(document.createTextNode('Task saved: '+j.status+' · '));const a=node('a','Open Tasker');a.href='/studio/tasks?site=cardopoli.com';result.append(a); }catch(e){result.textContent=e.message;}finally{submitting=false;draw();}}
+async function send(){if(submitting)return;persist();if(!state.title.trim()){result.textContent='Enter a project title.';title.focus();return;}if(state.choice==='add'&&!catalogue?.some(p=>p.slug===state.site)){result.textContent='Select an existing post from the catalogue.';postSearch.focus();return;}if(state.choice==='new'&&!state.metadata.projects.length){result.textContent='Choose at least one category.';cat.controls[0].focus();return;}submitting=true;draw();result.textContent='Saving selection and creating Tasker request…';try{const r=await fetch(endpoint+'?do=submit-project',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(state)});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Task creation failed');result.replaceChildren(document.createTextNode('Task saved: '+j.status+' · '));const a=node('a','Open Tasker');a.href='/studio/tasks?site=cardopoli.com';result.append(a); }catch(e){result.textContent=e.message;}finally{submitting=false;draw();}}
 persist();open('');
 })();
