@@ -21,3 +21,7 @@ Rich text, automatic migration-free unified legacy ordering, recovery, actual si
 ## Terminal identity
 
 Run `node tests/studio-terminal.test.mjs`. Compare Studio Terminal against the public site's black/orange VT323 mode. Confirm the shared glow is restricted to headings, controls are readable, photographs remain unfiltered, Clean mode is unaffected, and high-contrast preference disables glow. The shared Studio stylesheet derives tokens from public CSS without changing public pages. Future palette edits must keep both in sync.
+
+## Sandbox management
+
+Open Clients, Media, Tasker, Design and Settings in the workspace. Use fictional names only. Create a client/project, archive/restore it, select test filenames and create a test task, review/approve/complete it, save colours and export records. Reload to verify persistence. Local storage is isolated from production; this does not validate live Dropbox or client integration. Run `node --test tests/studio-sandbox.test.mjs`.

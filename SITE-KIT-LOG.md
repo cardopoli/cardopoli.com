@@ -357,3 +357,7 @@ Source-preserving formatting toolbar, safe DOM text preview subset, layout-speci
 ## Studio round 4 - source integrity and asynchronous safety
 
 Fixed preview allowlist blocking the editor settings script. Hardened legacy image extraction against fenced code, comments and indented code; rejected encoded traversal and ambiguous media paths. Added stale post-load and Dropbox-import guards, deduplicated uploaded blob paths and rejected empty files. Regression fixture authored. No production mutations. Browser and Node execution remain pending.
+
+## Studio round 5 - functional management sandbox
+
+Replaced empty management panels with local-only fictional client/project, media selection, task approval, design and export workflows. State transitions validated; reversible archive and immutable reducer. No production services or records accessed. This is a test harness, not live management integration. Regression fixtures authored; execution pending.
