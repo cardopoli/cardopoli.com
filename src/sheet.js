@@ -48,14 +48,14 @@ export async function sheet(request, env, url) {
       const r=await read(env,projectFile,{projects:{}});
       if(!r.data.projects||typeof r.data.projects!=='object'||Array.isArray(r.data.projects))throw Error('Invalid project picks');
       const existing=r.data.projects[b.id];
-      if(existing&&JSON.stringify(projectPayload(existing))!==JSON.stringify(payload))return json({error:'This project was already submitted. Start a new project to change the selection.'},409);
+      if(existing&&JSON.stringify(projectPayload(existing))!==JSON.stringify(payload))return json({code:'project_id_conflict',error:'This project was already submitted. Your current selection is safe; submit it as a new request.'},409);
       if(!existing){r.data.projects[b.id]=payload;await write(env,projectFile,r.data,r.rev);}
       try{const tasks=await syncTasks(env,'cardopoli.com');const t=tasks.find(t=>t.key==='project:'+b.id);if(!t)throw Error('Project was saved but no task was returned');return json({ok:true,taskId:t.id,status:t.status});}
       catch(e){return json({error:'Selection saved. Tasker sync failed: '+e.message+'. Retry with the same project.'},502);}
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=7"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
+    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=8"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
   }
   // a sample of frames from one job
   if (d === 'job') {

@@ -313,3 +313,7 @@ Added owner-confirmed reconciliation for active tasks already approved in conver
 ## 15 December 2026 - Batch verified-results receipts
 
 Added authenticated import of assistant-supplied verified result receipts, with one owner confirmation for multiple tasks. Exact active batch and revision, distinct task IDs, full commit URLs and per-task results required. All entries validated before conditional registry write; each task retains individual history. No registry changed here. No automatic verification claim, no notes/picks removed. Browser acceptance pending.
+
+## 15 December 2026 - Preserve selection on request ID conflict
+
+Fixed reused submission identity after successful requests. Same payload retries retain ID; editing a confirmed sent selection rotates ID without clearing photos, order, cover or classification. Confirmed submissions disable repeat send. Explicit conflict recovery retains the entire basket and only rotates ID after a definitive payload mismatch; network/sync failures retain ID. Existing source records and registry untouched. Equivalent pure identity fixture passed in connector JS; committed Node fixture not yet run, browser and deployment verification pending. Goldie selection stays in browser storage.
