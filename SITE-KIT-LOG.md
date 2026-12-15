@@ -285,3 +285,7 @@ Replaced default contact sheet with a named project basket spanning arbitrary Dr
 ## 15 December 2026 - Project builder styling and paging
 
 Restyled the Dropbox project builder to match Posts and Tasker typography, pale violet action colour, compact folder rows, consistent controls, image-only thumbnail grid, readable basket and responsive layout. Pagination retains thumbnail DOM nodes rather than recreating them, shows concise status, loading indicator and retry; 50-entry API unchanged. Existing selection storage, pins, submission, Tasker, credentials and content unchanged. Static source review only; live desktop/mobile visual verification pending.
+
+## 15 December 2026 - Compact contact sheet grid
+
+Removed the nested main element and expanded the project builder beyond the client-page width constraint. Reduced thumbnail minimum width to 100px, tightened spacing, retained a compact selection sidebar and stacked it below 900px. Three thumbnail columns on small phones. Selection, Dropbox, Tasker and publishing logic unchanged. Live visual verification pending.

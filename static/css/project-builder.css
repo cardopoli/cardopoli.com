@@ -45,3 +45,14 @@
 .pb-basket .pb-secondary{width:100%;margin-top:8px;background:transparent;color:#555}
 .pb-result{font-size:12px;color:#555;overflow-wrap:anywhere}
 @media(max-width:800px){.pb-layout{grid-template-columns:minmax(0,1fr);gap:20px}.pb-basket{position:static}.pb-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,115px),1fr))}.pb-folders{grid-template-columns:1fr}}
+
+/* Compact contact-sheet density; override the client-page wrapper only for this tool. */
+.st-wrap:has(#project-builder){max-width:none;width:100%;padding-inline:0}
+#project-builder{max-width:1800px;width:100%;padding-inline:clamp(12px,2vw,28px)}
+#project-builder .pb-layout{grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:18px}
+#project-builder .pb-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;max-width:none;width:100%}
+#project-builder .pb-file{padding:4px;gap:4px}
+#project-builder .pb-preview{aspect-ratio:1}
+#project-builder .pb-filename{font-size:11px}
+@media(max-width:900px){#project-builder .pb-layout{grid-template-columns:minmax(0,1fr)}#project-builder .pb-basket{position:static}}
+@media(max-width:480px){#project-builder .pb-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}}
