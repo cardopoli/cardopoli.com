@@ -40,6 +40,23 @@ tumblr_id: '813793670702743553'
 
 ![Blurred silhouettes against orange light - Cork Midsummer Festival 2026 campaign](01.jpg)
 ![A figure's shadow on an orange wall - Cork Midsummer Festival 2026 campaign](02.jpg)
+![](Portfolio/cork-midsummer-film-01-R1-07121-0002-FILM.jpg)
+![](Portfolio/cork-midsummer-film-02-R1-07121-0037-FILM.jpg)
+![](Portfolio/cork-midsummer-film-03-R1-07121-0013-FILM.jpg)
+![](Portfolio/cork-midsummer-film-04-R1-07121-0022-FILM.jpg)
+![](Portfolio/cork-midsummer-film-05-R1-07121-0023-FILM.jpg)
+![](Portfolio/cork-midsummer-film-06-R1-07121-0024-FILM.jpg)
+![](Portfolio/cork-midsummer-film-07-R1-07121-0026-FILM.jpg)
+![](Portfolio/cork-midsummer-film-08-R1-07121-0028-FILM.jpg)
+![](Portfolio/cork-midsummer-film-09-R1-07121-0027-FILM.jpg)
+![](Portfolio/cork-midsummer-film-10-R1-07121-0029-FILM.jpg)
+![](Portfolio/cork-midsummer-film-11-R1-07121-0030-FILM.jpg)
+![](Portfolio/cork-midsummer-film-12-R1-07121-0031-FILM.jpg)
+![](Portfolio/cork-midsummer-film-13-R1-07121-0032-FILM.jpg)
+![](Portfolio/cork-midsummer-film-14-R1-07121-0033-FILM.jpg)
+![](Portfolio/cork-midsummer-film-15-R1-07121-0034-FILM.jpg)
+![](Portfolio/cork-midsummer-film-16-R1-07121-0036-FILM.jpg)
+![](Portfolio/cork-midsummer-film-17-R1-07121-0035-FILM.jpg)
 
 <!--more-->
 
