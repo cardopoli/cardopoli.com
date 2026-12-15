@@ -7,7 +7,7 @@ cover: https://www.dropbox.com/scl/fi/hb48u5oadwxyoraq6sh7h/130926-GOLDIE_thesha
 link: ''
 link_label: ''
 project_media: []
-columns: overview
+columns: masonry
 media_in_gallery: false
 text_layout: panel
 date: 2026-09-13
