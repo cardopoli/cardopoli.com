@@ -349,3 +349,7 @@ Separate static-only Worker configuration, no production bindings, production ho
 ## Studio round 2 - reversible editing
 
 Added bounded undo/redo, revision-matched browser recovery for text/media references and explicit recover action. Local file binary recovery is not supported; refuses such recovery rather than saving broken references. Test fixtures authored; full browser verification pending. No production data changed.
+
+## Studio round 3 - text formatting and layout previews
+
+Source-preserving formatting toolbar, safe DOM text preview subset, layout-specific composition previews for existing layout choices. No HTML injection or automatic body migration. This remains Markdown with formatting controls, not full WYSIWYG or exact Hugo preview. Test fixtures authored; browser tests pending.
