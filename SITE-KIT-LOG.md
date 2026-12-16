@@ -433,3 +433,7 @@ Owner approved Tumblr-inspired single media sequence. Recognised legacy photos a
 ## 16 December 2026 - Correct media fetcher integration
 
 Corrected a malformed string replacement in the previous commit's Python fetcher before deployment acceptance. Retained existing copy logic and added ordered media references with traversal rejection. Build verification pending.
+
+## 16 December 2026 - Studio acceptance repairs
+
+Fixed CMS order test splitting at nested fields. Added browser-side video still capture for supported sources, with explicit fallback for CORS or decoding failure; poster files included in save and recovery. Prevented deliberate first-video reorder without a poster and supported external image covers on public grid and catalogue. No existing post changes. Native CMS and live drag/drop browser checks still required. Obsolete Cloudflare preview integration must be disconnected in Cloudflare/GitHub settings; not accessible to this connector.

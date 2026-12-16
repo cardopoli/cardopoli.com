@@ -1,0 +1,6 @@
+// Generate a still locally; cross-origin sources require CORS permission.
+export async function capturePoster(url){
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';
+ const wait=(event,action)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>end(Error('Video frame unavailable; select a poster image.')),12000);function end(err){clearTimeout(timer);v.removeEventListener(event,ok);v.removeEventListener('error',bad);err?reject(err):resolve();}const ok=()=>end();const bad=()=>end(Error('Video cannot be read; select a poster image.'));v.addEventListener(event,ok,{once:true});v.addEventListener('error',bad,{once:true});try{action()}catch(e){end(e)}});
+ try{await wait('loadeddata',()=>{v.src=url});if(!v.videoWidth)throw Error('No video frame available');if(Number.isFinite(v.duration)&&v.duration>0.4)await wait('seeked',()=>{v.currentTime=Math.min(0.5,v.duration/2)});const c=document.createElement('canvas'),scale=Math.min(1,1400/v.videoWidth);c.width=Math.max(1,Math.round(v.videoWidth*scale));c.height=Math.max(1,Math.round(v.videoHeight*scale));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Cannot create poster')),'image/jpeg',.86));}finally{v.removeAttribute('src');v.load();}
+}

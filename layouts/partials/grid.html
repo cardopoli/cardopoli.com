@@ -23,7 +23,9 @@
     <a href="{{ .RelPermalink }}">
       {{- /* the tile's alt text: the cover photo's own, from the post text; otherwise the post title */}}
       {{- $pg := . }}{{ $alt := .Title }}{{ with .Params.cover }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}
-      {{- with partial "cover.html" (dict "page" . "width" 900) }}
+      {{- if findRE `(?i)^https?://` (.Params.cover | default "") }}
+      <img src="{{ partial "media-url.html" (dict "url" .Params.cover "mode" "raw") }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+      {{- else with partial "cover.html" (dict "page" . "width" 900) }}
       <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
       {{- else }}<span class="cp-noimg"></span>{{ end }}
       <span class="cp-cap">{{ .Title }}</span>

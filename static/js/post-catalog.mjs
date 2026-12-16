@@ -42,6 +42,7 @@ export async function loadPostCatalog(settings,fetcher=fetch){
 }
 export function coverPath(post){
  // Only published same-origin paths. Never send the GitHub token to an image host.
+ if(!post.draft&&/^https?:\/\//i.test(post.cover||'')){try{const u=new URL(post.cover);if(!u.username&&!u.password)return u.href;}catch{}}
  if(post.draft||!post.cover||!/^[\w .()/-]+\.(jpe?g|png|webp|gif|avif)$/i.test(post.cover)||post.cover.startsWith('/')||post.cover.split('/').some(x=>x==='..'||x==='.'||!x))return '';
  return '/work/'+encodeURIComponent(post.slug)+'/'+post.cover.split('/').map(encodeURIComponent).join('/');
 }
