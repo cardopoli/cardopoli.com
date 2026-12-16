@@ -1,0 +1,3 @@
+export function history(limit=80){let past=[],future=[],current=null;return {reset(s){past=[];future=[];current=s;},push(s){if(s===current)return;past.push(current);if(past.length>limit)past.shift();current=s;future=[];},undo(){if(!past.length)return null;future.push(current);current=past.pop();return current;},redo(){if(!future.length)return null;past.push(current);current=future.pop();return current;},get canUndo(){return !!past.length},get canRedo(){return !!future.length}}}
+export function recoveryKey(slug){return 'cp-studio-development-recovery:'+encodeURIComponent(slug||'new');}
+export function compatibleRecovery(saved,sha){return !!saved&&saved.version===1&&saved.blobSha===sha&&typeof saved.snapshot==='string';}

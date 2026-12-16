@@ -38,16 +38,24 @@ export function mediaList(fm){
 }
 export const source=x=>x.file||x.url||'';
 export function validSource(s){
- if(typeof s!=='string'||!s.trim()||/[\x00-\x1f\\]/.test(s)||s.startsWith('//'))return false;
+ if(typeof s!=='string'||!s.trim()||s!==s.trim()||/[\x00-\x1f\\]/.test(s)||s.startsWith('//'))return false;
  if(/^[a-z][a-z0-9+.-]*:/i.test(s)){try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password;}catch{return false;}}
- return !s.split('/').some(p=>p==='..'||p==='.');
+ return !s.split('/').some(p=>{try{const v=decodeURIComponent(p);return v==='..'||v==='.'||/[\\/\x00-\x1f]/.test(v);}catch{return true;}});
 }
 export function normalise(s){if(!validSource(s))throw Error('Invalid media address');if(!/^https?:/i.test(s))return s;const u=new URL(s);
  if(u.protocol==='https:'&&['www.dropbox.com','dropbox.com','dl.dropbox.com'].includes(u.hostname)&&/\.(jpe?g|png|gif|webp|avif|mp4|webm|m4v|ogv|mp3|wav|ogg|m4a|flac|pdf)$/i.test(u.pathname)){u.searchParams.delete('dl');u.searchParams.set('raw','1');return u.href;}return s;
 }
 export function kind(s){const p=s.split(/[?#]/)[0];return /\.(jpe?g|png|gif|webp|avif)$/i.test(p)?'image':/\.(mp4|webm|m4v|ogv)$/i.test(p)?'video':/\.(mp3|wav|ogg|m4a|flac)$/i.test(p)?'audio':/\.pdf$/i.test(p)?'pdf':'link';}
 export function extractBody(body){
- const items=[];let remainder=body.replace(/^[ \t]*!\[([^\]\r\n]*)\]\(([^()\s<>]+)\)[ \t]*(?:\r?\n|$)/gm,(line,title,url)=>{if(!validSource(url)||kind(url)!=='image')return line;items.push({file:url,url:'',title});return '';});
+ const items=[];let fence=null,comment=false,remainder='';
+ for(const line of body.match(/[^\n]*\n|[^\n]+$/g)||[]){
+  const clean=line.replace(/\r?\n$/,'');const f=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(clean);
+  if(f&&!comment){if(!fence)fence=f[1];else if(f[1][0]===fence[0]&&f[1].length>=fence.length&&!f[2].trim())fence=null;remainder+=line;continue;}
+  if(fence||comment||clean.includes('<!--')){if(!fence){if(clean.includes('<!--'))comment=true;if(clean.includes('-->'))comment=false;}remainder+=line;continue;}
+  const m=/^ {0,3}!\[([^\]\r\n]*)\]\(([^()\s<>]+)\)[ \t]*$/.exec(clean);
+  if(m&&validSource(m[2])&&kind(m[2])==='image'){items.push({file:m[2],url:'',title:m[1]});continue;}
+  remainder+=line;
+ }
  return {items,remainder};
 }
 export function serialize(original,changes){

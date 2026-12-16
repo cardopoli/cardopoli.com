@@ -333,3 +333,55 @@ Owner approved Cardopoli-only pilot and staged rollout after acceptance. Added s
 ## 15 December 2026 - Studio visual refinement and theme switch
 
 Owner requested clean editor aesthetic, previews and optional terminal style. Added thumbnail post grid/list, explicit status filter, enlarged media cards, read-only legacy photo previews and desktop/mobile composition dialog. Local persistent Clean/Terminal theme, existing fonts and lavender accent. No post content, storage, shared kit or other sites changed. Draft thumbnails and complex embeds still limited; browser and deployment verification pending.
+
+## 15 December 2026 - Isolated Studio development workspace
+
+Owner authorised branch-only iteration. Added unified navigation and persistent theme, isolated post catalogue/save target, and owner acceptance guide. Production client and Tasker writes are not integrated; do not deploy with production bindings. Source checks added, execution and browser acceptance pending. No changes to main or other sites.
+
+## 15 December 2026 - Studio development: terminal identity
+
+Owner corrected the terminal colour scheme. Reused exact public Cardopoli orange/black palette, VT323 font and phosphor glow in a shared Studio terminal stylesheet loaded by workspace and editor. Removed green palettes. Glow restricted to headings; photographs retain original colours. Source parity checks passed in connector execution; Node fixture and browser visual acceptance remain pending. Main and other sites untouched.
+
+## Studio round 1 - isolated preview
+
+Separate static-only Worker configuration, no production bindings, production host refusal and route restrictions. Five equivalent policy fixtures passed in JS isolate; actual Node suite pending. Preview URL deliberately not enabled; local/private testing only. Production Worker source retained for eventual integration.
+
+## Studio round 2 - reversible editing
+
+Added bounded undo/redo, revision-matched browser recovery for text/media references and explicit recover action. Local file binary recovery is not supported; refuses such recovery rather than saving broken references. Test fixtures authored; full browser verification pending. No production data changed.
+
+## Studio round 3 - text formatting and layout previews
+
+Source-preserving formatting toolbar, safe DOM text preview subset, layout-specific composition previews for existing layout choices. No HTML injection or automatic body migration. This remains Markdown with formatting controls, not full WYSIWYG or exact Hugo preview. Test fixtures authored; browser tests pending.
+
+## Studio round 4 - source integrity and asynchronous safety
+
+Fixed preview allowlist blocking the editor settings script. Hardened legacy image extraction against fenced code, comments and indented code; rejected encoded traversal and ambiguous media paths. Added stale post-load and Dropbox-import guards, deduplicated uploaded blob paths and rejected empty files. Regression fixture authored. No production mutations. Browser and Node execution remain pending.
+
+## Studio round 5 - functional management sandbox
+
+Replaced empty management panels with local-only fictional client/project, media selection, task approval, design and export workflows. State transitions validated; reversible archive and immutable reducer. No production services or records accessed. This is a test harness, not live management integration. Regression fixtures authored; execution pending.
+
+## 15 December 2026 - Studio round 6: local demo, file recovery and CI
+
+Added no-credential demo mode, IndexedDB recovery of unsaved local uploads, confirmed-commit refresh error handling and branch-only CI. Disabled legacy conversion pending build media compatibility. Demo is local only; actual client and Dropbox service integration remains outstanding. Tests authored, workflow results not yet verified. Production main untouched.
+
+## 15 December 2026 - Studio round 7: interaction and visual refinement
+
+Shared interaction layer with responsive canvas/inspector, sticky action bar, save status, native command dialog, keyboard shortcuts, restrained transitions and reduced-motion support. Retained exact orange VT323 terminal stylesheet, no production writes. Source structure checks passed; CI and browser acceptance pending.
+
+## 15 December 2026 - Studio round 8: visual text editing
+
+Verified previous round GitHub Actions test check successful. Added native visual text blocks with inline bold/italic, headings, paragraph insertion, Markdown source switch and protected unsupported source blocks. Preserves untouched Markdown bytes; no production content changes. Added regression fixture; new CI and browser acceptance pending. Live integration and exact Hugo preview remain open.
+
+## Studio round 9 - functional Terminal motion
+
+Reused public orange wave and radial pulse equations and phosphor styling in shared activity indicator. Actual editor status controls speed/amplitude; ready/error static, no invented progress. Clean mode uses quiet text/dot. Pause, reduced-motion, visibility and offscreen guards. Added signal fixture. No public site changes. CI/browser verification pending.
+
+## Studio round 10 - existing video compatibility
+
+Reviewed This Was Tomorrow Code 2 and Cork Midsummer source. Added conservative legacy video discovery, poster-aware preview and source replacement preserving existing shortcode position. New pasted media continues through shared normalisation. No existing post or production layout changed. Fixture added; CI/browser acceptance pending. Unified cross-format reordering and public player parity still outstanding.
+
+## 16 December 2026 - Studio production beta
+
+Owner explicitly authorised direct main integration and removed temporary preview Worker. Rollback baseline fa2fd4ea28eff379bb5d7952c0f240cafdb526fe. Integrated Studio UI and visual editor, retained main settings and production wrangler/worker configuration, routed saves to main with explicit publish confirmation; existing client, Tasker, Dropbox and Sveltia tools retained as separate live links. Sandbox remains local only. No content or storage changes. Branch regression checks passed; separate preview deployment check failed. Production deployment and browser acceptance pending.
