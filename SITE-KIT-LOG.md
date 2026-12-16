@@ -441,3 +441,7 @@ Fixed CMS order test splitting at nested fields. Added browser-side video still 
 ## 2026-12-16 - Studio editor save
 
 Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata retained. Build verification pending.
+
+## 16 December 2026 - Repair production Hugo build
+
+Cloudflare log at 13:41 identified invalid `else with` after `if` in grid.html introduced by external cover support. Replaced with explicit nested `with` and matching ends; excluded external URL from legacy alt-text regex; ignored empty quoted media references. No content changes. Production build verification pending.

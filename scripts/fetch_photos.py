@@ -49,6 +49,7 @@ for d, _, fs in sorted(os.walk(os.path.join(SITE, 'content'))):
     text = open(md, encoding='utf-8').read()
     refs = [next(g for g in m.groups() if g).strip() for m in REF.finditer(text)] + list(media_refs(text))
     for ref in refs:
+        if ref.strip() in ("''", '""', 'null', '~'): continue
         if not ref or '://' in ref or ref.startswith('/') or '\\' in ref or any(p in ('.','..') for p in ref.split('/')): continue
         dst = os.path.join(d, ref)
         if os.path.exists(dst): continue

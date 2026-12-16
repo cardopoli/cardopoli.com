@@ -22,12 +22,14 @@
   <li data-post="{{ .File.ContentBaseName }}" data-date="{{ .Date.Format "20060102150405" }}" data-tags=" {{ delimit $t " " }} " data-client="{{ with .Params.client }}{{ urlize . }}{{ end }}" data-client-label="{{ with .Params.client }}{{ replace . "-" " " }}{{ end }}"{{ if $off }} data-home="0" hidden{{ end }}>
     <a href="{{ .RelPermalink }}">
       {{- /* the tile's alt text: the cover photo's own, from the post text; otherwise the post title */}}
-      {{- $pg := . }}{{ $alt := .Title }}{{ with .Params.cover }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}
+      {{- $pg := . }}{{ $alt := .Title }}{{ with .Params.cover }}{{ if not (findRE `(?i)^https?://` .) }}{{ with findRESubmatch (printf `!\[([^\]]+)\]\(%s\)` (replaceRE `([.()])` `\$1` .)) $pg.RawContent 1 }}{{ $alt = index (index . 0) 1 }}{{ end }}{{ end }}{{ end }}
       {{- if findRE `(?i)^https?://` (.Params.cover | default "") }}
       <img src="{{ partial "media-url.html" (dict "url" .Params.cover "mode" "raw") }}" alt="{{ $alt }}" loading="lazy" decoding="async">
-      {{- else with partial "cover.html" (dict "page" . "width" 900) }}
+      {{- else }}
+      {{- with partial "cover.html" (dict "page" . "width" 900) }}
       <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
       {{- else }}<span class="cp-noimg"></span>{{ end }}
+      {{- end }}
       <span class="cp-cap">{{ .Title }}</span>
     </a>
   </li>
