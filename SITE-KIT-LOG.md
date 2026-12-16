@@ -489,3 +489,9 @@ All 76 Studio tests passed locally. Checked script syntax and 20 catalogue links
 ### Chrome follow-up
 
 The first hosted run found an Overview background override, transient white backgrounds and changing signal canvas filters. Applied the shared surface colours without transitions and removed the signal filter. All 76 local tests passed again. The browser assertions are unchanged.
+
+## 16 December 2026 - Studio media insertion feedback
+
+Owner approved a focused Editor drag-to-reorder fix. Added a shared slot calculation and accent-coloured four-pixel insertion line in the gap between previews (vertical in a grid, horizontal in a single column), including first/last positions. The same calculation controls the drop; no-op positions show no line. Cancellation, leaving the grid and redraw remove the indicator. Existing reorder, keyboard buttons, cover/poster rules, legacy confirmation, undo, file drops and save paths are preserved. No content or public template changes.
+
+Before updating main: Node 22.16.0 syntax check and all four new Studio insertion tests passed. Chromium 144 fixture checks passed at 1440px and 390px in both Clean and Terminal using real pointer dragging, computed marker dimensions/colour, resulting sequence and native keyboard button activation. The fixture uses the real insertion module and CSS, not the authenticated application. Full repository checkout was unavailable because the container could not resolve GitHub; the full Studio suite and existing browser workflow run on main after the isolated pre-push tests. Updated the existing composition integration test to exercise the actual marker, drop and keyboard-accessible reorder path. No signed-in production interaction performed.

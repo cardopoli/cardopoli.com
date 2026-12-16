@@ -1,0 +1,13 @@
+/* Insertion feedback does not resize the grid or recolour the media. */
+#cards>.card{position:relative}
+#cards>.card[data-insert]::after{
+  content:"";position:absolute;z-index:3;pointer-events:none;
+  background:var(--ui-accent,var(--studio-accent,#d88424));
+  box-shadow:0 0 0 1px var(--ui-ink,#111);
+}
+#cards>.card[data-insert^="inline-"]::after{inset-block:0;width:4px}
+#cards>.card[data-insert="inline-before"]::after{inset-inline-start:calc(-0.5 * var(--studio-gap,14px) - 2px)}
+#cards>.card[data-insert="inline-after"]::after{inset-inline-end:calc(-0.5 * var(--studio-gap,14px) - 2px)}
+#cards>.card[data-insert^="block-"]::after{inset-inline:0;height:4px}
+#cards>.card[data-insert="block-before"]::after{inset-block-start:calc(-0.5 * var(--studio-gap,14px) - 2px)}
+#cards>.card[data-insert="block-after"]::after{inset-block-end:calc(-0.5 * var(--studio-gap,14px) - 2px)}

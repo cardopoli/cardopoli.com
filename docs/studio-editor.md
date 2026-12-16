@@ -13,3 +13,7 @@ Clean theme uses existing local Inter Tight and IBM Plex Mono fonts, Posts laven
 ## Isolated development
 
 Owner authorised branch-only development. See docs/studio-development-testing.md. Workspace shell and branch-only post save implemented; live client and Tasker writes intentionally not connected.
+
+## Media insertion indicator - 16 December 2026
+
+Drag a media preview to show an accent-coloured insertion line before dropping. A vertical line marks a slot in a multi-column grid; a horizontal line marks a slot in a single column. Moving across gaps or rows uses the same slot calculation as the eventual drop. No-op positions, leaving the sequence, cancellation and redraw clear the marker. Move earlier/later/first buttons, legacy conversion confirmation, first-item cover rules, poster validation and undo/redo still use the existing reorder operation. The indicator is transient and does not save or publish anything.

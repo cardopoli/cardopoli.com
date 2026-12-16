@@ -59,6 +59,7 @@ test('Demo composition, mixed media, cover, undo, recovery and save',async()=>{
   addEventListener(key,fn){this['on'+key]=fn;}
   setAttribute(){}
   focus(){}
+  getBoundingClientRect(){const left=Math.max(0,Number(this.dataset.index||1)-1)*114;return {left,top:0,right:left+100,bottom:100};}
   click(){return this.onclick?.();}
   querySelector(tag){return this.children.find(n=>n.tagName===tag.toUpperCase());}
   querySelectorAll(){return [];}
@@ -84,13 +85,22 @@ test('Demo composition, mixed media, cover, undo, recovery and save',async()=>{
  }
  assert.equal(nodes.cards.children.length,3);
  const transfer=new Map();
- const dataTransfer={setData:(k,v)=>transfer.set(k,v),getData:k=>transfer.get(k)};
+ const dataTransfer={types:['application/x-studio-index'],setData:(k,v)=>transfer.set(k,v),getData:k=>transfer.get(k)};
  nodes.cards.children[1].querySelector('img').ondragstart({dataTransfer});
- nodes.cards.children[0].ondrop({dataTransfer,preventDefault(){},stopPropagation(){}});
+ const dropEvent={dataTransfer,clientX:10,clientY:40,preventDefault(){},stopPropagation(){}};
+ nodes.cards.ondragover(dropEvent);
+ assert.equal(nodes.cards.children[0].dataset.insert,'inline-before');
+ nodes.cards.ondrop(dropEvent);
+ assert.ok(nodes.cards.children.every(card=>!card.dataset.insert));
  assert.match(nodes['cover-info'].textContent,/still.jpg/);
  nodes.undo.click();
  assert.match(nodes['cover-info'].textContent,/lake.gif/);
  nodes.redo.click();
+ const moveLater=nodes.cards.children[0].querySelector('details').querySelector('div').children.find(node=>node.textContent==='Move later');
+ moveLater.click();
+ assert.match(nodes['cover-info'].textContent,/lake.gif/);
+ nodes.undo.click();
+ assert.match(nodes['cover-info'].textContent,/still.jpg/);
  window.onbeforeunload({preventDefault(){}});
  assert.ok(memory.get(recoveryKey('demo:')));
  globalThis.confirm=()=>true;
