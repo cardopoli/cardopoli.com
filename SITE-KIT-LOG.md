@@ -503,3 +503,7 @@ Owner approved multi-selection. Media thumbnails toggle selection with visible c
 ## 16 December 2026 - Studio publishing interaction repair
 
 Owner reported Publish changes did nothing and authorised repair. Replaced native browser save confirmation with explicit in-page dialog, surfaced guard and GitHub error messages beside publish control, added upload/commit progress and immediate recovery snapshot before save. Existing non-force update and content conflict checks remain; no post content changes. Pure guard/error smoke tests passed in connector execution; regression fixtures added. Root cause of owner browser failure not reproduced; full Studio suite, authenticated publishing and deployment verification pending.
+
+## 2026-12-16 - Studio editor save
+
+Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata retained. Build verification pending.
