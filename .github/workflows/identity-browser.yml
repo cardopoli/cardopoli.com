@@ -1,0 +1,29 @@
+name: Interface browser checks
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.html', '**/*.css', '**/*.js', '**/*.mjs', '.github/workflows/identity-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare isolated browser driver
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/ui" playwright-core@1.56.1
+      - name: Exercise desktop and mobile in both themes
+        run: NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/identity-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-screenshots
+          path: ui-screens/
+          retention-days: 7

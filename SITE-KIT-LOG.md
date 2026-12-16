@@ -479,3 +479,9 @@ Post Manager groups grid results by month, keeps undated posts and preserves man
 Contact Sheet offers a separate Compose in Editor action. Two same-origin tabs pair through a temporary random channel. The user confirms the selection and Editor asks before retrieving files in sequence through the existing owner-only picker. The existing 10 MB per-file Editor limit applies. A paired Contact Sheet can request previews, return a proposed order and wait for explicit application to the original composition. No Tasker request, approval, save or publication occurs during transfer. No third-party applications receive media.
 
 Node 22.21.0 and 24.14.0 each passed 76 Studio tests, including the earlier navigation fixtures, no-photo compositions, video draft and poster checks, chronological sorting, cross-channel order, rejected file batches and stale or invalid order protection. JS module and inline script syntax, Python fetch_photos.py compilation and saved tools index checks passed. No Hugo binary or real browser available in this environment. Desktop and mobile usability, native Sveltia positioning, authenticated live media transfer, video decoding and production deployment remain to be confirmed. No public templates, content, secrets, authentication or infrastructure changed.
+
+## 16 December 2026 · Studio interface
+
+Shared the Tools visual language across Studio, retained grouped navigation and isolated native Sveltia. Added an explicit theme handoff to creative applications. See docs/studio-design.md.
+
+All 76 Studio tests passed locally. Checked script syntax and 20 catalogue links. Chrome could not initialise locally. The browser harness and screenshots require a Chrome runner. Local Hugo and signed-in production testing remain outstanding.

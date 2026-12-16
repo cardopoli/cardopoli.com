@@ -1,0 +1,85 @@
+/* Cardopoli interface v1. Keep this file identical in both repositories.
+   Layout and artwork belong to the application. Only interface roles are themed. */
+@font-face{font-family:VT323;src:url('../fonts/VT323-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+html[data-studio-ui]{
+  --ui-paper:#fff;--ui-ink:#111;--ui-quiet:#666;--ui-hair:#e2e2e2;--ui-rule:#111;
+  --ui-accent:var(--studio-accent,#d88424);
+  --ui-type:var(--studio-font,"Helvetica Neue",Helvetica,Arial,sans-serif);
+  --ui-space:var(--studio-gap,16px);--ui-edge:clamp(16px,3.2vw,44px);
+  --ui-size:14px;--ui-meta:11px;--ui-weight:700;--ui-track:-.045em;
+  --ui-glow:none;--ui-lines:none;--ui-selection:#fff1df;
+  --ui-mark:repeating-conic-gradient(var(--ui-accent) 0 25%,transparent 0 50%) 0/4px 4px;
+  color-scheme:light;background:var(--ui-paper);
+}
+html[data-studio-ui=terminal]{
+  --ui-paper:#090909;--ui-ink:#ff6b1a;--ui-quiet:#df985f;--ui-hair:#59301b;--ui-rule:#ff6b1a;
+  --ui-accent:var(--studio-accent,#ff6b1a);
+  --ui-type:var(--studio-font,VT323,'Courier New',monospace);
+  --ui-size:19px;--ui-meta:16px;--ui-weight:400;--ui-track:0em;--ui-selection:#22140d;
+  --ui-glow:var(--studio-glow,0 0 2px color-mix(in srgb,currentColor 55%,transparent),0 0 6px color-mix(in srgb,currentColor 24%,transparent));
+  --ui-lines:repeating-linear-gradient(transparent 0 2px,var(--studio-scanline,rgba(255,107,26,.028)) 2px 3px);
+  color-scheme:dark;
+}
+@media screen{
+  html[data-studio-ui] body{
+    --owner-bg:var(--ui-paper);--owner-panel:var(--ui-paper);--owner-ink:var(--ui-ink);--owner-muted:var(--ui-quiet);
+    --owner-font:var(--ui-type);--owner-line:var(--ui-hair);--owner-control:var(--ui-paper);--owner-accent:var(--ui-accent);
+    --owner-selected:var(--ui-selection);--owner-chip:var(--ui-paper);--owner-heading-glow:var(--ui-glow);
+    --owner-radius:0px;--owner-scan:var(--ui-lines);
+    --bg:var(--ui-paper);--paper:var(--ui-paper);--panel:var(--ui-paper);--card:var(--ui-paper);
+    --fg:var(--ui-ink);--ink:var(--ui-ink);--muted:var(--ui-quiet);--dim:var(--ui-quiet);
+    --line:var(--ui-hair);--rule:var(--ui-hair);--faint:var(--ui-hair);--hair:var(--ui-hair);
+    --accent:var(--ui-accent);--accent-ink:#111;--focus:var(--ui-accent);--radius:0px;
+    --ep-ui:var(--ui-type);--sans:var(--ui-type);--font:var(--ui-type);
+    background-color:var(--ui-paper);background-image:var(--ui-lines);color:var(--ui-ink);
+    font-family:var(--ui-type);font-size:var(--ui-size);line-height:1.45;-webkit-font-smoothing:antialiased;
+  }
+  html[data-studio-ui] :is(.tool-shell,.tasker-header,.st-head,.panel,.tabs,.rail,.top,.bar,.pb-basket,.editor-toolbar,.toolbar,.controls){
+    font-family:var(--ui-type);color:var(--ui-ink);border-color:var(--ui-hair);border-radius:0;box-shadow:none;
+  }
+  html[data-studio-ui] :is(.tool-shell-head,.tool-shell-foot,.tasker-header,.top,.rail,.pb-basket,.editor-toolbar){
+    background-color:var(--ui-paper);
+  }
+  html[data-studio-ui] :is(.tool-shell-brand,.tool-shell-head a,.tool-shell h2,.ui-meta,.cp-navlabel,.ep-install,.pb-status,.tasker-tabs,.st-meta,.eyebrow){
+    font:var(--ui-weight) var(--ui-meta)/1.35 var(--ui-type);letter-spacing:.04em;text-transform:uppercase;
+  }
+  html[data-studio-ui] :is(.tool-shell-brand,.ui-heading,.studio-home h2,.tasker-header h1,.st-head h1,#project-builder>h1,.directory-group h2)::before{
+    content:"";display:inline-block;width:12px;height:8px;margin-right:8px;background:var(--ui-mark);opacity:1;vertical-align:middle;
+  }
+  html[data-studio-ui] :is(.tool-shell-brand,.ui-name,#cp-owner>a:first-child,body>header>strong)::after{content:".";color:var(--ui-accent)}
+  html[data-studio-ui] :is(main>header h1,body>header h1,.panel>h1,.container>h1,main>h1,.tasker-header h1,.st-head h1,#project-builder>h1,.section-head h1,.ui-name){
+    font-family:var(--ui-type);font-size:clamp(28px,3.7vw,56px);font-weight:var(--ui-weight);
+    letter-spacing:var(--ui-track);line-height:1.02;text-shadow:var(--ui-glow);color:var(--ui-ink);overflow-wrap:anywhere;
+  }
+  html[data-studio-ui] :is(.intro,.install,.hint,.muted,.subtitle,.lead,.ep-install,.st-meta,.pb-status,.tool-shell-foot,.label,.lbl,.tagline){
+    color:var(--ui-quiet);font-family:var(--ui-type);
+  }
+  html[data-studio-ui] :is(.tool-shell-foot,.links,.intro,.st-meta,.section-head,.pb-basket,.editor-toolbar) a,
+  html[data-studio-ui] :is(.ui-link,[data-studio-switch]){text-decoration:underline;text-underline-offset:3px}
+  html[data-studio-ui] :is(button,select,textarea,input:not([type=color],[type=range],[type=radio],[type=checkbox])):not(:where(.prev *,.typeface *,.palette *,.looks *,.swatch,.artwork *,.paper *)){
+    font-family:var(--ui-type);border-radius:0;box-shadow:none;
+  }
+  html[data-studio-ui] :is(select,textarea,input[type=text],input[type=number],input[type=search],input[type=url],input:not([type])):not(:where(.prev *,.typeface *,.palette *,.paper *)){
+    color:var(--ui-ink);background-color:var(--ui-paper);border-color:var(--ui-hair);
+  }
+  html[data-studio-ui] :is(.tool-shell,.controls,.toolbar,.panel,.tabs,.bar,.actions,.seg,.save,.pick,.install,.ep-install,.tasker-header,.pb-basket,.editor-toolbar,.starters,.formatting,.writing-stages,.nav,.row-actions)
+  :is(button,.button):not(:where(.looks *,.palette *,.swatch,.typeface *,.prev *,.paper *,.stagewrap .stage *,.strip *,.pb-file,.pb-folder,[style*="background"])){
+    color:var(--ui-ink);background-color:var(--ui-paper);border-color:var(--ui-hair);
+    transition:color .15s,border-color .15s,background-color .15s;
+  }
+  html[data-studio-ui] body :is(button.primary,.button.primary,button.go,.pb-primary,button[aria-pressed=true],button[aria-selected=true],button.on):not(:where(.looks *,.swatch,.palette *,.strip *,.prev *,.pb-file,.pb-folder,.typeface *,[data-cp-theme],[data-studio-switch])){
+    background-color:var(--ui-ink);color:var(--ui-paper);border-color:var(--ui-ink);
+  }
+  html[data-studio-ui] :is(.tabs,.writing-stages,.seg,.rail,.tasker-tabs) :is(button,a)[aria-selected=true]{box-shadow:inset 0 -3px var(--ui-accent)}
+  html[data-studio-ui] :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--ui-accent)}
+  html[data-studio-ui] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+  html[data-studio-ui] :is(.tool-shell,.links,.bar,.tabs,.panel,.controls,.editor-toolbar) :is(a,button):hover{border-color:var(--ui-accent);text-decoration:underline;text-underline-offset:3px}
+  html[data-studio-ui] :is(.tool-shell-head,.ui-strip){display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ui-rule);padding:6px var(--ui-edge)}
+  html[data-studio-ui] .tool-shell-head .tool-shell-brand{margin-right:auto}
+  html[data-studio-ui] body [data-studio-switch]{width:auto;min-height:30px;padding:3px 0;margin:0;border:0;background:transparent;color:var(--ui-ink);cursor:pointer;font:var(--ui-weight) var(--ui-meta)/1.25 var(--ui-type);text-transform:uppercase;letter-spacing:.04em}
+  html[data-studio-ui=terminal] :is(.tool-shell-head,.ui-heading,.ui-name,.cp-navlabel){text-shadow:var(--ui-glow)}
+  html[data-studio-ui=terminal] :is(button,select,.button,.panel label,.tool-shell a,.rail-btn,.tabs a,.tasker-tabs a,.bar label,.status,.ep-install button):not(:where(.looks *,.typeface *,.prev *,.palette *)){font-size:max(16px,1rem)}
+}
+@media(prefers-contrast:more),(forced-colors:active){html[data-studio-ui]{--ui-glow:none;--ui-lines:none}}
+@media(prefers-reduced-motion:reduce){html[data-studio-ui] :is(.tool-shell,.panel,.bar,.controls,.tabs,.ui-strip) :is(a,button){transition:none}}
+@media print{[data-studio-switch],.ui-strip{display:none!important}}

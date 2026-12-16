@@ -1,7 +1,18 @@
 /* Single shared owner preference. */
 (function(){const key='cp-studio-theme',root=document.documentElement;
 function read(){try{return localStorage.getItem(key)==='terminal'?'terminal':'clean'}catch{return 'clean'}}
-function apply(t){if(document.body.dataset.cpBackend==='native'){const bar=document.getElementById('cp-owner');if(bar)bar.dataset.ownerTheme=t;}else root.dataset.theme=t;document.querySelectorAll('[data-cp-theme]').forEach(b=>{b.textContent=t==='terminal'?'Clean':'Terminal';b.setAttribute('aria-pressed',String(t==='terminal'))})}
+function apply(t){if(document.body.dataset.cpBackend==='native'){const bar=document.getElementById('cp-owner');if(bar)bar.dataset.ownerTheme=t;}else root.dataset.theme=t;
+if(document.body.dataset.cpBackend!=='native'){
+  root.dataset.studioUi=t;
+  for(const a of document.querySelectorAll('a[data-studio-app]')){
+    const url=new URL(a.href);
+    if(url.origin==='https://cardopoli.github.io'&&url.pathname.startsWith('/tools/')){
+      url.hash='studio-theme='+t;
+      a.href=url.href;
+    }
+  }
+}
+document.querySelectorAll('[data-cp-theme]').forEach(b=>{b.textContent=t==='terminal'?'Clean':'Terminal';b.setAttribute('aria-pressed',String(t==='terminal'))})}
 function toggle(){const t=read()==='terminal'?'clean':'terminal';try{localStorage.setItem(key,t)}catch{}apply(t)}
 const preferenceKey='cp-studio-appearance-v1';
 const choices={
