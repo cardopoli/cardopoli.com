@@ -52,7 +52,7 @@ export async function withBar(response, request, env) {
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Native CMS navigation follows the editing surface
   const backendIcon = /^\/studio(?:\/|$)/.test(path);
   const rewriter = new HTMLRewriter();
-  const identity=admin || /^\/admin\/(editor|workspace)(?:\/|$)/.test(path) ? '' : '<link rel="stylesheet" href="/css/studio-identity.css"><link rel="stylesheet" href="/css/studio-surfaces.css">';
+  const identity=admin || /^\/admin\/(editor|workspace)(?:\/|$)/.test(path) ? '' : '<link rel="stylesheet" href="/css/studio-identity.css"><link rel="stylesheet" href="/css/studio-surfaces.css?v=2">';
   rewriter.on('head',{element(el){
     el.append('<link rel="stylesheet" href="/css/owner-theme.css?v=9">'+identity+'<script src="/js/owner-theme.js?v=6" defer></script>',{html:true});
   }});

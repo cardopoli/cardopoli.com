@@ -485,3 +485,7 @@ Node 22.21.0 and 24.14.0 each passed 76 Studio tests, including the earlier navi
 Shared the Tools visual language across Studio, retained grouped navigation and isolated native Sveltia. Added an explicit theme handoff to creative applications. See docs/studio-design.md.
 
 All 76 Studio tests passed locally. Checked script syntax and 20 catalogue links. Chrome could not initialise locally. The browser harness and screenshots require a Chrome runner. Local Hugo and signed-in production testing remain outstanding.
+
+### Chrome follow-up
+
+The first hosted run found an Overview background override, transient white backgrounds and changing signal canvas filters. Applied the shared surface colours without transitions and removed the signal filter. All 76 local tests passed again. The browser assertions are unchanged.

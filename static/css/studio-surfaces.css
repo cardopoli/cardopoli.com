@@ -1,7 +1,11 @@
 /* Workspace roles. Owner-only pages load this in withBar. The two local
    demo shells also link it directly. The native CMS never loads it. */
 @media screen{
-  html[data-studio-ui] body{--tile:var(--ui-paper);--soft:var(--ui-quiet);--hi:var(--ui-selection);--owner-edge:var(--ui-hair)}
+  html[data-studio-ui] body{
+    background-color:var(--ui-paper)!important;background-image:var(--ui-lines)!important;
+    color:var(--ui-ink)!important;transition:none!important;color-scheme:inherit;
+    --tile:var(--ui-paper);--soft:var(--ui-quiet);--hi:var(--ui-selection);--owner-edge:var(--ui-hair)}
+  html[data-studio-ui] body .studio-signal canvas{filter:none}
   html[data-studio-ui] body #cp-owner{background:var(--ui-paper);border-bottom:1px solid var(--ui-rule);padding-inline:var(--ui-edge);font-family:var(--ui-type)}
   html[data-studio-ui] #cp-owner>a:first-child{font-weight:var(--ui-weight);text-transform:uppercase;letter-spacing:.04em}
   html[data-studio-ui] #cp-owner :is(a,button){text-underline-offset:3px}
@@ -57,7 +61,8 @@
   html[data-studio-ui] body[data-tool=tools] .shell{--mono:var(--ui-type)}
   html[data-studio-ui] :is(.panel code,.panel pre,.panel textarea.code){font-family:ui-monospace,monospace}
   @media(max-width:700px){
-    html[data-studio-ui] body #cp-owner{padding-inline:8px}
+    html[data-studio-ui] body .studio-signal canvas{filter:none}
+  html[data-studio-ui] body #cp-owner{padding-inline:8px}
     html[data-studio-ui] .starters button{flex:1 1 30%;min-height:44px}
     html[data-studio-ui] :is(.bar,.toolbar,.actions,.pb-bar)>*{max-width:100%}
     html[data-studio-ui] :is(.tasker-header,.pb-layout,.tasker-main,.pb-basket,.editor-canvas,.section-head,.st-head){min-width:0}
