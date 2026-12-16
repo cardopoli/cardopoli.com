@@ -76,6 +76,16 @@
 ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.drop-target{outline:2px solid var(--ink);outline-offset:-2px} #oSet{min-height:42px} .actions label{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap} @media(max-width:650px){#tab-posts,#tab-clients,#tab-tags{overflow-x:auto}.actions.show{max-height:33vh;overflow:auto}.pending.show{bottom:calc(33vh + 8px);max-width:calc(100vw - 36px)}}
 .bulk-tags{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.bulk-tags input{width:min(13rem,100%)}
 #tab-posts table{table-layout:fixed}#tab-posts th:first-child{width:36px}#tab-posts th:nth-child(2){width:34%}#tab-posts th.client-col{width:16%}#tab-posts th:last-child{width:76px}#tab-posts td{min-width:0;overflow-wrap:anywhere}#tab-posts .tcol,#tab-posts .gcol,#tab-posts td .ti{min-width:0}#tab-posts textarea.ti{display:block;box-sizing:border-box;resize:vertical;field-sizing:content;min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;width:100%}#tab-posts .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}@media(max-width:650px){#tab-posts table{min-width:700px}}
+
+#postTiles:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:var(--studio-gap,16px)}
+#postTiles article{min-width:0;overflow-wrap:anywhere}
+#postTiles label{position:relative;cursor:pointer;display:grid;gap:6px}
+#postTiles input{position:absolute;top:4px;left:4px;width:22px;height:22px;accent-color:var(--owner-accent,#394eae)}
+#postTiles .frame{aspect-ratio:1;display:grid;place-items:center;background:var(--owner-panel,#eee);overflow:hidden}
+#postTiles img{width:100%;height:100%;object-fit:contain;min-height:0}
+#postTiles input:checked + .frame{outline:3px solid currentColor;outline-offset:-3px}
+#postTiles a{color:inherit;display:inline-block;padding:8px 0}
+#postTable[hidden]{display:none}
 </style>
 <script src="settings.js"></script>
 <link rel="stylesheet" href="/css/backend.css">
@@ -84,7 +94,7 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 <body data-tool="posts">
 <header>
   <div class="top">
-    <h1>Posts</h1>
+    <h1>Post Manager</h1>
     <a class="b" id="contact-sheet-link" href="/studio/sheet" title="Assemble a new post from selected media in the Contact Sheet" hidden>New post from Contact Sheet</a>
     <span class="who" id="who">Loading…</span>
   </div>
@@ -102,17 +112,23 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 
   <section id="tab-posts">
     <div class="bar">
+      <label>View <select id="viewMode"><option value="grid">Grid</option><option value="list">List</option></select></label>
+      <label><input type="checkbox" id="all"> Select all matching posts</label>
+    </div>
+
+    <div class="bar">
       <input id="q" type="search" aria-label="Search posts" placeholder="Search posts, clients, tags…" size="28">
       <select id="fSection" hidden><option value="">All sections</option></select>
       <select id="fProject" aria-label="Category"></select>
       <select id="fClient" hidden aria-label="Client"></select>
       <select id="fDiscipline" hidden aria-label="Discipline"></select>
       <select id="fTag"><option value="">All tags</option></select>
-      <select id="fHidden"><option value="">Shown and hidden</option><option value="shown">Shown only</option><option value="hidden">Hidden only</option><option value="offhome">Off the homepage</option></select>
+      <select id="fHidden"><option value="">Published and drafts</option><option value="shown">Published only</option><option value="hidden">Drafts only</option><option value="offhome">Off the homepage</option></select>
       <span class="muted" id="count"></span>
     </div>
-    <table>
-      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all matching posts" title="Select all matching posts"></th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th class="client-col">Client</th><th class="tcol">Tags</th><th></th></tr></thead>
+    <div id="postTiles"></div>
+    <table id="postTable" hidden>
+      <thead><tr><th>Select</th><th>Post</th><th class="dcol">Date</th><th class="gcol" id="gHead">Filters</th><th class="client-col">Client</th><th class="tcol">Tags</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
@@ -151,7 +167,7 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
   <label class="client-action">Client <input id="aClient" list="clientList" placeholder="Choose or type a client"></label><button class="b client-action" id="setClient">Assign</button><button class="b client-action" id="clearClient">Clear client</button>
   <label class="discipline-action">Discipline <select id="aDiscipline"></select></label><button class="b discipline-action" id="addDiscipline">Add discipline</button><button class="b discipline-action" id="remDiscipline">Remove discipline</button>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
-  <button class="b" id="hide">Hide</button><button class="b" id="show">Show</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
+  <button class="b" id="hide">Move to drafts</button><button class="b" id="show">Publish on save</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
   <button class="b" id="clearSel">Clear selection</button>
 </div>
 <datalist id="clientList"></datalist>
@@ -160,11 +176,12 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 <div class="pending" id="pending">
   <strong>Not saved yet</strong>
   <ul id="pendList"></ul>
-  <button class="b go" id="save">Save all (one change, the site rebuilds once)</button>
+  <button class="b go" id="save">Save all changes</button>
   <button class="b" id="discard">Discard</button>
 </div>
 
-<script>
+<script type="module">
+import {coverPath} from "/js/post-catalog.mjs";
 /* hugo-site-kit Posts (from enricopolicardo.com's Post manager, made general on 4 Dec 2026). The same file on every
    site; what differs is in settings.js next to it (repo, sections, filters or projects, order file). Works on the same
    GitHub repo as Sveltia, using Sveltia's sign-in. It only ever changes the title / tags / projects / draft / home lines of
@@ -347,7 +364,7 @@ async function save() {
     note('Saved. The site updates in a couple of minutes.');
     await load(); render();
   } catch (e) { note('Could not save: ' + e.message, true); }
-  btn.disabled = false; btn.textContent = 'Save all (one change, the site rebuilds once)';
+  btn.disabled = false; btn.textContent = 'Save all changes';
 }
 
 /* ---------- screens ---------- */
@@ -383,19 +400,67 @@ function filtered(viewed = posts.map(view)) {
     && (!fh || (fh === 'offhome' ? !p.home : (fh === 'hidden') === p.draft)));
 }
 function allTags() { const m = new Map(); for (const p of posts.map(view)) for (const t of p.tags) { const k = t.toLowerCase(); const e = m.get(k) || { tag: t, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); }
+const editorLink = p => p.path === 'content/work/'+p.slug+'/index.md'
+  ? '/admin/editor/?post='+encodeURIComponent(p.slug) : editUrl(p);
+$('viewMode').onchange=render;
+function renderGrid(list){
+  const grid=$('postTiles');
+  grid.hidden=$('viewMode').value!=='grid';
+  $('postTable').hidden=!grid.hidden;
+  grid.replaceChildren();
+  if(grid.hidden)return;
+  if(!list.length)grid.textContent='No matches. Try clearing a filter.';
+  for(const p of list){
+    const tile=document.createElement('article');
+    const label=document.createElement('label');
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=selected.has(p.id);
+    check.onchange=()=>{
+      check.checked?selected.add(p.id):selected.delete(p.id);
+      const index=list.indexOf(p);
+      render();
+      grid.querySelectorAll('input')[index]?.focus({preventScroll:true});
+    };
+    const frame=document.createElement('span');
+    frame.className='frame';
+    const cover=String(getField(p.fm,'cover')||'');
+    const url=coverPath({slug:p.slug,draft:p.draft,cover});
+    frame.textContent=p.draft?'Draft':'No cover';
+    if(url){
+      const image=new Image();
+      image.alt='';
+      image.loading='lazy';
+      image.referrerPolicy='no-referrer';
+      image.onerror=()=>frame.textContent='No preview';
+      image.src=url;
+      frame.replaceChildren(image);
+    }
+    label.append(check,frame,nameOf(p));
+    const link=document.createElement('a');
+    link.href=editorLink(p);
+    link.textContent=link.href.includes('/admin/editor/')?'Open in Editor':'Open in Sveltia';
+    link.target='_blank';
+    link.rel='noopener';
+    tile.append(label,link);
+    if(ops.has(p.id))tile.append(' · Changed');
+    grid.append(tile);
+  }
+}
 function render() {
   const viewed = posts.map(view);
   if (S.clients) renderClients(viewed);
   const list = filtered(viewed);
   $('count').textContent = `${list.length} of ${posts.length} posts`;
-  $('rows').innerHTML = list.map(p => `<tr class="${selected.has(p.id) ? 'sel' : ''} ${ops.has(p.id) ? 'changed' : ''}" data-s="${esc(p.id)}">
+  renderGrid(list);
+  $('rows').innerHTML = $('postTable').hidden ? '' : list.map(p => `<tr class="${selected.has(p.id) ? 'sel' : ''} ${ops.has(p.id) ? 'changed' : ''}" data-s="${esc(p.id)}">
     <td><input type="checkbox" aria-label="Select${esc(nameOf(p))}" ${selected.has(p.id) ? 'checked' : ''}></td>
     <td><textarea class="ti" rows="2" data-t="${esc(p.id)}" placeholder="${esc(p.slug)} (no title yet)" title="Type a title, then press Enter">${esc(p.title)}</textarea><div class="muted small">${SECTIONS.length > 1 ? esc(p.sec.label) + ' · ' : ''}${p.photos} photo${p.photos === 1 ? '' : 's'}${p.draft ? ' · <span class="chip hid">hidden</span>' : ''}${S.homeSwitch && !p.home ? ' · <span class="chip hid">off the homepage</span>' : ''}</div></td>
     <td class="muted small dcol">${esc(p.date.slice(0, 10))}</td>
     <td class="gcol">${p.projects.map(s => `<span class="chip p">${esc(projTitle(s))}</span>`).join('')}</td>
     <td class="client-col">${p.client ? `<button class="b small" data-client="${esc(p.client)}">${esc(p.client)}</button>` : '<span class="muted">Unassigned</span>'}</td>
     <td class="tcol">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</td>
-    <td class="links small"><a href="${editUrl(p)}" target="_blank" rel="noopener">Edit</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a></td></tr>`).join('');
+    <td class="links small"><a href="${editorLink(p)}" target="_blank" rel="noopener">Editor</a><a href="${editUrl(p)}" target="_blank" rel="noopener">Sveltia</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a></td></tr>`).join('');
   $('all').checked = list.length > 0 && list.every(p => selected.has(p.id));
   $('all').indeterminate = !$('all').checked && list.some(p => selected.has(p.id));
   $('selN').textContent = `${selected.size} selected`;
@@ -445,7 +510,7 @@ function renderOrder() {
 }
 function renderChecks() {
   const v = posts.map(view), box = [];
-  const links = x => { const p = posts.find(p => p.slug === x.slug); return p ? `<a href="${editUrl(p)}" target="_blank" rel="noopener">Edit</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a>` : ''; };
+  const links = x => { const p = posts.find(p => p.slug === x.slug); return p ? `<a href="${editUrl(p)}" target="_blank" rel="noopener">Sveltia</a><a href="${viewUrl(p)}" target="_blank" rel="noopener">View</a>` : ''; };
   const sec = (title, list, why) => box.push(`<h2>${title} <span class="muted">(${list.length})</span></h2>` + (list.length ? `<p class="muted small">${why}</p><table>${list.map(x => `<tr><td>${esc(x.name)}</td><td class="muted small">${esc(x.extra || '')}</td><td class="links small">${links(x)}</td></tr>`).join('')}</table>` : '<p class="muted small">All good.</p>'));
   sec('Photos the site could not find', missing.map(m => ({ slug: m.post.split('/').pop(), name: m.post.split('/').pop(), extra: m.file + (m.line ? ' (index.md, line ' + m.line + ')' : '') })), 'Only unresolved media references in published posts from the last build. The line number identifies the reference in the post source.');
   if (S.move) sec('Folder differs from ' + G.word, v.filter(p => p.projects.length && !p.projects.includes(p.path.slice(WORK.length+1).split('/')[0])).map(p=>({slug:p.slug,name:nameOf(p),extra:p.path.slice(WORK.length+1).split('/')[0]+' → '+p.projects.join(', ')})), `Use Move folder to organise the editor. A post can belong to several ${G.words}.`);

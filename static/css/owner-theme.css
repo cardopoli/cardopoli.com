@@ -2,7 +2,7 @@
 @font-face{font-family:VT323;src:url('/fonts/VT323-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:Inter Tight;src:url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
 html{--owner-bg:#fcfcfc;--owner-panel:#fff;--owner-ink:#171717;--owner-muted:#666;--owner-line:#dedede;--owner-accent:#b1b4dc;--owner-font:"Inter Tight",system-ui,sans-serif;--owner-radius:6px}
-html[data-theme=terminal]{--owner-bg:#090909;--owner-panel:#22140d;--owner-ink:#ff6b1a;--owner-muted:#df985f;--owner-line:#59301b;--owner-accent:#ff6b1a;--owner-font:VT323,monospace;--owner-radius:0px;color-scheme:dark}
+html[data-theme=terminal]{--owner-bg:#090909;--owner-panel:#090909;--owner-ink:#ff6b1a;--owner-muted:#df985f;--owner-line:#59301b;--owner-accent:#ff6b1a;--owner-font:VT323,monospace;--owner-radius:0px;color-scheme:dark}
 body[data-cp-backend] #cp-owner{box-sizing:border-box;position:relative;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:var(--owner-panel);color:var(--owner-ink);border:0;border-bottom:1px solid var(--owner-line);width:100%;max-width:100%;min-width:0;max-height:none;overflow:visible;font:14px/1.35 var(--owner-font);z-index:61}
 body[data-cp-backend] #cp-owner :is(a,button){display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:32px;padding:6px 10px;background:var(--owner-bg);color:var(--owner-ink);border:1px solid var(--owner-line);border-radius:var(--owner-radius);font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
 body[data-cp-backend] #cp-owner :is(a,button):hover{border-color:var(--owner-ink)}
@@ -24,8 +24,7 @@ html[data-theme=terminal] body[data-cp-backend=true] :is(.muted,.meta,.excerpt,.
 html[data-theme=terminal] body[data-cp-backend=true] #project-builder{--pb-line:var(--owner-line);--pb-muted:var(--owner-muted);--pb-accent:var(--owner-accent);color:var(--owner-ink)}
 html[data-theme=terminal] body[data-cp-backend=true] #cp-owner :is(a,button){font:inherit!important}
 html[data-theme=terminal] body[data-cp-backend=true] #cp-owner .here{background:var(--owner-accent)!important;color:#090909!important}
-body[data-cp-backend=native] #cp-owner{z-index:2147483000;position:fixed;top:0;left:0;right:0}
-body[data-cp-backend=native]{padding-top:var(--cp-owner-height,92px)}
+body[data-cp-backend=native] #cp-owner{position:static;flex:none;z-index:auto}
 @media(max-width:700px){body[data-cp-backend] #cp-owner{gap:4px;padding:8px}body[data-cp-backend] #cp-owner :is(a,button){padding:6px 8px;min-height:36px}body[data-cp-backend] #cp-owner .sp{display:none}}
 @media print{body[data-cp-backend] #cp-owner{display:none}}
 
@@ -78,7 +77,7 @@ html[data-theme=terminal] body[data-cp-backend=true] :focus-visible{outline-colo
 
 /* Sodium-vapour terminal: emitted light, not coloured containers.
    Scanlines belong to the page background, not an overlay on media or output. */
-html[data-theme=terminal]{--owner-panel:#090909;--owner-chip:#090909;--owner-selected:#17100b;--owner-line:#59301b;--owner-glow:0 0 2px #ff6b1a66,0 0 6px #ff6b1a26;--owner-heading-glow:0 0 1px #ff9b43,0 0 3px #ff6b1acc,0 0 8px #ff801466,0 0 16px #ff9d3026;--owner-scan:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(255,107,26,.025) 2px 3px)}
+html[data-theme=terminal]{--owner-panel:#090909;--owner-chip:#090909;--owner-selected:#17100b;--owner-line:#59301b;--owner-glow:none;--owner-heading-glow:var(--studio-glow,0 0 4px #ff6b1a66);--owner-scan:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(255,107,26,.025) 2px 3px)}
 html[data-theme=terminal] body[data-cp-backend=true]{background-color:var(--owner-bg)!important;background-image:var(--owner-scan)!important;--paper:var(--owner-bg);--tile:var(--owner-bg);--cp-soft:var(--owner-bg);--shade:var(--owner-bg);--card:var(--owner-bg);--hi:var(--owner-selected);--faint:var(--owner-line)}
 html[data-theme=terminal] body[data-cp-backend] #cp-owner{background:var(--owner-bg);border-bottom-color:var(--owner-line)}
 html[data-theme=terminal] body[data-cp-backend=true] :is(header,section,aside,.card,.panel,.tile,.list,.task,.batch,.empty,.toolbar,.handover,.plan,.file,.pb-basket,.bar,.rail,.tool,.row){background-color:transparent!important}
@@ -125,6 +124,7 @@ body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] :is(a,button){
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .here{border-bottom-color:#ff6b1a}
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .cp-navlabel{font-size:11px}
 
+#cp-owner #cp-destination{min-width:0;max-width:48vw;font:inherit;background:inherit;color:inherit;border:0;padding:6px;cursor:pointer}
+#cp-destination option,#cp-destination optgroup{background:var(--owner-bg,#111);color:var(--owner-ink,#fff)}
 /* Native CMS toolbar must remain unobstructed. */
-body[data-cp-backend=native]{padding-top:0;padding-bottom:0}
-body[data-cp-backend=native] #cp-owner{position:fixed;top:auto;bottom:0;left:0;right:0;max-height:18vh;overflow:auto;border-top:1px solid var(--owner-line);border-bottom:0}
+body[data-cp-backend=native] #cp-owner{flex-wrap:nowrap;overflow-x:auto}

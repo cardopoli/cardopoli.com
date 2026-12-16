@@ -445,3 +445,19 @@ Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata 
 ## 16 December 2026 - Repair production Hugo build
 
 Cloudflare log at 13:41 identified invalid `else with` after `if` in grid.html introduced by external cover support. Replaced with explicit nested `with` and matching ends; excluded external URL from legacy alt-text regex; ignored empty quoted media references. No content changes. Production build verification pending.
+
+## 16 December 2026 - Cardopoli Studio pilot, local review only
+
+Source baseline cca767cf681db21052f7bf5aec052d2f327f38c9. The GitHub connector supplied a partial snapshot pinned to main. Shell DNS failed, so there was no full Git pull. Kit reference e5b8794 and tools reference 59a31ac. No push, live save or deployment.
+
+- One grouped navigation catalogue for Studio and the owner bar. Kept the native Sveltia media link and moved its bar into document flow. Clean and Terminal share controls. Font, accent, spacing and glow can use CSS variables.
+- Five entry points open the same composition. Rich text stays first, with advanced source available. Tags participate in recovery and undo. Unrepresentable tag lists stay untouched. Settings collapse. Media can be dragged directly or reordered with buttons. Existing file storage, poster capture, concurrency checks and legacy conversion confirmation remain.
+- Post Manager opens as a selectable grid with list and advanced tabs retained. Published covers use the existing catalogue resolver. Drafts and missing images get placeholders. Both views use the same selection, filters, operations and batch save.
+- Contact Sheet retains saved selections and Tasker submission. Existing destination posts can open in Editor without transferring unapproved frames. Library links open separate workspaces. No automatic transfer or approval. Provider interface proposal in docs/media-library.md.
+- The tools launcher listed 17 destinations, including Opportunities. Matched 16 local app paths and four script or plugin paths to the tools file index. Preserved the existing Studio utilities. Links suppress referrers. No external tool receives a selection or token.
+
+Local checks passed on Node 22.21.0. All 21 Studio tests passed, including simulated DOM mixed-media ordering, undo, local draft recovery, legacy preservation, filtering, bulk operations and mocked poster capture. Checked JavaScript files and inline scripts, including the complete manager module after correcting an inline syntax error. Python 3.7 compiled scripts/fetch_photos.py. Checked catalogue paths against the saved index only.
+
+Production build blocked at hugo --minify because Hugo is unavailable. Headless Chrome aborted in macOS application registration before loading a blank page. No real browser acceptance, 1440/390 screenshots, live tools checks, real video decoding, authenticated library, Sveltia Save or Tasker interaction tests. Before release, apply to a current complete checkout, rerun build and tests, and verify all requested journeys in both themes with fictional records. No existing content, Worker settings, storage, authentication, other sites or shared repositories changed.
+
+Owner subsequently approved a main push with the local Hugo and browser checks outstanding. The patch applied cleanly against the pinned files, and all 21 tests passed again on the independent copy. Deployment and visual acceptance remain unverified.

@@ -64,3 +64,24 @@ export function serialize(original,changes){
  if(changes.media!==undefined)fm=setField(fm,'project_media',changes.media);
  return original.start+fm+original.end+(changes.body===undefined?original.body:changes.body);
 }
+
+// Only offer editing when the existing tag list can be represented losslessly.
+export function tagText(fm) {
+ const {lines,i,j}=range(fm,'tags');
+ if(i<0)return '';
+ try {
+  const head=lines[i].slice(5).trim();
+  if(head && j!==i+1)return null;
+  const tags=head?JSON.parse(head):lines.slice(i+1,j).map(line=>{
+   const m=/^\s*-\s+(.+)$/.exec(line);
+   if(!m||/[#:\[\]{}]/.test(m[1]))throw Error();
+   return scalar(m[1]);
+  });
+  if(!Array.isArray(tags)||tags.some(t=>typeof t!=='string'||!t.trim()||/[,\r\n]/.test(t)))return null;
+  return tags.join(', ');
+ }catch{return null;}
+}
+export function tagChanges(initial,value){
+ if(initial===null||initial===value)return {};
+ return {tags:[...new Set(value.split(',').map(t=>t.trim()).filter(Boolean))]};
+}

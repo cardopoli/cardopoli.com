@@ -24,7 +24,11 @@ destination.append(node('h2','Existing post'),chosen,postSearch,postStatus,postR
 function choosePost(p){if(submitting)return;site.value=p.slug;title.value=p.title;state.cover='';persist();renderPosts();draw();}
 function renderPosts(){
  const p=catalogue?.find(x=>x.slug===site.value);chosen.replaceChildren();
- if(p){chosen.append(node('strong',p.title),node('small',[p.client,p.projects.join(', '),p.draft?'Draft':'Published',p.photos+' photos'].filter(Boolean).join(' · ')),btn('Change post',()=>{if(submitting)return;site.value='';persist();renderPosts();postSearch.focus();}));}
+ if(p){
+   const editor=node('a','Open existing post in Editor ↗');
+   editor.href='/admin/editor/?post='+encodeURIComponent(p.slug);
+   editor.target='_blank';editor.rel='noopener';
+   chosen.append(editor,node('strong',p.title),node('small',[p.client,p.projects.join(', '),p.draft?'Draft':'Published',p.photos+' photos'].filter(Boolean).join(' · ')),btn('Change post',()=>{if(submitting)return;site.value='';persist();renderPosts();postSearch.focus();}));}
  else if(site.value)chosen.append(node('small','Previous destination not verified. Select a matching post below.'));
  const q=postSearch.value.trim().toLowerCase();postResults.replaceChildren();
  if(!catalogue)return;

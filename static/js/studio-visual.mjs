@@ -24,7 +24,7 @@ export function mountVisual({source,host,toggle,status,toolbar,onChange}){
    n.ondrop=e=>e.preventDefault();host.append(n);
   });
  }
- function setMode(value){active=value;source.hidden=active;host.hidden=!active;toggle.textContent=active?'Markdown source':'Visual editor';toggle.setAttribute('aria-pressed',String(active));status.textContent=active?'Edit formatted text directly. Complex embeds remain protected; switch to source to edit them.':'Edit the original Markdown. Visual mode protects unsupported blocks.';if(active){parts=blocks(source.value);render();}toolbar.querySelectorAll('[data-format]').forEach(b=>{b.disabled=active&&!['bold','italic','heading'].includes(b.dataset.format);});}
+ function setMode(value){active=value;source.hidden=active;host.hidden=!active;toggle.textContent=active?'Advanced source':'Rich text';toggle.setAttribute('aria-pressed',String(active));status.textContent=active?'':'Edit the original Markdown. Visual mode protects unsupported blocks.';if(active){parts=blocks(source.value);render();}toolbar.querySelectorAll('[data-format]').forEach(b=>{b.hidden=b.disabled=active&&!['bold','italic','heading'].includes(b.dataset.format);});}
  toggle.onclick=()=>setMode(!active);
  return {active:()=>active,refresh:()=>{if(active){parts=blocks(source.value);render();}},reset:()=>setMode(true),format(action){if(!active)return false;if(!focus)return true;const n=focus,i=Number(n.dataset.index);n.focus();if(action==='heading'){n.dataset.heading=n.dataset.heading?'':'## ';n.dataset.level=n.dataset.heading?'2':'';update(i,n);}else if(action==='bold'||action==='italic'){document.execCommand(action,false,null);update(i,n);}return true;}};
 }

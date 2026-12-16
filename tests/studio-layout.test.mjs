@@ -7,4 +7,4 @@ assert.doesNotMatch(w,/(^|[;}])nav\s*\{/);
 assert.match(i,/#cp-owner\{position:relative;display:flex;flex-direction:row/);
 assert.match(i,/html\[data-theme=terminal\] #cp-owner/);
 assert.match(i,/body>header\{flex-wrap:wrap/);
-for(const page of ['workspace','editor'])assert.match(read('static/admin/'+page+'/index.html'),/studio-interaction\.css\?v=5/);
+for(const page of ['workspace','editor'])assert.match(read('static/admin/'+page+'/index.html'),/studio-interaction\.css\?v=6/);
