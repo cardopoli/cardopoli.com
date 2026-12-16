@@ -25,7 +25,7 @@ const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wr
 function menu(path,pill=false) {
   const p=path.split('/').filter(Boolean);
   const sheet=p[0]==='studio'&&p[1]==='sheet';
-  const now=p[0]==='studio'&&p[1]==='tasks'?'tasker':p[0]==='manage'&&p[1]==='terms'?'terms':sheet?'posts':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
+  const now=p[0]==='studio'&&p[1]==='tasks'?'tasker':p[0]==='manage'&&p[1]==='terms'?'terms':sheet?'posts':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&['workspace','editor'].includes(p[1])?'workspace':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
   const a=(href,label,key)=>'<a href="'+href+'"'+(now===key?' class="here" aria-current="page"':'')+(pill?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
   const group=(label,items)=>'<span class="cp-navgroup"><span class="cp-navlabel">'+label+'</span>'+items+'</span>';
   return a('/manage/','Overview','overview')+a('/studio/tasks?site=cardopoli.com','Tasker','tasker')+group('Content',a('/admin/workspace/','Studio','workspace')+a('/admin/manage/','Posts','posts')+(pill?a('/admin/dropbox-media/','Choose from Dropbox','dropbox'):''))+group('Business',a('/studio/links','Clients','clients'))+group('Website',(pill?'':a('/admin/','Admin','admin'))+a('/tools/studio.html','Tools','tools'))+'<span class="sp"></span>'+a('/manage/terms/','Terms','terms')+a('/manage/#workflow','Workflow','help')+a('/','Website','public');

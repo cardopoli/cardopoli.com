@@ -385,3 +385,7 @@ Reviewed This Was Tomorrow Code 2 and Cork Midsummer source. Added conservative 
 ## 16 December 2026 - Studio production beta
 
 Owner explicitly authorised direct main integration and removed temporary preview Worker. Rollback baseline fa2fd4ea28eff379bb5d7952c0f240cafdb526fe. Integrated Studio UI and visual editor, retained main settings and production wrangler/worker configuration, routed saves to main with explicit publish confirmation; existing client, Tasker, Dropbox and Sveltia tools retained as separate live links. Sandbox remains local only. No content or storage changes. Branch regression checks passed; separate preview deployment check failed. Production deployment and browser acceptance pending.
+
+## 16 December 2026 - Studio owner navigation repair
+
+Owner requested retaining the navigation and matching both themes. Scoped workspace sidebar selectors to #nav, restored compact horizontal owner navigation with theme variables, marked Studio active, wrapped header controls and addressed grid and form overflow. No content, credentials or production deployment settings changed. Browser acceptance pending.

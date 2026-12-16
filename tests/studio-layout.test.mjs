@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const w=read('static/css/studio-workspace.css'),i=read('static/css/studio-interaction.css');
+assert.match(w,/#nav\{display:flex/);
+assert.doesNotMatch(w,/(^|[;}])nav\s*\{/);
+assert.match(i,/#cp-owner\{position:relative;display:flex;flex-direction:row/);
+assert.match(i,/html\[data-theme=terminal\] #cp-owner/);
+assert.match(i,/body>header\{flex-wrap:wrap/);
+for(const page of ['workspace','editor'])assert.match(read('static/admin/'+page+'/index.html'),/studio-interaction\.css\?v=5/);
