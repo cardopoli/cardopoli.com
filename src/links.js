@@ -166,13 +166,13 @@ const STYLE = `<style>
 :root{--ink:#111;--dim:#6b6b6b;--line:#e6e6e6;--soft:#f6f6f4;--ok:#1f7a3a;--bad:#b3261e}
 #app{width:100%;max-width:860px;margin:0 auto 96px;box-sizing:border-box}
 .lk-login{max-width:320px;margin:20vh auto}.lk-login h1{font:500 22px/1.3 var(--cp-font);margin:0}
-.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 16px;border-radius:8px;border:1px solid #cfcfcf;background:#fff;color:var(--ink);font:500 14px/1 var(--cp-font);cursor:pointer;text-decoration:none!important;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 16px;border-radius:8px;border:1px solid #cfcfcf;background:var(--owner-control,#fff);color:var(--ink);font:500 14px/1 var(--cp-font);cursor:pointer;text-decoration:none!important;white-space:nowrap;transition:background .15s,border-color .15s}
 .btn:hover{border-color:var(--ink);filter:brightness(.95)}.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}.btn.primary:hover{background:#333}
 .btn.small{min-height:32px;padding:0 12px;font-size:13px}.btn:disabled{opacity:.35;cursor:not-allowed}
 .btn.done{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
 .lk-login button{margin-top:10px}
-input.f,select.f,.lk-login input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;color:var(--ink);box-sizing:border-box}
+input.f,select.f,.lk-login input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid #cfcfcf;border-radius:8px;background:var(--owner-control,#fff);color:var(--ink);box-sizing:border-box}
 .lk-login input{width:100%}input.f:focus,select.f:focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 24px}
 .top h1{font:500 26px/1.2 var(--cp-font);margin:0}.top .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -182,17 +182,17 @@ input.f,select.f,.lk-login input{font:inherit;font-size:15px;min-height:40px;pad
 .badge.warn{background:#fff6e5;border-color:#f0d9a8}
 h2.sec{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:36px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 h2.sec .btn{letter-spacing:0;text-transform:none}
-.card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;margin:0 0 12px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--owner-control,#fff);padding:16px 18px;margin:0 0 12px}
 .card h3{font:500 17px/1.3 var(--cp-font);margin:0}.card .meta{font-size:13px;color:var(--dim);margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;padding:12px 0;border-top:1px solid var(--line)}.card>.line:first-child{border-top:0;padding-top:0}.card .meta+.line{margin-top:12px}
 .line .what{flex:1 1 180px;min-width:0}.line .what b{display:block;font-weight:500}.line .what small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
-.list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--owner-control,#fff)}
 .list a.row,.list .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .list .row:first-child{border-top:0}.list a.row:hover{background:var(--soft)}.list a.row .go{color:var(--dim);font-size:18px}
 .list .row .who b{font-weight:500}.list .row .who small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
 .search{width:100%;margin:0 0 12px}
 .empty{color:var(--dim);padding:16px 0}
-.panel{border:1px solid var(--ink);border-radius:12px;padding:18px;margin:0 0 16px;background:#fff}
+.panel{border:1px solid var(--ink);border-radius:12px;padding:18px;margin:0 0 16px;background:var(--owner-control,#fff)}
 .panel h3{font:500 17px/1.3 var(--cp-font);margin:0 0 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dim)}.grid .wide{grid-column:1/-1}
 .preview{margin:16px 0 4px;padding:12px 14px;background:var(--soft);border-radius:8px;font:500 15px/1.3 var(--cp-font);word-break:break-all}.preview small{display:block;font:400 12px/1.4 var(--cp-font);color:var(--dim);margin-bottom:4px}
@@ -205,7 +205,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .how ol{list-style:none;padding:0;margin:0}.how li{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;line-height:1.45;font-size:14px}
 .how .keep{font-size:13px;color:var(--dim);margin:12px 0 0;line-height:1.45}
 .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:500 11px/1 var(--cp-font);margin-right:8px;vertical-align:1px}
-.how .n{margin:1px 0 0}.n.inv{background:#fff;color:var(--ink)}
+.how .n{margin:1px 0 0}.n.inv{background:var(--owner-control,#fff);color:var(--ink)}
 @media(max-width:640px){.how{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
 .doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--soft);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
 

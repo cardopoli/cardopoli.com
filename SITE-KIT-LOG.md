@@ -401,3 +401,7 @@ Both legacy shortcode and ordered project media now render one native video part
 ## 16 December 2026 - Media terminology and workflow navigation
 
 Owner approved provider-neutral terminology: Media Library, Browse media and New post from Contact Sheet. Dropbox remains the current provider; existing routes, storage operations, saved picks and Tasker approval semantics are unchanged. Tasker now has a separate Workflow navigation group rather than Business. Restored Sveltia media modal binding to the new owner bar (previously only looked for the old floating bar). No new storage adapters implemented. Deployment and owner browser checks pending.
+
+## 16 December 2026 - Complete remaining back-end theme surfaces
+
+Owner reported white Posts table, editing tray, pending panel and chips in Terminal. Converted hardcoded surfaces to shared tokens and added explicit component-level theme rules for Posts, Clients, Overview, Tasker, project builder and Tools. Preserved actual media, ISBN and generated design output colours. Adjusted Posts action-column width and native selection controls. No content or backend state writes. Static regression checks added; browser acceptance still needed.

@@ -28,3 +28,50 @@ body[data-cp-backend=native] #cp-owner{z-index:2147483000;position:fixed;top:0;l
 body[data-cp-backend=native]{padding-top:var(--cp-owner-height,92px)}
 @media(max-width:700px){body[data-cp-backend] #cp-owner{gap:4px;padding:8px}body[data-cp-backend] #cp-owner :is(a,button){padding:6px 8px;min-height:36px}body[data-cp-backend] #cp-owner .sp{display:none}}
 @media print{body[data-cp-backend] #cp-owner{display:none}}
+
+/* 16 Dec 2026: component-level theme tokens. Clean defaults retain the original palette. */
+html{--owner-selected:#eef0fa;--owner-danger-bg:#f6dede;--owner-danger-ink:#a02012;--owner-chip:#eef0fa;--owner-control:#fff;--owner-edge:#e6e6e6}
+html[data-theme=terminal]{--owner-selected:#382015;--owner-danger-bg:#391c12;--owner-danger-ink:#ffad85;--owner-chip:#22140d;--owner-control:#090909;--owner-edge:#59301b}
+html[data-theme=terminal] body[data-cp-backend=true]{color-scheme:dark;--faint:var(--owner-line);--soft:var(--owner-muted)}
+/* Posts: table and fixed editing trays, including dynamically inserted rows. */
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] :is(table,thead,tbody,tfoot,tr,td,th){background-color:var(--owner-bg);color:var(--owner-ink);border-color:var(--owner-line);border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] table{border:1px solid var(--owner-line)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] th{background:var(--owner-panel);color:var(--owner-muted)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] tr:hover td{background:var(--owner-panel)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] tr.sel td{background:var(--owner-selected)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] :is(.actions,.pending,.note){background:var(--owner-panel);color:var(--owner-ink);border-color:var(--owner-line);border-radius:0;box-shadow:none}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] :is(.chip,.chip.p,.chip.hid){background:var(--owner-chip);color:var(--owner-ink);border:1px solid var(--owner-line);border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] :is(.chip.hid,.err){background:var(--owner-danger-bg);color:var(--owner-danger-ink)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] :is(th,.small,.sep,nav.tabs button,.links a){font-family:var(--owner-font);letter-spacing:0;color:var(--owner-muted)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] textarea.ti{background:var(--owner-control)!important;color:var(--owner-ink)!important;border-color:var(--owner-line)!important}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=posts] textarea.ti:focus{border-color:var(--owner-ink)!important}
+body[data-cp-backend=true][data-tool=posts] :is(.links,.links a){white-space:nowrap;overflow-wrap:normal}
+body[data-cp-backend=true][data-tool=posts] #tab-posts th:last-child{width:100px}
+body[data-cp-backend=true][data-tool=posts] .pending{max-width:calc(100vw - 24px);z-index:12}
+body[data-cp-backend=true][data-tool=posts] .actions{z-index:11}
+html[data-theme=terminal] body[data-cp-backend=true] :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--owner-accent)}
+html[data-theme=terminal] body[data-cp-backend=true] :is(input,textarea)::placeholder{color:var(--owner-muted);opacity:.85}
+/* Clients and briefs: never apply to client-visible pages without an owner session. */
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=clients]{--soft:var(--owner-panel);--ok:#9fbc84;--bad:var(--owner-danger-ink)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=clients] :is(.preview,.how,.doc-text,.share-item,.badge,.n.inv){background:var(--owner-panel);color:var(--owner-ink);border-color:var(--owner-line);border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=clients] .badge.warn{background:var(--owner-danger-bg);color:var(--owner-danger-ink)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=clients] .list a.row:hover{background:var(--owner-selected)!important}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=clients] .btn.done{background:#31452a!important;color:#d4e9c1!important;border-color:#9fbc84!important}
+/* Overview: replace explicit light overrides from the legacy backend sheet. */
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=overview] :is(.tools,.workflow,.row,.tool,.search){background:var(--owner-panel)!important;color:var(--owner-ink)!important;border-color:var(--owner-line)!important;border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=overview] :is(.row .t,.row .t a,.crumbs .here,.tool .go,.row .acts a,.row .acts a.cms){color:var(--owner-ink)!important}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=overview] :is(.tool .go,.row .acts a){background:var(--owner-bg)!important;border-color:var(--owner-line)!important}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=overview] .tool:hover{background:var(--owner-selected)!important}
+/* Tasker and project builder status, selection and placeholders. */
+html[data-theme=terminal] body[data-cp-backend=true] :is(.tasker-tabs span,.pb-preview,.pb-folder-icon,.pb-folder-icon::before){background:var(--owner-panel);color:var(--owner-muted);border-color:var(--owner-line);border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true] :is(.tasker-tabs,.tasker-tabs a,.pb-folders,.pb-crumb,.pb-layout .pb-folder,.pb-layout .pb-file){border-color:var(--owner-line)!important}
+html[data-theme=terminal] body[data-cp-backend=true] .tasker-tabs a[aria-current]{border-bottom-color:var(--owner-accent)!important}
+html[data-theme=terminal] body[data-cp-backend=true] :is(.pb-layout .pb-file:hover,.pb-layout .pb-folder:hover,.pb-layout .pb-file[aria-pressed=true]){background:var(--owner-selected)!important}
+html[data-theme=terminal] body[data-cp-backend=true] :is(.task-details>summary,.utilities>summary,.tasker-header h1 span,.intro p,.pb-layout h2,.pb-crumb button){color:var(--owner-muted)!important}
+html[data-theme=terminal] body[data-cp-backend=true] :is(.status,#tasker-error,.note.bad){color:var(--owner-danger-ink)}
+/* Tools chrome, not actual generated output (ISBN, swatches, type or media previews). */
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=tools] :is(.prev,.slot,.snip,.typeface,.chip,.out-wrap,.divider,.pdf-drop,.pdf-row,table.ref td,table.ref code){border-color:var(--owner-line);color:var(--owner-ink)}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=tools] :is(.prev,.slot,.snip,.chip,table.ref code){background:var(--owner-panel);border-radius:0}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=tools] :is(.rail-btn[aria-current=true],.card[aria-pressed=true],.snip[aria-pressed=true]){background:var(--owner-selected)!important;border-color:var(--owner-accent)!important}
+html[data-theme=terminal] body[data-cp-backend=true][data-tool=tools] .isbn-prev{background:#fff;color:#111}
+html[data-theme=terminal] body[data-cp-backend=true] :focus-visible{outline-color:var(--owner-accent)}
