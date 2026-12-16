@@ -405,3 +405,7 @@ Owner approved provider-neutral terminology: Media Library, Browse media and New
 ## 16 December 2026 - Complete remaining back-end theme surfaces
 
 Owner reported white Posts table, editing tray, pending panel and chips in Terminal. Converted hardcoded surfaces to shared tokens and added explicit component-level theme rules for Posts, Clients, Overview, Tasker, project builder and Tools. Preserved actual media, ISBN and generated design output colours. Adjusted Posts action-column width and native selection controls. No content or backend state writes. Static regression checks added; browser acceptance still needed.
+
+## 16 December 2026 - Sodium-vapour Terminal refinement
+
+Owner approved near-black transparent surfaces, restrained phosphor glow and fine static scanlines. Shared owner CSS uses background-only scanlines, no animated flicker, opaque black floating editing panels, orange active states and contrast preference support. Clean mode untouched. No content or service changes. Visual browser acceptance pending.

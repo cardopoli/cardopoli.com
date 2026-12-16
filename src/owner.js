@@ -48,7 +48,7 @@ export async function withBar(response, request, env) {
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
   const backendIcon = /^\/studio(?:\/|$)/.test(path);
   const rewriter = new HTMLRewriter();
-  rewriter.on('head',{element(el){el.append('<link rel="stylesheet" href="/css/owner-theme.css?v=2"><script src="/js/owner-theme.js?v=1" defer></script>',{html:true});}});
+  rewriter.on('head',{element(el){el.append('<link rel="stylesheet" href="/css/owner-theme.css?v=3"><script src="/js/owner-theme.js?v=1" defer></script>',{html:true});}});
   if (backendIcon) rewriter.on('link[rel~="icon"]', {element(el){el.remove();}}).on('head', {element(el){el.append('<link rel="icon" href="/favicon-backend.svg?v=2" type="image/svg+xml">',{html:true});}});
   const out = rewriter.on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); el.setAttribute('data-cp-backend', admin?'native':'true'); el.prepend(bar(path), { html: true }); if (tool === 'posts' && !/^\/studio\/sheet/.test(path)) el.setAttribute('data-owner', 'true'); } }).transform(response);
   const r = new Response(out.body, out);
