@@ -519,3 +519,7 @@ Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata 
 ## 16 December 2026 - Cardopoli Post Manager merge pilot
 
 Owner approved Merge posts. Added contextual action for two or more selected Work posts, main-post choice and review dialog for title, combined text, media order and cover. Git blobs copied under source-specific paths; Dropbox references retained; unsupported relative embeds or special book posts rejected. Source posts kept in place as recoverable drafts (not moved to archive repo), aliases and Tumblr map transferred, display order updated; single non-force commit after explicit confirmation and unchanged-head check. Main metadata retained, tags/categories/disciplines combined; other metadata remains in source drafts. Review is in Posts rather than Studio; link opens resulting post in Studio. No actual posts merged in development. Asset collision smoke check passed in connector; Node fixtures added. Full tests, browser and live build verification pending. Dropbox build media not independently validated.
+
+## 16 December 2026 - Desire Lines in Notes and Tasker
+
+Owner approved extension of shared Notes and Tasker. Registered desirelineseditions.co.uk with its own private Back end folder, and made Notes use Tasker's existing site registry (localhost still supported for notes only). No client folders, customer data, authentication, or existing notes changed. Node syntax and registry checks passed locally; signed-in Dropbox save, task synchronisation and Cloudflare deployment still require live verification.

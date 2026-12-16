@@ -2,7 +2,7 @@
 import { isOwner } from './owner.js';
 import { accessToken } from './inbox.js';
 import { projectPayload,validProjectId } from './project-picks.mjs';
-export const sites=Object.freeze({'cardopoli.com':'Cardopoli.com','enricopolicardo.com':'enricopolicardo.com','thiswastomorrow.co.uk':'thiswastomorrow.co.uk'});
+export const sites=Object.freeze({'cardopoli.com':'Cardopoli.com','enricopolicardo.com':'enricopolicardo.com','thiswastomorrow.co.uk':'thiswastomorrow.co.uk','desirelineseditions.co.uk':'desirelineseditions.co.uk'});
 const valid=h=>Object.hasOwn(sites,h);
 const folder=h=>'/03_PROJECTS/ZZ_Websites/'+sites[h]+'/Back end/';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
