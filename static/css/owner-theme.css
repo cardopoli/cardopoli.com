@@ -124,3 +124,7 @@ body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal]{--owner-bg:#09
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] :is(a,button){text-shadow:0 0 3px #ff6b1a45}
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .here{border-bottom-color:#ff6b1a}
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .cp-navlabel{font-size:11px}
+
+/* Native CMS toolbar must remain unobstructed. */
+body[data-cp-backend=native]{padding-top:0;padding-bottom:0}
+body[data-cp-backend=native] #cp-owner{position:fixed;top:auto;bottom:0;left:0;right:0;max-height:18vh;overflow:auto;border-top:1px solid var(--owner-line);border-bottom:0}

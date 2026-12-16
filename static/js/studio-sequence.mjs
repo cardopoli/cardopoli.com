@@ -1,0 +1,6 @@
+import {legacyMedia} from './studio-legacy-media.mjs';
+import {source,kind,validSource} from './studio-editor-core.mjs';
+// Only standalone, recognised media can be moved. Leave arbitrary embedded markup intact.
+export function sequence(items,body,inline=false){const old=legacyMedia(body).filter(x=>validSource(x.file)&&kind(x.file)===x.type);const images=old.filter(x=>x.type==='image'),films=old.filter(x=>x.type==='video');const wrap=x=>({item:x,legacy:true});return [...(inline?[]:films.map(wrap)),...items.map((item,index)=>({item,index,legacy:false})),...(inline?old:images).map(wrap)];}
+export function consolidate(entries,body){const legacy=entries.filter(x=>x.legacy).map(x=>x.item).sort((a,b)=>b.start-a.start);let remainder=body;for(const x of legacy){if(body.slice(x.start,x.end)!==x.raw)throw Error('Media changed; reopen composition.');remainder=remainder.slice(0,x.start)+remainder.slice(x.end);}return {items:entries.map(({item:x})=>({file:x.file||'',url:x.url||'',title:x.title||'',...(x.poster?{poster:x.poster}:{})})),body:remainder};}
+export function firstCover(items){const x=items[0];if(!x)return '';const s=source(x);if(kind(s)==='image'&&validSource(s))return s;if(kind(s)==='video'&&x.poster&&validSource(x.poster)&&kind(x.poster)==='image')return x.poster;return '';}

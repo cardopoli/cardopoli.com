@@ -425,3 +425,7 @@ Owner approved native CMS styling. Removed legacy backend CSS and navigation scr
 ## 2026-12-16 - Studio editor save
 
 Owner saved branded-trash (published). Existing unknown metadata retained. Build verification pending.
+
+## 16 December 2026 - Unified Studio media sequence and native CMS navigation
+
+Owner approved Tumblr-inspired single media sequence. Recognised legacy photos and video shortcodes appear with ordered media; deliberate reorder asks before moving standalone legacy references into project_media. Existing files, text and covers are not bulk migrated. First item determines cover on reorder; video requires a poster reference for a still cover. Build fetcher now includes local ordered media paths. Native Sveltia owner bar moved to bottom to avoid Save overlap. Automated source tests added; live browser and media migration acceptance pending. Unsupported legacy embeds remain in content.
