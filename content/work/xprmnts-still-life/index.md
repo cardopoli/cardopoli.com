@@ -6,9 +6,7 @@ subtitle: ''
 date: 2019-01-01
 cover: Portfolio/capriati-second-cover-01-_DSC1543.jpg
 columns: masonry
-projects:
-  - commissions
-  - still life
+projects: ["commissions", "still life", "personal"]
 discipline:
   - photography
 client: ''
