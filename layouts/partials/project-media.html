@@ -41,7 +41,7 @@
       </div>
     {{- else if findRE `(?i)\.(mp4|webm|ogv|m4v)$` $path -}}
       <div class="cp-media-tile cp-video-tile">
-        <video controls playsinline preload="none" aria-label="{{ $title | default "Project video" }}" src="{{ $url }}"></video>
+        {{ partial "video-player.html" (dict "page" $page "url" $url "title" $title "poster" .poster "fallback" true) }}
         <a class="cp-media-fallback" href="{{ $url }}">Open video ↗</a>
       </div>
     {{- else if findRE `(?i)\.(jpe?g|png|webp|gif|avif|svg)$` $path -}}

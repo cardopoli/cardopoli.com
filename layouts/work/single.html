@@ -154,7 +154,7 @@
   // only then. The YouTube link moves into the info panel ("Watch on YouTube"). If the post's only photo is the film's
   // own still (the cover), it isn't repeated under the film.
   (() => {
-    document.querySelectorAll('.cp-media').forEach(media => {
+    document.querySelectorAll('.cp-media, .cp-video-tile:not(.cp-media)').forEach(media => {
     const inline = media.classList.contains('cp-inline-media');
     const gallery = document.querySelector('.cp-gallery'), plates = gallery ? [...gallery.querySelectorAll('a.plate')] : [];
     const still = plates[0]?.querySelector('img');
@@ -162,8 +162,9 @@
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return b; };
     media.querySelectorAll('video').forEach(v => {
       const w = document.createElement('div'); w.className = 'cp-vid'; v.before(w); w.append(v); v.controls = false;
-      const b = btn(); b.addEventListener('click', () => { v.controls = true; v.play(); }); w.append(b);
+      const b = btn(); b.addEventListener('click', async () => { v.controls = true; try { await v.play(); } catch { w.classList.remove('playing'); b.hidden = true; v.controls = true; } }); w.append(b);
       v.addEventListener('play', () => w.classList.add('playing'));
+      v.addEventListener('error', () => { b.hidden = true; v.controls = true; media.classList.add('cp-video-error'); });
     });
     let usedStill = false;
     media.querySelectorAll('a.yt[data-yt]').forEach(a => {

@@ -393,3 +393,7 @@ Owner requested retaining the navigation and matching both themes. Scoped worksp
 ## 16 December 2026 - Live back-end consolidation
 
 Owner approved live tools as default. Workspace now links directly to existing client, Tasker, project builder, Dropbox, Posts, Tools, Overview and Sveltia routes; removed sandbox and duplicate sidebar from normal navigation without deleting their source. Single owner top-bar theme control uses cp-studio-theme across pages; legacy Tools toggle removed, native Sveltia controls preserved. Owner-only CSS applies shared Clean chrome and orange Terminal palette. Static route and source regression tests added. Browser acceptance and authenticated action testing pending; no storage mutations.
+
+## 16 December 2026 - Unified native video player
+
+Both legacy shortcode and ordered project media now render one native video partial with metadata preload, explicit poster support and the same quiet play overlay. Ordered media without an explicit poster uses the project cover as a fallback (not an extracted video frame); Cork needs no content migration. Added optional poster to CMS and Studio, preserving it through media serialization. Existing Dropbox URL normalisation retained. Native playback only after user action; fallback link available on error. Browser playback and visual acceptance pending.

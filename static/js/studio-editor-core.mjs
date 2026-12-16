@@ -29,11 +29,11 @@ export function mediaList(fm){
  let out=[];
  if(head){try{out=JSON.parse(head);}catch{throw Error('Complex media format; use Sveltia.');}}
  else {let item;for(const line of lines.slice(i+1,j)){
-  const m=/^\s*(-\s+)?(file|url|title):\s*(.*)$/.exec(line);
+  const m=/^\s*(-\s+)?(file|url|title|poster):\s*(.*)$/.exec(line);
   if(!m)throw Error('Complex media entry; use Sveltia.');
   if(m[1]){item={};out.push(item);}if(!item||Object.hasOwn(item,m[2]))throw Error('Invalid media entry');item[m[2]]=scalar(m[3]);
  }}
- if(!Array.isArray(out)||out.some(x=>!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['file','url','title'].includes(k))||Object.values(x).some(v=>typeof v!=='string')))throw Error('Unsupported media properties; use Sveltia.');
+ if(!Array.isArray(out)||out.some(x=>!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['file','url','title','poster'].includes(k))||Object.values(x).some(v=>typeof v!=='string')))throw Error('Unsupported media properties; use Sveltia.');
  return out;
 }
 export const source=x=>x.file||x.url||'';

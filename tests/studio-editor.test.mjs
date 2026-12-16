@@ -11,3 +11,5 @@ assert.equal(normalise('https://www.dropbox.com/scl/fi/test/video.mp4?rlkey=test
 assert.equal(normalise('https://example.com/dropbox.com/video.mp4?dl=0'),'https://example.com/dropbox.com/video.mp4?dl=0');
 assert(!validSource('javascript:alert(1)'));assert(!validSource('../x.jpg'));
 console.log('Studio editor core passed');
+
+const posterPost=splitPost('---\nproject_media:\n  - file: clip.mp4\n    poster: still.jpg\n---\n');assert.equal(mediaList(posterPost.fm)[0].poster,'still.jpg');assert.equal(mediaList(splitPost(serialize(posterPost,{media:mediaList(posterPost.fm)})).fm)[0].poster,'still.jpg');

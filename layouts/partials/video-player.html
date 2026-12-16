@@ -1,0 +1,16 @@
+{{- /* Shared native video: explicit poster, then project cover for gallery videos. No autoplay. */ -}}
+{{- $poster := "" -}}
+{{- $ref := .poster | default "" -}}
+{{- if and (not $ref) .fallback -}}{{- $ref = .page.Params.cover | default "" -}}{{- end -}}
+{{- if $ref -}}
+  {{- if findRE `(?i)^https?://` $ref -}}
+    {{- $poster = partial "media-url.html" (dict "url" $ref "mode" "raw") -}}
+  {{- else if not (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:|^//` $ref) -}}
+    {{- with .page.Resources.GetMatch $ref -}}
+      {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType -}}
+        {{- $poster = (.Resize "1400x webp q80").RelPermalink -}}
+      {{- else -}}{{- $poster = .RelPermalink -}}{{- end -}}
+    {{- else -}}{{- if hasPrefix $ref "/" -}}{{- $poster = $ref -}}{{- else -}}{{- $poster = printf "%s%s" .page.RelPermalink $ref -}}{{- end -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<video class="clip" controls playsinline preload="metadata" aria-label="{{ .title | default "Project video" }}" src="{{ .url }}"{{ with $poster }} poster="{{ . }}"{{ end }}></video>

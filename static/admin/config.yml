@@ -83,6 +83,7 @@ collections:
           - { name: file, label: Upload photo or video, widget: file, required: false }
           - { name: url, label: Or paste a link, widget: string, required: false }
           - { name: title, label: Title or photo alt text, widget: string, required: false }
+          - { name: poster, label: Video poster, widget: image, required: false, hint: "Optional still image; otherwise the project cover is used." }
       - { name: body, label: Text and custom embeds, widget: markdown, modes: [rich_text, raw], required: false }
       - name: columns
         label: Media layout

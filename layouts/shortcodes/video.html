@@ -8,10 +8,6 @@
   {{- $url = $src -}}
   {{- $url = partial "media-url.html" (dict "url" $url "mode" "raw") -}}
 {{- else -}}{{ with .Page.Resources.GetMatch $src }}{{ $url = .RelPermalink }}{{ end }}{{ end -}}
-{{- $poster := "" -}}
-{{- with .Get "poster" -}}
-  {{- with partial "photo-res.html" (dict "ref" . "page" $.Page) }}{{ $poster = (.Resize "1400x webp q80").RelPermalink }}{{ else }}{{ $poster = . }}{{ end -}}
-{{- end -}}
 {{- with $url -}}
-<video class="clip" controls playsinline preload="metadata" src="{{ . }}"{{ with $poster }} poster="{{ . }}"{{ end }} style="display:block;width:100%;height:auto;margin:1.2em 0"></video>
+{{ partial "video-player.html" (dict "page" $.Page "url" . "poster" ($.Get "poster") "title" ($.Get "title") "fallback" false) }}
 {{- else }}{{ warnf "video missing in %s: %s" .Page.File.Path $src }}{{- end -}}
