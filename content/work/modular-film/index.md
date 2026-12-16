@@ -1,15 +1,39 @@
 ---
-title: "MODULAR - FILM"
+aliases:
+  - /post/805635697999593472/
+  - /work/commissions-2025-01-3/
+draft: false
 date: 2025-01-01T14:21:00
-projects: ["commissions", "creative-direction"]
-discipline: ["motion", "creative-direction"]
-client: "Modular"
-tags: ["commissions", "art direction", "editing", "modular", "creative direction"]
-cover: "01.jpg"
-tumblr_id: "805635697999593472"
-aliases: ["/post/805635697999593472/", "/work/commissions-2025-01-3/"]
-outputs: ["html"]   # no PDF reader page for Tumblr posts
-columns: "1"
+home: true
+feature_on_links: false
+title: MODULAR - FILM
+subtitle: ''
+client: Modular
+cover: ''
+project_media: []
+columns: '1'
+text_layout: panel
+media_in_gallery: false
+projects:
+  - commissions
+  - creative-direction
+discipline:
+  - motion
+  - creative-direction
+tags:
+  - commissions
+  - art direction
+  - editing
+  - modular
+  - creative direction
+project: ''
+credits: []
+background: ''
+ink: '#111111'
+link: ''
+link_label: ''
+description: ''
+outputs:
+  - html
+tumblr_id: '805635697999593472'
 ---
-
-{{< video src="02.mp4" poster="01.jpg" >}}
