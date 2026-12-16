@@ -397,3 +397,7 @@ Owner approved live tools as default. Workspace now links directly to existing c
 ## 16 December 2026 - Unified native video player
 
 Both legacy shortcode and ordered project media now render one native video partial with metadata preload, explicit poster support and the same quiet play overlay. Ordered media without an explicit poster uses the project cover as a fallback (not an extracted video frame); Cork needs no content migration. Added optional poster to CMS and Studio, preserving it through media serialization. Existing Dropbox URL normalisation retained. Native playback only after user action; fallback link available on error. Browser playback and visual acceptance pending.
+
+## 16 December 2026 - Media terminology and workflow navigation
+
+Owner approved provider-neutral terminology: Media Library, Browse media and New post from Contact Sheet. Dropbox remains the current provider; existing routes, storage operations, saved picks and Tasker approval semantics are unchanged. Tasker now has a separate Workflow navigation group rather than Business. Restored Sveltia media modal binding to the new owner bar (previously only looked for the old floating bar). No new storage adapters implemented. Deployment and owner browser checks pending.

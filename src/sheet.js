@@ -55,7 +55,7 @@ export async function sheet(request, env, url) {
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Dropbox', '<div id="project-builder"><h1>New post from Dropbox</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous contact sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=8"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
+    return page('New post from Contact Sheet', '<div id="project-builder"><h1>New post from Contact Sheet</h1><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous Contact Sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=9"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
   }
   // a sample of frames from one job
   if (d === 'job') {
@@ -106,7 +106,7 @@ export async function sheet(request, env, url) {
     <h2><span>${esc(j.name)} <small>${esc(j.year)}</small></span>${j.site ? `<a class="sh-on" href="/work/${esc(j.site)}/" target="_blank" rel="noopener">On the site ↗</a>` : '<span class="sh-new">Not on the site</span>'}</h2>
     <ul class="sh-frames"><li class="sh-wait">Loading frames…</li></ul>
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
-  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact sheet</p><h1>Contact sheet</h1><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). ${SAMPLE} photographs per folder page, in filename order. Load more to see the rest.
+  const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact Sheet</p><h1>Contact Sheet</h1><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). ${SAMPLE} photographs per folder page, in filename order. Load more to see the rest.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
   <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/studio/tasks?site=cardopoli.com">Tasker</a>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
@@ -211,5 +211,5 @@ el('sh-search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('sh-sear
 el('sh-more').onclick=()=>browse(current,query,true);
 browse('');
 })();</script>`;
-  return page('Contact sheet', body + script, head);
+  return page('Contact Sheet', body + script, head);
 }
