@@ -1,0 +1,2 @@
+export function publishBlock({saving,transferring,disabled,title}){if(saving)return 'A save is already in progress.';if(transferring)return 'Media import is still running. Try again when it finishes.';if(disabled)return 'Reopen this post before saving again.';if(!title.trim())return 'Enter a title before saving.';return '';}
+export function githubError(status,method,detail){const clean=typeof detail==='string'?detail.replace(/[\r\n]+/g,' ').slice(0,300):'';return 'GitHub '+status+' '+method+(clean?': '+clean:'')+'. Changes not confirmed.';}

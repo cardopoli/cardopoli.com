@@ -21,3 +21,8 @@ body{font:14px/1.5 var(--font);background:var(--bg);color:var(--ink)}header{back
 #db-list button[aria-pressed=true] .library-check{background:var(--accent);color:var(--accent-ink)}
 .library-actions{position:sticky;top:0;z-index:1;background:var(--paper);padding:8px 0;flex-wrap:wrap}
 #db-result{overflow-wrap:anywhere}
+
+/* Publishing feedback stays beside the action */
+#publish-message{flex-basis:100%;overflow-wrap:anywhere;font-size:13px;color:var(--ink)}
+#publish-dialog{max-width:min(440px,90vw);background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:20px}
+#publish-dialog::backdrop{background:#0008}
