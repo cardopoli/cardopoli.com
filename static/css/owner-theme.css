@@ -118,3 +118,9 @@ body[data-cp-backend=true] > header:has(#studio-signal) :is(#commands,.signal-to
 body[data-cp-backend=true] > header:has(#studio-signal) .header-tools{gap:6px}
 @media(min-width:900px){body[data-cp-backend] #cp-owner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}body[data-cp-backend] #cp-owner .cp-navgroup{flex:0 0 auto;flex-wrap:nowrap}body[data-cp-backend] #cp-owner [data-cp-theme]{position:sticky;right:0;background:var(--owner-bg)!important}}
 @media(max-width:899px){body[data-cp-backend] #cp-owner{gap:4px;padding:6px 8px}body[data-cp-backend] #cp-owner .cp-navgroup{display:contents}body[data-cp-backend] #cp-owner .cp-navlabel,body[data-cp-backend] #cp-owner .sp{display:none}body[data-cp-backend] #cp-owner :is(a,button){min-height:32px}body[data-cp-backend] #cp-owner [data-cp-theme]{margin-left:auto}}
+
+/* Native Sveltia: theme only the owner navigation, never the document root. */
+body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal]{--owner-bg:#090909;--owner-panel:#090909;--owner-ink:#ff6b1a;--owner-muted:#df985f;--owner-line:#59301b;--owner-font:VT323,monospace;--owner-accent:#ff6b1a;font-size:16px;background:#090909;color:#ff6b1a;color-scheme:dark}
+body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] :is(a,button){text-shadow:0 0 3px #ff6b1a45}
+body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .here{border-bottom-color:#ff6b1a}
+body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .cp-navlabel{font-size:11px}

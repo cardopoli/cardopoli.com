@@ -417,3 +417,7 @@ Reduced global bar typography and spacing, removed individual outlines, introduc
 ## 16 December 2026 - Simplify Sveltia post field order
 
 Reordered existing post fields into publishing, identity, media/content, layout, organisation, credits and advanced settings. Clarified labels without changing field keys, widgets, defaults, storage, other collections or existing posts. Section comments document the order rather than introduce nested fields. Browser acceptance pending.
+
+## 16 December 2026 - Native Sveltia appearance
+
+Owner approved native CMS styling. Removed legacy backend CSS and navigation script from Sveltia shell; shared theme applies only to the injected owner bar on native CMS routes, never sets the document theme there. Preserved CMS version, field configuration, authentication and Media Library modal. Static regression test added. Browser acceptance pending.
