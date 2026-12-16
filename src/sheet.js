@@ -55,7 +55,7 @@ export async function sheet(request, env, url) {
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Contact Sheet', '<div id="project-builder"><h1>New post from Contact Sheet</h1><p><a href="/admin/editor/" target="_blank" rel="noopener">Open Editor without transferring selections</a></p><p>Collect media from any folders into one project. Nothing is published until reviewed and approved in Tasker.</p><p><a href="/studio/sheet?legacy=1">Previous Contact Sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=10"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
+    return page('New post from Contact Sheet', '<div id="project-builder"><h1>New post from Contact Sheet</h1><p><a href="/admin/editor/" target="_blank" rel="noopener">Open Editor without transferring selections</a></p><p>Arrange files, then compose in Editor or submit a separate request for Tasker approval. Neither action publishes your selection.</p><p><a href="/studio/sheet?legacy=1">Previous Contact Sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=11"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
   }
   // a sample of frames from one job
   if (d === 'job') {

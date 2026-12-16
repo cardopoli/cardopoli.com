@@ -13,8 +13,8 @@ test('One catalogue for owner and homepage, with native Media Library link',asyn
  const html=bar('/admin/');
  assert.match(html,/<a href="\/admin\/dropbox-media\/"/);
  for(const [name,links] of areas){
-   assert.ok(html.includes('optgroup label="'+name+'"'));
-   for(const [url] of links)assert.ok(html.includes(url));
+   assert.ok(html.includes('<span class="cp-navlabel">'+name+'</span>'));
+   for(const [url] of links)assert.ok(html.includes('href="'+url+'"'));
  }
  assert.match(read('static/js/studio-workspace.mjs'),/for\(const area of areas\)/);
 });
@@ -105,6 +105,27 @@ test('Demo composition, mixed media, cover, undo, recovery and save',async()=>{
  assert.match(post.fm,/cover: "https:\/\/example.invalid\/still.jpg"/);
  assert.equal(mediaList(post.fm).length,3);
  assert.equal(tagText(post.fm),'Blue, Water');
+ await nodes.publish.click();
+ assert.match(JSON.parse(memory.get('cardopoli-studio-demo-v1')).posts.lake.markdown,/draft: false/);
+ for(const [slug,source] of [['text',''],['audio','track.mp3'],['link','article'],['video','film.mp4']]){
+   nodes.new.click();
+   nodes.title.value=slug;
+   if(source){nodes.url.value='https://example.invalid/'+source;nodes.add.click();}
+   await nodes.save.click();
+   const saved=()=>JSON.parse(memory.get('cardopoli-studio-demo-v1')).posts[slug].markdown;
+   assert.match(saved(),/draft: true/);
+   await nodes.publish.click();
+   if(slug==='video'){
+     assert.match(nodes.status.textContent,/poster/);
+     const panel=nodes.cards.children[0].querySelector('details');
+     const poster=panel.children.find(n=>n.placeholder==='Poster image link');
+     poster.value='https://example.invalid/frame.jpg';
+     poster.onchange();
+     await nodes.publish.click();
+     assert.match(saved(),/frame.jpg/);
+   }
+   assert.match(saved(),/draft: false/);
+ }
 });
 
 test('Poster extraction requests a frame and handles decoding failure',async()=>{

@@ -24,16 +24,15 @@ const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wr
 
 // Group the owner navigation by activity, not by implementation.
 function menu(path,pill=false) {
-  const p=path.split('/').filter(Boolean);
+  const p=path.split(/[?#]/)[0].split('/').filter(Boolean);
   const sheet=p[0]==='studio'&&p[1]==='sheet';
   const now=p[0]==='studio'&&p[1]==='tasks'?'tasker':p[0]==='manage'&&p[1]==='terms'?'terms':sheet?'sheet':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='workspace'?'workspace':p[0]==='admin'&&p[1]==='editor'?'editor':p[0]==='admin'&&p[1]==='dropbox-media'?'dropbox':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
   const a=(href,label,key)=>'<a href="'+href+'"'+(now===key?' class="here" aria-current="page"':'')+(pill?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
   const group=(label,items)=>'<span class="cp-navgroup"><span class="cp-navlabel">'+label+'</span>'+items+'</span>';
   const groups=areas.map(([name,links])=>group(name,links.map(link=>a(...link)).join(''))).join('');
-  return a('/admin/workspace/','Studio','workspace')+
-    '<select aria-label="Go to workspace" id="cp-destination"><option value="">Go to…</option>'+
-    areas.map(([name,links])=>'<optgroup label="'+name+'">'+links.filter(([, ,key])=>now!=='admin'||key!=='dropbox').map(([url,label,key])=>'<option value="'+url+'"'+(key===now?' selected':'')+'>'+label+'</option>').join('')+'</optgroup>').join('')+
-    '</select>'+(now==='admin'?a('/admin/dropbox-media/','Media Library','dropbox'):'')+'<noscript>'+groups+'</noscript><button type="button" data-cp-theme aria-pressed="false">Terminal</button>';
+  return a('/admin/workspace/','Studio','workspace') + groups +
+    '<button type="button" data-cp-theme aria-pressed="false">Terminal</button>';
+
 }
 const GROUP_CSS='#cp-owner .cp-navgroup,#cp-float .cp-navgroup{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;border-left:1px solid #444;padding-left:8px}#cp-owner .cp-navlabel,#cp-float .cp-navlabel{color:#bcbcbc;font:10px/1.2 monospace;text-transform:uppercase}#cp-float{max-width:calc(100vw - 24px);flex-wrap:wrap;box-sizing:border-box}';
 const MOBILE_NAV_CSS = "/* Keep owner navigation contained on small screens; links never shrink into each other. */\n#cp-owner,#cp-float{box-sizing:border-box;min-width:0}\n#cp-owner a,#cp-float a,#cp-owner button,#cp-float button{box-sizing:border-box;flex:0 0 auto;white-space:nowrap;line-height:1.35;max-width:100%}\n#cp-owner .cp-navgroup,#cp-float .cp-navgroup{min-width:0;max-width:100%;box-sizing:border-box}\n@media(max-width:640px){\n #cp-owner,#cp-float{flex-wrap:wrap;justify-content:flex-start;align-content:flex-start;gap:5px;padding:8px}\n #cp-owner{width:100%;max-width:100%;max-height:40vh;overflow:auto;position:relative}\n #cp-float{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:35vh;overflow:auto;border-radius:12px}\n #cp-owner .cp-navlabel,#cp-float .cp-navlabel,#cp-owner .sp,#cp-float .sp{display:none}\n #cp-owner .cp-navgroup,#cp-float .cp-navgroup{display:contents}\n #cp-owner a,#cp-float a,#cp-owner button,#cp-float button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 9px;border-radius:6px;font-size:12px;letter-spacing:normal;text-transform:none}\n}";
@@ -50,12 +49,12 @@ export async function withBar(response, request, env) {
   const path = new URL(request.url).pathname;
   // which tool this is (for its colour); client pages and forms have none
   const tool = /^\/studio\/tasks\/?$/.test(path) ? 'tasker' : /^\/manage\/terms\/?$/.test(path) ? 'terms' : /^\/studio\/sheet\/?$/.test(path) ? 'posts' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
-  const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Sveltia itself has its own small link pill
+  const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Native CMS navigation follows the editing surface
   const backendIcon = /^\/studio(?:\/|$)/.test(path);
   const rewriter = new HTMLRewriter();
-  rewriter.on('head',{element(el){el.append('<link rel="stylesheet" href="/css/owner-theme.css?v=7"><script src="/js/owner-theme.js?v=3" defer></script>',{html:true});}});
+  rewriter.on('head',{element(el){el.append('<link rel="stylesheet" href="/css/owner-theme.css?v=8"><script src="/js/owner-theme.js?v=5" defer></script>',{html:true});}});
   if (backendIcon) rewriter.on('link[rel~="icon"]', {element(el){el.remove();}}).on('head', {element(el){el.append('<link rel="icon" href="/favicon-backend.svg?v=2" type="image/svg+xml">',{html:true});}});
-  const out = rewriter.on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); el.setAttribute('data-cp-backend', admin?'native':'true'); el.prepend(bar(path), { html: true }); if (tool === 'posts' && !/^\/studio\/sheet/.test(path)) el.setAttribute('data-owner', 'true'); } }).transform(response);
+  const out = rewriter.on('body', { element(el) { if (tool && !el.getAttribute('data-tool')) el.setAttribute('data-tool', tool); el.setAttribute('data-cp-backend', admin?'native':'true'); if (admin) el.append(bar(path), { html: true }); else el.prepend(bar(path), { html: true }); if (tool === 'posts' && !/^\/studio\/sheet/.test(path)) el.setAttribute('data-owner', 'true'); } }).transform(response);
   const r = new Response(out.body, out);
   r.headers.append('set-cookie', ownerCookie(v));
   r.headers.set('cache-control', 'no-store');

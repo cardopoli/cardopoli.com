@@ -1,3 +1,4 @@
+import {channel,launch,transferId,validateFrames} from './studio-transfer.mjs';
 import {loadPostCatalog,coverPath} from './post-catalog.mjs';
 import {fingerprint,prepareRequest,recoverConflict} from './project-identity.mjs';
 (() => {
@@ -63,7 +64,98 @@ status.setAttribute('role','status');searchBar.append(search,btn('Search',()=>op
 search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open('',search.value.trim());}};
 browse.append(node('h2','Media Library · Dropbox'),pins,searchBar,crumb,folders,grid,footer);
 const summary=node('p'), selected=node('ol',null,'pb-selected'), result=node('p'), submit=btn('Request new post',send), fresh=btn('Start a new project',()=>{if(submitting)return;if(state.frames.length&&!confirm('Start a new selection? Submitted tasks remain in Tasker.'))return;state={id:crypto.randomUUID(),title:'',choice:'new',site:'',frames:[],cover:''};title.value='';choice.value='new';site.value='';postSearch.value='';loadMetadata();persist();renderPosts();draw();});
-const approvalHint=node('small','Requests go to Tasker for review and approval. Nothing is published automatically.','pb-result');submit.className='pb-primary';fresh.className='pb-secondary';result.className='pb-result';result.setAttribute('role','status');basket.append(node('h2','Project selection'),title,choice,site,destination,meta,summary,selected,submit,approvalHint,fresh,result);
+const pairedId=transferId(location.hash);
+if(pairedId){
+  const review=channel(pairedId);
+  const strip=node('div',null,'pb-grid');
+  const info=node('p','Review the open composition separately from your saved selection.');
+  info.setAttribute('role','status');
+  const request=btn('Review Editor sequence',()=>{
+    review.postMessage({type:'request-previews'});
+    info.textContent='Confirm preview sharing in the Editor tab.';
+  });
+  const apply=btn('Send order to Editor',()=>{
+    review.postMessage({type:'review-order',positions:order});
+    info.textContent='Confirm this order in Editor. The first item sets the cover.';
+  });
+  apply.hidden=true;
+  let preview=[],order=[];
+  function arrange(){
+    strip.replaceChildren();
+    order.forEach((index,position)=>{
+      const item=preview[index];
+      const card=node('div');
+      const label=node('strong',(position+1)+' · '+item.kind);
+      const move=to=>{
+        order.splice(to,0,order.splice(position,1)[0]);
+        arrange();
+        strip.children[to].querySelector('button')?.focus();
+      };
+      if(item.image){
+        const img=node('img');
+        img.alt=item.label||item.kind;
+        img.src=item.image;
+        img.referrerPolicy='no-referrer';
+        img.style.cssText='display:block;width:100%;height:130px;object-fit:contain';
+        img.draggable=true;
+        img.ondragstart=e=>e.dataTransfer.setData('application/x-cp-review',String(index));
+        card.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-cp-review'))e.preventDefault();};
+        card.ondrop=e=>{
+          const raw=e.dataTransfer.getData('application/x-cp-review');
+          const from=order.indexOf(Number(raw));
+          if(!raw||from<0||from===position)return;
+          e.preventDefault();
+          order.splice(position,0,order.splice(from,1)[0]);
+          arrange();
+        };
+        card.append(img);
+      }
+      card.append(label);
+      if(position)card.append(btn('Earlier',()=>move(position-1)));
+      if(position+1<order.length)card.append(btn('Later',()=>move(position+1)));
+      strip.append(card);
+    });
+  }
+  review.onmessage=({data})=>{
+    if(data?.type==='review-status'){info.textContent=data.message;return;}
+    if(data?.type!=='previews')return;
+    preview=data.items;
+    order=preview.map((_,i)=>i);
+    info.textContent='Rearrange these previews. Your saved Contact Sheet selection stays separate.';
+    apply.hidden=order.length<2;
+    arrange();
+  };
+  const area=node('section');
+  area.append(request,info,strip,apply);
+  root.prepend(area);
+}
+const sendSelection=btn(pairedId?'Send selection back to Editor':'Compose in Editor',offer);
+const transferStatus=node('p',null,'pb-result');
+transferStatus.setAttribute('role','status');
+let bridge=null;
+function offer(){
+  if(submitting)return;
+  let frames;
+  try{frames=validateFrames(state.frames);}catch(error){transferStatus.textContent=error.message;return;}
+  if(!confirm('Send '+frames.length+' selected files in this order to '+(pairedId?'the original Editor tab':'a new Editor composition')+'? This is separate from Tasker. Nothing will be saved or published.'))return;
+  const message={type:'offer',frames,title:choice.value==='new'?title.value:''};
+  transferStatus.textContent='Waiting for Editor. Keep this tab open. If no tab opens, check pop-up permissions.';
+  bridge?.close();
+  const connect=port=>{
+    bridge=port;
+    port.onmessage=({data})=>{
+      if(data?.type==='ready')port.postMessage(message);
+      if(data?.type==='received')transferStatus.textContent='Selection ready. Switch to Editor to review and add the files.';
+      if(data?.type==='added')transferStatus.textContent='Added to the unsaved composition. Your selection is still here.';
+      if(data?.type==='cancelled')transferStatus.textContent='Transfer cancelled. Your selection is unchanged.';
+    };
+  };
+  if(pairedId){
+    connect(channel(pairedId));
+    bridge.postMessage(message);
+  }else launch('/admin/editor/',connect);
+}
+const approvalHint=node('small','Requests go to Tasker for review and approval. Nothing is published automatically.','pb-result');submit.className='pb-primary';fresh.className='pb-secondary';result.className='pb-result';result.setAttribute('role','status');basket.append(node('h2','Project selection'),title,choice,site,destination,meta,summary,selected,sendSelection,transferStatus,submit,approvalHint,fresh,result);
 function persist(){if(submitting)return;state.title=title.value;state.choice=choice.value;state.site=site.value;destination.hidden=choice.value!=='add';title.readOnly=choice.value==='add';if(choice.value==='add'){state.cover='';loadCatalogue();}meta.hidden=choice.value!=='new';if(choice.value==='new')state.metadata={client:client.value.trim(),projects:cat.controls.filter(x=>x.checked).map(x=>x.value),discipline:disc.controls.filter(x=>x.checked).map(x=>x.value),tags:tags.value.split(',').map(x=>x.trim()).filter(Boolean),date:date.value,draft:true,home:home.checked,instructions:instructions.value};else delete state.metadata;prepareRequest(state,()=>crypto.randomUUID());if(!save(storage,state))result.textContent='Browser storage unavailable; keep this tab open.';}
 for(const e of [title,choice,site,client,tags,date,home,instructions,...cat.controls,...disc.controls])e.addEventListener('input',()=>{persist();if(e===choice)renderPosts();draw();});
 function link(action,path){return api+'?'+new URLSearchParams({do:action,p:path});}
@@ -92,7 +184,7 @@ function draw(){
     (e.folder?folders:grid).append(card);
   }
   folders.hidden=!folders.children.length;grid.hidden=!grid.children.length;
-  more.hidden=!cursor;more.disabled=busy;more.textContent=busy?'Loading…':'Load more';footer.classList.toggle('loading',busy);browse.setAttribute('aria-busy',String(busy));const sent=state.sentFingerprint===fingerprint(state);submit.disabled=submitting||sent||!state.frames.length;submit.textContent=submitting?'Submitting request…':sent?'Request submitted':state.choice==='add'?'Request additions':'Request new post';for(const e of [title,choice,client,tags,date,home,instructions,...cat.controls,...disc.controls])e.disabled=submitting;fresh.disabled=submitting;
+  more.hidden=!cursor;more.disabled=busy;more.textContent=busy?'Loading…':'Load more';footer.classList.toggle('loading',busy);browse.setAttribute('aria-busy',String(busy));const sent=state.sentFingerprint===fingerprint(state);sendSelection.disabled=submitting||!state.frames.length;submit.disabled=submitting||sent||!state.frames.length;submit.textContent=submitting?'Submitting request…':sent?'Request submitted':state.choice==='add'?'Request additions':'Request new post';for(const e of [title,choice,client,tags,date,home,instructions,...cat.controls,...disc.controls])e.disabled=submitting;fresh.disabled=submitting;
 }
 function navigation(){crumb.replaceChildren(btn('Dropbox',()=>open('')));let path='';for(const part of current.split('/').filter(Boolean)){path+='/'+part;const p=path;crumb.append(btn(part,()=>open(p)));}const list=read(pinsKey,[]);pins.replaceChildren(btn('All media',()=>open('')),btn(list.includes(current)?'Unpin folder':'Pin folder',()=>{save(pinsKey,list.includes(current)?list.filter(x=>x!==current):[current,...list]);navigation();}));for(const p of list)pins.append(btn(p.split('/').pop()||'Dropbox root',()=>open(p)));}
 async function open(p='',q='',append=false){const n=++generation;busy=true;if(!append){current=p;query=q;cursor=null;entries=[];}navigation();status.textContent=append?'Loading more files…':'Opening folder…';draw();try{const params=new URLSearchParams({do:q?'search':'list',p});if(q)params.set('q',q);if(append&&cursor)params.set('cursor',cursor);const r=await fetch(api+'?'+params,{cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error);if(n!==generation)return;const seen=new Set(entries.map(e=>e.path));for(const e of data.entries||[])if(!seen.has(e.path)){entries.push(e);seen.add(e.path);}cursor=data.cursor;const nf=entries.filter(e=>e.folder).length,ni=entries.length-nf;status.textContent=[nf?nf+' folder'+(nf===1?'':'s'):'',ni?ni+' file'+(ni===1?'':'s'):''].filter(Boolean).join(' · ')||(cursor?'No supported files on this page':'Empty folder');if(cursor)status.textContent+=' · More available';}catch(e){if(n===generation){status.textContent=e.message;const retry=btn('Retry',()=>open(p,q,append));retry.className='pb-retry';status.append(' ',retry);}}finally{if(n===generation){busy=false;draw();}}}

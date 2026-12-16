@@ -24,7 +24,6 @@ html[data-theme=terminal] body[data-cp-backend=true] :is(.muted,.meta,.excerpt,.
 html[data-theme=terminal] body[data-cp-backend=true] #project-builder{--pb-line:var(--owner-line);--pb-muted:var(--owner-muted);--pb-accent:var(--owner-accent);color:var(--owner-ink)}
 html[data-theme=terminal] body[data-cp-backend=true] #cp-owner :is(a,button){font:inherit!important}
 html[data-theme=terminal] body[data-cp-backend=true] #cp-owner .here{background:var(--owner-accent)!important;color:#090909!important}
-body[data-cp-backend=native] #cp-owner{position:static;flex:none;z-index:auto}
 @media(max-width:700px){body[data-cp-backend] #cp-owner{gap:4px;padding:8px}body[data-cp-backend] #cp-owner :is(a,button){padding:6px 8px;min-height:36px}body[data-cp-backend] #cp-owner .sp{display:none}}
 @media print{body[data-cp-backend] #cp-owner{display:none}}
 
@@ -115,8 +114,17 @@ html[data-theme=terminal] body[data-cp-backend=true] > header:has(#studio-signal
 html[data-theme=terminal] body[data-cp-backend=true] > header:has(#studio-signal) strong{font-size:20px}
 body[data-cp-backend=true] > header:has(#studio-signal) :is(#commands,.signal-toggle){min-height:28px;padding:4px 8px;font-size:14px}
 body[data-cp-backend=true] > header:has(#studio-signal) .header-tools{gap:6px}
-@media(min-width:900px){body[data-cp-backend] #cp-owner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}body[data-cp-backend] #cp-owner .cp-navgroup{flex:0 0 auto;flex-wrap:nowrap}body[data-cp-backend] #cp-owner [data-cp-theme]{position:sticky;right:0;background:var(--owner-bg)!important}}
-@media(max-width:899px){body[data-cp-backend] #cp-owner{gap:4px;padding:6px 8px}body[data-cp-backend] #cp-owner .cp-navgroup{display:contents}body[data-cp-backend] #cp-owner .cp-navlabel,body[data-cp-backend] #cp-owner .sp{display:none}body[data-cp-backend] #cp-owner :is(a,button){min-height:32px}body[data-cp-backend] #cp-owner [data-cp-theme]{margin-left:auto}}
+@media(min-width:900px){
+  body[data-cp-backend] #cp-owner{flex-wrap:wrap;gap:2px 8px}
+  body[data-cp-backend] #cp-owner .cp-navgroup{flex:0 0 auto;flex-wrap:nowrap;gap:1px;padding-left:6px}
+  body[data-cp-backend] #cp-owner :is(a,button){padding-inline:4px}
+}
+@media(max-width:899px){
+  body[data-cp-backend] #cp-owner{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:4px 8px;scrollbar-width:thin}
+  body[data-cp-backend] #cp-owner .cp-navgroup{display:contents}
+  body[data-cp-backend] #cp-owner .cp-navlabel{display:none}
+  body[data-cp-backend] #cp-owner :is(a,button){min-height:38px}
+}
 
 /* Native Sveltia: theme only the owner navigation, never the document root. */
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal]{--owner-bg:#090909;--owner-panel:#090909;--owner-ink:#ff6b1a;--owner-muted:#df985f;--owner-line:#59301b;--owner-font:VT323,monospace;--owner-accent:#ff6b1a;font-size:16px;background:#090909;color:#ff6b1a;color-scheme:dark}
@@ -124,7 +132,10 @@ body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] :is(a,button){
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .here{border-bottom-color:#ff6b1a}
 body[data-cp-backend=native] #cp-owner[data-owner-theme=terminal] .cp-navlabel{font-size:11px}
 
-#cp-owner #cp-destination{min-width:0;max-width:48vw;font:inherit;background:inherit;color:inherit;border:0;padding:6px;cursor:pointer}
-#cp-destination option,#cp-destination optgroup{background:var(--owner-bg,#111);color:var(--owner-ink,#fff)}
-/* Native CMS toolbar must remain unobstructed. */
-body[data-cp-backend=native] #cp-owner{flex-wrap:nowrap;overflow-x:auto}
+/* Keep the CMS and its footer in separate layout rows. */
+body[data-cp-backend=native]{display:flex;flex-direction:column;min-height:100dvh}
+body[data-cp-backend=native] #cp-owner{
+  position:static;order:2147483647;flex:none;margin-top:auto;z-index:auto;
+  max-width:100%;border-top:1px solid var(--owner-line);border-bottom:0;
+  padding-block:3px calc(3px + env(safe-area-inset-bottom,0px));
+}

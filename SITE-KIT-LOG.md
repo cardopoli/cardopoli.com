@@ -461,3 +461,21 @@ Local checks passed on Node 22.21.0. All 21 Studio tests passed, including simul
 Production build blocked at hugo --minify because Hugo is unavailable. Headless Chrome aborted in macOS application registration before loading a blank page. No real browser acceptance, 1440/390 screenshots, live tools checks, real video decoding, authenticated library, Sveltia Save or Tasker interaction tests. Before release, apply to a current complete checkout, rerun build and tests, and verify all requested journeys in both themes with fictional records. No existing content, Worker settings, storage, authentication, other sites or shared repositories changed.
 
 Owner subsequently approved a main push with the local Hugo and browser checks outstanding. The patch applied cleanly against the pinned files, and all 21 tests passed again on the independent copy. Deployment and visual acceptance remain unverified.
+
+## 16 December 2026 - Restore visible owner navigation, local review
+
+Starting point b97d85e. The owner bar now renders Studio, all six groups and the theme switch directly from the shared catalogue. Desktop groups wrap and the mobile strip scrolls. The applications anchor follows hash changes. Native Sveltia receives the bar after the editor in normal flow with the theme scoped to the bar. No changes to editing, storage, publishing or authorisation.
+
+The earlier partial test discovery omitted four Studio files. Searching by filename and fetching the missing template fixtures reproduced the stale owner-theme.css version 6 assertion against version 7. Checked the stylesheet URL and version format instead of pinning an obsolete cache key. Updated the pilot test to expect visible groups and added authenticated Worker fixtures with a simulated HTML rewriter and theme controls.
+
+Local module syntax checks passed. On Node 22.21.0 and 24.14.0 all 72 tests passed, including 23 route variants in both themes and negative authorisation checks. These checks do not render pages. Local socket binding was denied, Safari WebDriver was unreachable and the Chrome process previously aborted at application registration. Authenticated desktop and mobile browser checks, including Sveltia control clearance, are outstanding. No commit or push.
+
+## 16 December 2026 - Studio composition and browser review
+
+Owner subsequently requested a main push for browser testing after the remaining local work. This includes the visible navigation repair above. The default editor now separates Save draft and Publish. A published post requires explicit confirmation before returning to drafts. Video drafts may be saved before a poster is chosen. Audio, link and text compositions work without a photograph. Existing metadata, media formats, approval and non-force save paths remain in place.
+
+Post Manager groups grid results by month, keeps undated posts and preserves manual display order. Selecting a thumbnail updates bulk actions without rebuilding the archive. The list and advanced tools remain available. Studio Appearance stores font, accent, spacing, glow and scanline choices locally.
+
+Contact Sheet offers a separate Compose in Editor action. Two same-origin tabs pair through a temporary random channel. The user confirms the selection and Editor asks before retrieving files in sequence through the existing owner-only picker. The existing 10 MB per-file Editor limit applies. A paired Contact Sheet can request previews, return a proposed order and wait for explicit application to the original composition. No Tasker request, approval, save or publication occurs during transfer. No third-party applications receive media.
+
+Node 22.21.0 and 24.14.0 each passed 76 Studio tests, including the earlier navigation fixtures, no-photo compositions, video draft and poster checks, chronological sorting, cross-channel order, rejected file batches and stale or invalid order protection. JS module and inline script syntax, Python fetch_photos.py compilation and saved tools index checks passed. No Hugo binary or real browser available in this environment. Desktop and mobile usability, native Sveltia positioning, authenticated live media transfer, video decoding and production deployment remain to be confirmed. No public templates, content, secrets, authentication or infrastructure changed.
