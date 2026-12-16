@@ -1,0 +1,2 @@
+export function selection(){const entries=new Map();return {has:p=>entries.has(p),toggle(e){if(entries.has(e.path))entries.delete(e.path);else entries.set(e.path,e);},add(e){if(!entries.has(e.path))entries.set(e.path,e);},remove:p=>entries.delete(p),clear:()=>entries.clear(),values:()=>[...entries.values()]};}
+export function fileIssue(e){if(e.folder)return 'Folder';if(!/\.(jpe?g|png|gif|webp|avif|mp4|webm|m4v|ogv|mp3|wav|ogg|m4a|flac|pdf)$/i.test(e.name))return 'Unsupported format';if(e.size>10*1024*1024)return 'Over 10 MB';if(e.size===0)return 'Empty file';return '';}
