@@ -168,9 +168,9 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
   <label class="discipline-action">Discipline <select id="aDiscipline"></select></label><button class="b discipline-action" id="addDiscipline">Add discipline</button><button class="b discipline-action" id="remDiscipline">Remove discipline</button>
 <span class="gcol"><select id="aProj"></select> <button class="b" id="addProj">Add</button> <button class="b" id="moveProj" hidden>Move folder</button> <button class="b" id="remProj">Remove</button></span>
   <button class="b" id="hide">Move to drafts</button><button class="b" id="show">Publish on save</button><span id="homeBtns" hidden><button class="b" id="homeOff">Off the homepage</button><button class="b" id="homeOn">On the homepage</button></span>
-  <button class="b" id="clearSel">Clear selection</button>
+  <button class="b go" id="mergePosts" hidden disabled>Merge posts</button><button class="b" id="clearSel">Clear selection</button>
 </div>
-<datalist id="clientList"></datalist>
+<dialog id="mergeDialog" aria-labelledby="mergeHeading" style="width:min(760px,94vw);max-height:85vh;overflow:auto;background:var(--owner-control,var(--paper));color:var(--ink);border:1px solid var(--line);padding:20px"><h2 id="mergeHeading">Merge posts</h2><p>Choose the post whose address and main settings will be kept. Other posts will become recoverable drafts. Nothing changes until you confirm.</p><label>Main post <select id="mergeMain"></select></label><button class="b" id="mergePrepare">Prepare preview</button><p id="mergeStatus" role="status"></p><section id="mergeReview" hidden><p id="mergeSummary"></p><label>Title <input id="mergeTitle"></label><label style="display:block">Combined text <textarea id="mergeBody" rows="8" style="display:block;width:100%"></textarea></label><h2>Media sequence</h2><ol id="mergeMedia"></ol><label>Cover <select id="mergeCover"></select></label><p>Tags, categories and disciplines are combined. Other metadata stays with the main post; all source metadata remains in the retained drafts.</p><button class="b go" id="mergeCommit">Confirm merge</button></section><button class="b" id="mergeCancel">Cancel</button></dialog><datalist id="clientList"></datalist>
 <datalist id="tagList"></datalist>
 
 <div class="pending" id="pending">
@@ -181,6 +181,8 @@ ol.order li[draggable]{cursor:grab} .drag-grip{color:var(--soft)} ol.order li.dr
 </div>
 
 <script type="module">
+import {prepareMerge} from "/js/studio-post-merge.mjs";
+import {serialize,splitPost} from "/js/studio-editor-core.mjs";
 import {chronological} from "/js/studio-archive.mjs";
 import {coverPath} from "/js/post-catalog.mjs";
 /* hugo-site-kit Posts (from enricopolicardo.com's Post manager, made general on 4 Dec 2026). The same file on every
@@ -477,6 +479,8 @@ function updateSelection(list){
   $('all').checked = list.length > 0 && list.every(p => selected.has(p.id));
   $('all').indeterminate = !$('all').checked && list.some(p => selected.has(p.id));
   $('selN').textContent = `${selected.size} selected`;
+  $('mergePosts').hidden=REPO!=='cardopoli/cardopoli.com'||selected.size<2;
+  $('mergePosts').disabled=selected.size<2;
   $('actions').classList.toggle('show', selected.size > 0);
 }
 function renderSummary(tags){
@@ -541,6 +545,81 @@ $('rows').addEventListener('change', e => { const i = e.target.closest('textarea
 $('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('textarea.ti')) e.target.blur(); });
 $('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr || e.target.closest('a, button, textarea.ti')) return; const s = tr.dataset.s; selected.has(s) ? selected.delete(s) : selected.add(s); render(); });
 $('all').onchange = e => { for (const p of filtered()) e.target.checked ? selected.add(p.id) : selected.delete(p.id); render(); };
+let mergeRecords=[],mergePlan=null,mergeHead='',mergeBusy=false;
+const mergeStatus=s=>$('mergeStatus').textContent=s;
+const mergePending=()=>[...ops.values()].some(l=>l.length)||orderDirty||$('save').disabled;
+function mergeMediaRows(){
+ const list=$('mergeMedia');list.replaceChildren();
+ mergePlan.items.forEach((item,i)=>{
+ const li=document.createElement('li'),label=document.createElement('span');label.textContent=(item.file||item.url||'')+' '+(item.title||'');li.append(label);
+ for(const [delta,name] of [[-1,'Earlier'],[1,'Later']]){const b=document.createElement('button');b.type='button';b.className='b';b.textContent=name;b.disabled=i+delta<0||i+delta>=mergePlan.items.length;b.onclick=()=>{const j=i+delta;[mergePlan.items[i],mergePlan.items[j]]=[mergePlan.items[j],mergePlan.items[i]];mergeMediaRows();};li.append(' ',b);}
+ list.append(li);
+ });
+}
+$('mergePosts').onclick=()=>{
+ if(mergePending()){note('Save or discard pending Post Manager changes before merging.',true);return;}
+ mergeRecords=[...selected].map(id=>posts.find(p=>p.id===id)).filter(Boolean);
+ if(mergeRecords.length<2)return;
+ $('mergeMain').replaceChildren(...mergeRecords.map(p=>new Option(nameOf(p),p.path)));
+ $('mergeReview').hidden=true;mergePlan=null;mergeStatus('');$('mergeDialog').showModal();
+};
+$('mergeCancel').onclick=()=>{if(!mergeBusy)$('mergeDialog').close();};
+$('mergeDialog').addEventListener('cancel',e=>{if(mergeBusy)e.preventDefault();});
+$('mergeMain').onchange=()=>{mergePlan=null;$('mergeReview').hidden=true;mergeStatus('Prepare a new preview.');};
+$('mergePrepare').onclick=async()=>{
+ if(mergeBusy)return;mergeBusy=true;$('mergePrepare').disabled=true;$('mergeMain').disabled=true;$('mergeReview').hidden=true;mergePlan=null;mergeStatus('Reading current posts and media…');
+ try{
+ const head=(await gh('/repos/'+REPO+'/git/ref/heads/'+BRANCH)).object.sha;
+ const tree=await gh('/repos/'+REPO+'/git/trees/'+head+'?recursive=1');if(tree.truncated)throw Error('Repository tree incomplete.');
+ const target=$('mergeMain').value,ordered=[mergeRecords.find(p=>p.path===target),...mergeRecords.filter(p=>p.path!==target)];
+ const records=[];
+ for(const p of ordered){const r=await gh('/repos/'+REPO+'/contents/'+encodeURI(p.path)+'?ref='+head);const text=new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));records.push({...p,text});}
+ const plan=prepareMerge(records,tree.tree);
+ mergeRecords=records;mergePlan=plan;mergeHead=head;
+ $('mergeTitle').value=getField(plan.main.fm,'title')||records[0].slug;$('mergeBody').value=plan.body;
+ const coverChoices=[...new Set([plan.cover,...plan.items.flatMap(x=>[x.file||x.url,x.poster]).filter(x=>x&&/\.(jpe?g|png|gif|webp|avif)(?:[?#]|$)/i.test(x))].filter(Boolean))];
+ $('mergeCover').replaceChildren(new Option('No cover',''),...coverChoices.map(x=>new Option(x,x)));$('mergeCover').value=plan.cover;
+ const live=records.some(p=>String(getField(splitPost(p.text).fm,'draft'))!=='true');
+ $('mergeSummary').textContent=plan.items.length+' media items · '+(records.length-1)+' source posts retained as drafts · '+(live?'Merged post will be published.':'Merged post remains a draft.');
+ $('mergeCommit').textContent=live?'Confirm and publish merge':'Confirm draft merge';mergeMediaRows();$('mergeReview').hidden=false;mergeStatus('Review the combined content before confirming.');
+ }catch(e){mergeStatus(e.message);}finally{mergeBusy=false;$('mergePrepare').disabled=false;$('mergeMain').disabled=false;}
+};
+$('mergeCommit').onclick=async()=>{
+ if(mergeBusy||!mergePlan)return;
+ const title=$('mergeTitle').value.trim();if(!title){mergeStatus('Enter a title.');return;}
+ mergeBusy=true;$('mergeDialog').inert=true;mergeStatus('Checking repository before merging…');
+ let committed='';
+ try{
+ const head=(await gh('/repos/'+REPO+'/git/ref/heads/'+BRANCH)).object.sha;if(head!==mergeHead)throw Error('Repository changed. Prepare the preview again.');
+ const target=mergeRecords[0],others=mergeRecords.slice(1),sourceSlugs=new Set(others.map(p=>p.slug));
+ const union=key=>[...new Set(mergeRecords.flatMap(p=>asList(getField(splitPost(p.text).fm,key))))];
+ const aliases=[...new Set([...union('aliases'),...others.map(p=>getField(splitPost(p.text).fm,'url')||'/work/'+p.slug+'/')])];
+ const own=getField(mergePlan.main.fm,'url')||'/work/'+target.slug+'/';
+ const normal=x=>String(x).replace(/\/$/,'');
+ if(aliases.some(x=>!/^\/(?!\/)[^?#\\]*$/.test(x)))throw Error('Unsupported alias; merge manually.');
+ const draft=mergeRecords.every(p=>String(getField(splitPost(p.text).fm,'draft'))==='true');
+ const fields={title,cover:$('mergeCover').value,draft,tags:union('tags'),projects:union('projects'),discipline:union('discipline'),aliases:aliases.filter(x=>normal(x)!==normal(own))};
+ const files=[...mergePlan.copies,{path:target.path,mode:'100644',type:'blob',content:serialize(mergePlan.main,{fields,body:$('mergeBody').value,media:mergePlan.items})}];
+ for(const p of others)files.push({path:p.path,mode:'100644',type:'blob',content:serialize(splitPost(p.text),{fields:{draft:true,home:false,merged_into:target.slug}})});
+ const read=async path=>{const r=await gh('/repos/'+REPO+'/contents/'+path+'?ref='+head);return new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));};
+ const legacy=JSON.parse(await read('data/legacy_posts.json'));for(const [id,slug] of Object.entries(legacy))if(sourceSlugs.has(slug))legacy[id]=target.slug;
+ files.push({path:'data/legacy_posts.json',mode:'100644',type:'blob',content:JSON.stringify(legacy,null,2)+'\n'});
+ const orderSource=await read(ORDER),nextOrder=parseOrder(orderSource);for(const key of Object.keys(nextOrder))nextOrder[key]=[...new Set(nextOrder[key].map(x=>sourceSlugs.has(x)?target.slug:x))];
+ const orderOutput=Object.entries(nextOrder).map(([k,v])=>k+':'+(v.length?'\n'+v.map(x=>'  - '+JSON.stringify(x)).join('\n'):' []')).join('\n')+'\n';
+ files.push({path:ORDER,mode:'100644',type:'blob',content:orderOutput});
+ const log=await read('SITE-KIT-LOG.md');files.push({path:'SITE-KIT-LOG.md',mode:'100644',type:'blob',content:log+'\n## '+new Date().toISOString().slice(0,10)+' - Post merge\n\nMerged '+others.map(p=>p.slug).join(', ')+' into '+target.slug+'. Source posts retained as drafts; aliases and legacy mapping updated. Build verification pending.\n'});
+ const base='/repos/'+REPO+'/git',parent=await gh(base+'/commits/'+head);
+ const tree=await gh(base+'/trees',{method:'POST',body:JSON.stringify({base_tree:parent.tree.sha,tree:files})});
+ const commit=await gh(base+'/commits',{method:'POST',body:JSON.stringify({message:'Posts: merge into '+target.slug,tree:tree.sha,parents:[head]})});
+ await gh(base+'/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});committed=commit.sha;
+ $('mergeDialog').inert=false;$('mergeDialog').close();selected.clear();mergePlan=null;
+ note('Merge committed '+committed.slice(0,7)+'. Website build pending.');
+ const link=document.createElement('a');link.className='b';link.href='/admin/editor/?post='+encodeURIComponent(target.slug);link.textContent='Open merged post in Studio Editor';$('msg').append(link);
+ try{await load();render();}catch(e){note('Merge committed '+committed.slice(0,7)+'. Reload Posts to see the result.',true);}
+ }catch(e){mergeStatus(committed?'Merge committed '+committed.slice(0,7)+'. Reload Posts.':'Merge not confirmed: '+e.message);}
+ finally{mergeBusy=false;$('mergeDialog').inert=false;}
+};
+
 $('clearSel').onclick = () => { selected.clear(); render(); };
 filterOptions('fDiscipline', 'All disciplines', [['-', 'Unassigned'], ...Object.entries(disciplineNames)]);
 filterOptions('aDiscipline', 'Choose a discipline', Object.entries(disciplineNames));

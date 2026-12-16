@@ -515,3 +515,7 @@ Owner approved repair after Remove did nothing. Removed native confirmation depe
 ## 2026-12-16 - Studio editor save
 
 Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata retained. Build verification pending.
+
+## 16 December 2026 - Cardopoli Post Manager merge pilot
+
+Owner approved Merge posts. Added contextual action for two or more selected Work posts, main-post choice and review dialog for title, combined text, media order and cover. Git blobs copied under source-specific paths; Dropbox references retained; unsupported relative embeds or special book posts rejected. Source posts kept in place as recoverable drafts (not moved to archive repo), aliases and Tumblr map transferred, display order updated; single non-force commit after explicit confirmation and unchanged-head check. Main metadata retained, tags/categories/disciplines combined; other metadata remains in source drafts. Review is in Posts rather than Studio; link opens resulting post in Studio. No actual posts merged in development. Asset collision smoke check passed in connector; Node fixtures added. Full tests, browser and live build verification pending. Dropbox build media not independently validated.

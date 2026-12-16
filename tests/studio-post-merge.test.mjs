@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planAssets,prepareMerge} from '../static/js/studio-post-merge.mjs';
+const a={slug:'a',path:'content/work/a/index.md',text:'---\ntitle: A\ncover: 01.jpg\n---\n![](01.jpg)\nText A\n'},b={slug:'b',path:'content/work/b/index.md',text:'---\ntitle: B\n---\n![](01.jpg)\nText B\n'};
+const tree=[{path:'content/work/a/01.jpg',type:'blob',mode:'100644',sha:'a'},{path:'content/work/b/01.jpg',type:'blob',mode:'100644',sha:'b'}];
+test('merge copies colliding bundle media without changing originals',()=>{const m=prepareMerge([a,b],tree);assert.deepEqual(m.items.map(x=>x.file),['01.jpg','merged-media/b/01.jpg']);assert.equal(m.cover,'01.jpg');assert.match(m.body,/Text A[\s\S]*Text B/);assert.equal(m.copies[0].sha,'b');});
+test('refuses unsafe relative links and duplicate selections',()=>{assert.throws(()=>prepareMerge([a,{...b,text:b.text+'[file](other.pdf)'}],tree),/relative/);assert.throws(()=>prepareMerge([a,a],tree),/different/);});
+test('preserves Dropbox paths and refuses collisions',()=>{const p=planAssets([a,b],tree);assert.equal(p.remap(b,'Portfolio/image.jpg'),'Portfolio/image.jpg');assert.throws(()=>p.remap(b,'../escape.jpg'));});
