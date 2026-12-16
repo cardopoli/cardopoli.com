@@ -1,16 +1,34 @@
 ---
-title: "LAUWD - LOCKDOWN EASE"
+draft: false
 date: 2020-01-01
-draft: true
 home: true
-cover: "Portfolio/lauwd-lockdown-ease-01-_R001781.jpg"
-columns: "overview"
-projects: ["commissions"]
-discipline: ["photography"]
-client: "Lauwd"
+feature_on_links: false
+title: LAUWD - LOCKDOWN EASE
+subtitle: ''
+client: Lauwd
+cover: Portfolio/lauwd-lockdown-ease-01-_R001781.jpg
+project_media: []
+columns: masonry
+text_layout: panel
+media_in_gallery: true
+projects:
+  - commissions
+discipline:
+  - photography
+tags: []
+project: ''
 credits:
-  - { role: "Year", name: "2020", source: "Dropbox commission folder year; precise shoot date not established" }
-outputs: ["html"]
+  - role: Year
+    name: '2020'
+    link: ''
+    source: Dropbox commission folder year; precise shoot date not established
+background: ''
+ink: '#111111'
+link: ''
+link_label: ''
+description: ''
+outputs:
+  - html
 ---
 
 ![](Portfolio/lauwd-lockdown-ease-01-_R001781.jpg)
