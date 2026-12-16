@@ -437,3 +437,7 @@ Corrected a malformed string replacement in the previous commit's Python fetcher
 ## 16 December 2026 - Studio acceptance repairs
 
 Fixed CMS order test splitting at nested fields. Added browser-side video still capture for supported sources, with explicit fallback for CORS or decoding failure; poster files included in save and recovery. Prevented deliberate first-video reorder without a poster and supported external image covers on public grid and catalogue. No existing post changes. Native CMS and live drag/drop browser checks still required. Obsolete Cloudflare preview integration must be disconnected in Cloudflare/GitHub settings; not accessible to this connector.
+
+## 2026-12-16 - Studio editor save
+
+Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata retained. Build verification pending.
