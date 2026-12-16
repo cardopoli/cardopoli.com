@@ -98,3 +98,23 @@ html[data-theme=terminal] body[data-cp-backend=true] :is(.primary,.btn.primary,.
 html[data-theme=terminal] body[data-cp-backend=true] :is(#preview-area,.isbn-prev,.pair,.palette,.typeface,.prev img,.prev video){text-shadow:none}
 html[data-theme=terminal] body[data-cp-backend=true] :is(#preview-area,.isbn-prev,.pair,.palette,.typeface) *{text-shadow:none!important}
 @media(prefers-contrast:more),(forced-colors:active){html[data-theme=terminal]{--owner-glow:none;--owner-heading-glow:none;--owner-scan:none}html[data-theme=terminal] body[data-cp-backend] *{text-shadow:none!important}}
+
+/* Compact global navigation: quiet text links, not a row of large buttons. */
+body[data-cp-backend] #cp-owner{gap:4px 9px;padding:6px 12px;font-size:13px;line-height:1.25;align-items:center}
+body[data-cp-backend] #cp-owner :is(a,button){min-height:28px;padding:4px 6px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;box-shadow:none;font:inherit;white-space:nowrap}
+body[data-cp-backend] #cp-owner .cp-navgroup{gap:2px;padding-left:8px}
+body[data-cp-backend] #cp-owner .cp-navlabel{font-size:10px;letter-spacing:0;white-space:nowrap}
+body[data-cp-backend] #cp-owner .sp{flex:1 1 0;min-width:0}
+body[data-cp-backend] #cp-owner .here{background:transparent;color:var(--owner-ink);border-bottom:1px solid var(--owner-ink)}
+body[data-cp-backend] #cp-owner [data-cp-theme]{border:1px solid var(--owner-line);margin-left:0;padding:4px 8px}
+html[data-theme=terminal] body[data-cp-backend] #cp-owner{font-size:16px;gap:4px 8px}
+html[data-theme=terminal] body[data-cp-backend] #cp-owner .cp-navlabel{font-size:11px;color:var(--owner-muted);text-shadow:none}
+html[data-theme=terminal] body[data-cp-backend] #cp-owner :is(a,button){background:transparent!important;color:var(--owner-ink)!important;border-color:transparent!important;text-shadow:0 0 3px #ff6b1a45}
+html[data-theme=terminal] body[data-cp-backend] #cp-owner .here{background:transparent!important;color:var(--owner-ink)!important;border-bottom:1px solid var(--owner-accent)!important;text-shadow:var(--owner-glow)}
+html[data-theme=terminal] body[data-cp-backend] #cp-owner [data-cp-theme]{border:1px solid var(--owner-line)!important}
+html[data-theme=terminal] body[data-cp-backend=true] > header:has(#studio-signal){padding:7px 14px;gap:8px;min-height:0}
+html[data-theme=terminal] body[data-cp-backend=true] > header:has(#studio-signal) strong{font-size:20px}
+body[data-cp-backend=true] > header:has(#studio-signal) :is(#commands,.signal-toggle){min-height:28px;padding:4px 8px;font-size:14px}
+body[data-cp-backend=true] > header:has(#studio-signal) .header-tools{gap:6px}
+@media(min-width:900px){body[data-cp-backend] #cp-owner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}body[data-cp-backend] #cp-owner .cp-navgroup{flex:0 0 auto;flex-wrap:nowrap}body[data-cp-backend] #cp-owner [data-cp-theme]{position:sticky;right:0;background:var(--owner-bg)!important}}
+@media(max-width:899px){body[data-cp-backend] #cp-owner{gap:4px;padding:6px 8px}body[data-cp-backend] #cp-owner .cp-navgroup{display:contents}body[data-cp-backend] #cp-owner .cp-navlabel,body[data-cp-backend] #cp-owner .sp{display:none}body[data-cp-backend] #cp-owner :is(a,button){min-height:32px}body[data-cp-backend] #cp-owner [data-cp-theme]{margin-left:auto}}

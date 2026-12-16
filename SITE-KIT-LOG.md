@@ -409,3 +409,7 @@ Owner reported white Posts table, editing tray, pending panel and chips in Termi
 ## 16 December 2026 - Sodium-vapour Terminal refinement
 
 Owner approved near-black transparent surfaces, restrained phosphor glow and fine static scanlines. Shared owner CSS uses background-only scanlines, no animated flicker, opaque black floating editing panels, orange active states and contrast preference support. Clean mode untouched. No content or service changes. Visual browser acceptance pending.
+
+## 16 December 2026 - Compact owner navigation
+
+Reduced global bar typography and spacing, removed individual outlines, introduced active underline and compact secondary Studio/editor headers. Retained every destination and single theme toggle; narrow displays wrap, wider displays scroll horizontally if needed. No changes to content or data. Visual acceptance pending.
