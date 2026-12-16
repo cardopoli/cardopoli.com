@@ -41,3 +41,7 @@ Open a demo post. Visual mode is default for supported paragraph blocks. Edit te
 ## Functional Terminal signal
 
 Borrowed the public terminal-mode.js wave and Links studio-index.js radial pulsation. Ready/error are static; unsaved edits produce slow motion; loading/saving accelerate only during actual activity. Text labels remain visible in Clean mode. Test pause/play, reduced motion, hidden-tab suspension, narrow screens and no false progress claims. Browser acceptance pending.
+
+## Existing video compatibility
+
+Use This Was Tomorrow Code 2 as a legacy shortcode fixture (local MP4, cover poster) and Cork Midsummer Festival as a project_media Dropbox fixture. Studio now exposes recognised standalone legacy videos in media previews and supports replacing their source without migrating their body position or poster. New files and links use project_media. Test original posts unchanged on open/save, replace on a fictional draft, paste Dropbox video links with dl=0 and dl=1, and compare playback and layout. Legacy and new cards are still separate groups; unified ordering and consistent public video presentation remain pending. No automatic conversion.

@@ -377,3 +377,7 @@ Verified previous round GitHub Actions test check successful. Added native visua
 ## Studio round 9 - functional Terminal motion
 
 Reused public orange wave and radial pulse equations and phosphor styling in shared activity indicator. Actual editor status controls speed/amplitude; ready/error static, no invented progress. Clean mode uses quiet text/dot. Pause, reduced-motion, visibility and offscreen guards. Added signal fixture. No public site changes. CI/browser verification pending.
+
+## Studio round 10 - existing video compatibility
+
+Reviewed This Was Tomorrow Code 2 and Cork Midsummer source. Added conservative legacy video discovery, poster-aware preview and source replacement preserving existing shortcode position. New pasted media continues through shared normalisation. No existing post or production layout changed. Fixture added; CI/browser acceptance pending. Unified cross-format reordering and public player parity still outstanding.
