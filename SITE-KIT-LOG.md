@@ -507,3 +507,7 @@ Owner reported Publish changes did nothing and authorised repair. Replaced nativ
 ## 2026-12-16 - Studio editor save
 
 Owner saved cork-midsummer-festival-2026 (published). Existing unknown metadata retained. Build verification pending.
+
+## 16 December 2026 - Immediate Studio media removal
+
+Owner approved repair after Remove did nothing. Removed native confirmation dependency for both ordered and recognised legacy media; removal edits only the unsaved composition, with existing undo history and original upload references retained. Ordered removal uses object identity rather than a captured array position; removing the cover recomputes from remaining sequence, while removing unrelated items preserves the cover. Existing save/publish and original files unchanged. Removal identity smoke checks passed in connector execution; regression fixtures added. Full Studio tests and authenticated browser/deployment verification pending.
