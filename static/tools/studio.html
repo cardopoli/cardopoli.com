@@ -13,7 +13,7 @@
   --mono:'Courier New',Courier,monospace;
   --s1:4px; --s2:8px; --s3:12px; --s4:18px; --s5:26px; --s6:40px;
 }
-[data-theme="dark"] {
+[data-theme="terminal"] {
   --paper:#12130f; --card:#1a1c16; --ink:#eae7df; --muted:#7d7a72; --rule:#33362c;
   --accent:#27f5b0; --warn:#e4685a; --shade:#22241c;
 }
@@ -200,7 +200,7 @@ table.ref code { background:var(--shade); padding:2px 5px; font-size:10px; }
 <div class="bar">
   <div class="brand"><span id="brandName" hidden></span><em>Tools</em></div>
   <div class="bar-sp"></div>
-  <button class="icon-btn" id="themeBtn" type="button">Dark</button>
+  <button class="icon-btn" data-cp-theme data-theme-fallback hidden type="button">Terminal</button>
 </div>
 
 <div class="shell">
@@ -651,7 +651,7 @@ function applySettings(c) {
   }
   var css = '';
   if (c.accent) css += ':root{--accent:' + c.accent + '}';
-  if (c.accent_dark) css += '[data-theme="dark"]{--accent:' + c.accent_dark + '}';
+  if (c.accent_dark) css += '[data-theme="terminal"]{--accent:' + c.accent_dark + '}';
   if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
   if (c.dropbox_proxy) PROXY = c.dropbox_proxy.replace(/\/$/, '');
 }
@@ -1405,13 +1405,7 @@ $('clearBtn').onclick = function () {
 };
 
 /* theme */
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  $('themeBtn').textContent = t === 'dark' ? 'Light' : 'Dark';
-  store('theme', t);
-}
-$('themeBtn').onclick = function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); };
-setTheme(store('theme') || 'light');
+
 
 /* boot: read this site's settings, then draw */
 function boot(cfg) {
@@ -1425,5 +1419,5 @@ fetch('studio.json', { cache: 'no-cache' })
   .catch(function () { return null; })
   .then(boot);
 </script>
-</body>
+<script src="/js/owner-theme.js?v=1" defer></script></body>
 </html>

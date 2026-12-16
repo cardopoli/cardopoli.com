@@ -66,8 +66,6 @@ $('save').onclick=async()=>{if(saving)return;const title=$('title').value.trim()
  let saved;try{saved=await gh(base+'/contents/'+path+'?ref='+c.sha);}catch{notice('Commit '+c.sha.slice(0,7)+' confirmed, but refresh failed. Reopen the post before further edits.');$('save').disabled=true;return;}for(const name of uploads.keys())forgetFile(name).catch(()=>{});clearRecovery(slug);blobSha=saved.sha;slug=target;isNew=false;original=splitPost(markdown);cleanup();populate();notice('Saved to GitHub: '+c.sha.slice(0,7)+'. Saved to main; website build pending.');try{catalogue=await loadPostCatalog(window.POSTS);list();}catch{notice('Saved to main. Catalogue refresh failed; reload to update.');}
  }catch(e){notice(e.message+' Unsaved composition retained.');}finally{saving=false;$('editor').inert=false;syncSaveState();}};
 $('search').oninput=list;$('filter').onchange=list;$('view').onchange=list;$('new').onclick=newPost;
-function theme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='terminal'?'Clean':'Terminal';$('theme').setAttribute('aria-pressed',String(value==='terminal'));try{localStorage.setItem('cp-studio-theme',value);}catch{}}
-let preferred='clean';try{preferred=localStorage.getItem('cp-studio-theme')==='terminal'?'terminal':'clean';}catch{}theme(preferred);$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='terminal'?'clean':'terminal');
 function loadDemoCatalogue(){catalogue=demo.list().map(p=>{const s=splitPost(p.markdown);return {slug:p.slug,title:field(s.fm,'title')||p.slug,client:field(s.fm,'client'),draft:field(s.fm,'draft')==='true',cover:'',projects:[],tags:[]};});list();}
 (async()=>{try{if(demoMode){$('mode-note').textContent='Local demo - fictional records only. No GitHub or Dropbox writes.';$('dropbox').disabled=true;loadDemoCatalogue();notice('Demo ready. Open Sample project or create a draft.');return;}token=JSON.parse(localStorage.getItem('sveltia-cms.user')||'{}')?.token||'';if(!token)throw Error('Sign in to Sveltia first, then return to Studio.');catalogue=await loadPostCatalog(window.POSTS);list();notice(catalogue.length+' posts. Select one to edit or create a draft.');const id=new URLSearchParams(location.search).get('post');if(id&&catalogue.some(p=>p.slug===id))openPost(id);}catch(e){notice(e.message);$('new').disabled=true;}})();
 
@@ -75,7 +73,7 @@ const openCommands=commandMenu(()=>{const editing=!$('editor').hidden;return [
  {label:'Find posts',run:()=>{if(editing){$('back').click();if(!$('editor').hidden)return;}$('search').focus();}},
  ...(!editing&&!$('new').disabled?[{label:'Create draft',run:()=> $('new').click()}]:[]),
  ...(editing&&!saving?[{label:'Preview composition',run:()=> $('preview').click()},...(!$('save').disabled?[{label:'Save changes',run:()=> $('save').click()}]:[]),...(!$('undo').disabled?[{label:'Undo',run:()=> $('undo').click()}]:[]),...(!$('redo').disabled?[{label:'Redo',run:()=> $('redo').click()}]:[])]:[]),
- {label:'Switch Clean / Terminal',run:()=> $('theme').click()}
+ {label:'Switch Clean / Terminal',run:()=> window.cpOwnerTheme?.toggle()}
 ];});
 $('commands').onclick=openCommands;
 document.addEventListener('keydown',e=>{

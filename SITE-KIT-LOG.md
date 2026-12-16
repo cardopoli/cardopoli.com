@@ -389,3 +389,7 @@ Owner explicitly authorised direct main integration and removed temporary previe
 ## 16 December 2026 - Studio owner navigation repair
 
 Owner requested retaining the navigation and matching both themes. Scoped workspace sidebar selectors to #nav, restored compact horizontal owner navigation with theme variables, marked Studio active, wrapped header controls and addressed grid and form overflow. No content, credentials or production deployment settings changed. Browser acceptance pending.
+
+## 16 December 2026 - Live back-end consolidation
+
+Owner approved live tools as default. Workspace now links directly to existing client, Tasker, project builder, Dropbox, Posts, Tools, Overview and Sveltia routes; removed sandbox and duplicate sidebar from normal navigation without deleting their source. Single owner top-bar theme control uses cp-studio-theme across pages; legacy Tools toggle removed, native Sveltia controls preserved. Owner-only CSS applies shared Clean chrome and orange Terminal palette. Static route and source regression tests added. Browser acceptance and authenticated action testing pending; no storage mutations.
