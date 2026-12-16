@@ -413,3 +413,7 @@ Owner approved near-black transparent surfaces, restrained phosphor glow and fin
 ## 16 December 2026 - Compact owner navigation
 
 Reduced global bar typography and spacing, removed individual outlines, introduced active underline and compact secondary Studio/editor headers. Retained every destination and single theme toggle; narrow displays wrap, wider displays scroll horizontally if needed. No changes to content or data. Visual acceptance pending.
+
+## 16 December 2026 - Simplify Sveltia post field order
+
+Reordered existing post fields into publishing, identity, media/content, layout, organisation, credits and advanced settings. Clarified labels without changing field keys, widgets, defaults, storage, other collections or existing posts. Section comments document the order rather than introduce nested fields. Browser acceptance pending.
