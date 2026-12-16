@@ -421,3 +421,7 @@ Reordered existing post fields into publishing, identity, media/content, layout,
 ## 16 December 2026 - Native Sveltia appearance
 
 Owner approved native CMS styling. Removed legacy backend CSS and navigation script from Sveltia shell; shared theme applies only to the injected owner bar on native CMS routes, never sets the document theme there. Preserved CMS version, field configuration, authentication and Media Library modal. Static regression test added. Browser acceptance pending.
+
+## 2026-12-16 - Studio editor save
+
+Owner saved branded-trash (published). Existing unknown metadata retained. Build verification pending.
