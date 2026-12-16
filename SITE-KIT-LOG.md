@@ -429,3 +429,7 @@ Owner saved branded-trash (published). Existing unknown metadata retained. Build
 ## 16 December 2026 - Unified Studio media sequence and native CMS navigation
 
 Owner approved Tumblr-inspired single media sequence. Recognised legacy photos and video shortcodes appear with ordered media; deliberate reorder asks before moving standalone legacy references into project_media. Existing files, text and covers are not bulk migrated. First item determines cover on reorder; video requires a poster reference for a still cover. Build fetcher now includes local ordered media paths. Native Sveltia owner bar moved to bottom to avoid Save overlap. Automated source tests added; live browser and media migration acceptance pending. Unsupported legacy embeds remain in content.
+
+## 16 December 2026 - Correct media fetcher integration
+
+Corrected a malformed string replacement in the previous commit's Python fetcher before deployment acceptance. Retained existing copy logic and added ordered media references with traversal rejection. Build verification pending.

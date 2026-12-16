@@ -21,10 +21,27 @@ def find(ref):
     return names.get(os.path.basename(ref))
 REF = re.compile(r'!\[[^\]]*\]\(<([^>]+)>|!\[[^\]]*\]\(([^)\s<]+)|(?:src|poster)="([^"]+)"|^cover:\s*"?([^"\n]+)"?', re.M)
 def media_refs(text):
-    # Studio writes a JSON array on the YAML project_media line.
-    fm = text.split('---', 2)
-    if len(fm) != 3: return
-    m = re.search(r'^project_media:\s*(\[[^\n]*\])\s*
+    # JSON inline or simple YAML list; only local file/poster references.
+    parts = text.split('---', 2)
+    if len(parts) != 3: return
+    lines = parts[1].splitlines()
+    for i, line in enumerate(lines):
+        if not line.startswith('project_media:'): continue
+        value = line.split(':', 1)[1].strip()
+        if value:
+            try:
+                for item in json.loads(value):
+                    for key in ('file', 'poster'):
+                        if isinstance(item.get(key), str): yield item[key]
+            except (ValueError, TypeError, AttributeError): pass
+        else:
+            for entry in lines[i+1:]:
+                if entry.strip() and not (entry.startswith((' ', '\t', '- '))): break
+                match = re.match(r'^\s*(?:-\s*)?(?:file|poster):\s*(.+)$', entry)
+                if match: yield match.group(1).strip().strip('"\'')
+        break
+
+n = miss = 0
 # every page bundle (a folder with an index.md) anywhere under content/
 for d, _, fs in sorted(os.walk(os.path.join(SITE, 'content'))):
     if 'index.md' not in fs: continue
@@ -33,46 +50,6 @@ for d, _, fs in sorted(os.walk(os.path.join(SITE, 'content'))):
     refs = [next(g for g in m.groups() if g).strip() for m in REF.finditer(text)] + list(media_refs(text))
     for ref in refs:
         if not ref or '://' in ref or ref.startswith('/') or '\\' in ref or any(p in ('.','..') for p in ref.split('/')): continue
-        dst = os.path.join(d, ref)
-        if os.path.exists(dst): continue
-        src = find(ref)
-        if not src: print(f'MISSING {post}: {ref}'); miss += 1; continue
-        os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(src, dst); n += 1
-print(f'{n} photos copied, {miss} missing')
-, fm[1], re.M)
-    if m:
-        try:
-            for item in json.loads(m.group(1)):
-                for key in ('file', 'poster'):
-                    if isinstance(item.get(key), str): yield item[key]
-        except (ValueError, TypeError, AttributeError): pass
-    else:
-        block = re.search(r'^project_media:[ \t]*\n((?:(?:[ \t]+|-[ \t]+)[^\n]*\n?)+)', fm[1], re.M)
-        if block:
-            for m in re.finditer(r'^\s*(?:-\s*)?(?:file|poster):[ \t]*(.+)
-# every page bundle (a folder with an index.md) anywhere under content/
-for d, _, fs in sorted(os.walk(os.path.join(SITE, 'content'))):
-    if 'index.md' not in fs: continue
-    md = os.path.join(d, 'index.md'); post = os.path.relpath(d, SITE)
-    for m in REF.finditer(open(md, encoding='utf-8').read()):
-        ref = next(g for g in m.groups() if g).strip()
-        if not ref or '://' in ref or ref.startswith('/'): continue
-        dst = os.path.join(d, ref)
-        if os.path.exists(dst): continue
-        src = find(ref)
-        if not src: print(f'MISSING {post}: {ref}'); miss += 1; continue
-        os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(src, dst); n += 1
-print(f'{n} photos copied, {miss} missing')
-, block.group(1), re.M):
-                yield m.group(1).strip().strip('"\'')
-n = miss = 0
-# every page bundle (a folder with an index.md) anywhere under content/
-for d, _, fs in sorted(os.walk(os.path.join(SITE, 'content'))):
-    if 'index.md' not in fs: continue
-    md = os.path.join(d, 'index.md'); post = os.path.relpath(d, SITE)
-    for m in REF.finditer(open(md, encoding='utf-8').read()):
-        ref = next(g for g in m.groups() if g).strip()
-        if not ref or '://' in ref or ref.startswith('/'): continue
         dst = os.path.join(d, ref)
         if os.path.exists(dst): continue
         src = find(ref)
