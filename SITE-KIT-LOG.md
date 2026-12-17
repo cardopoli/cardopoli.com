@@ -523,3 +523,7 @@ Owner approved Merge posts. Added contextual action for two or more selected Wor
 ## 16 December 2026 - Desire Lines in Notes and Tasker
 
 Owner approved extension of shared Notes and Tasker. Registered desirelineseditions.co.uk with its own private Back end folder, and made Notes use Tasker's existing site registry (localhost still supported for notes only). No client folders, customer data, authentication, or existing notes changed. Node syntax and registry checks passed locally; signed-in Dropbox save, task synchronisation and Cloudflare deployment still require live verification.
+
+## 2026-12-17 - Post merge
+
+Merged unit-london-21st-event, unit-london-instagram, unit-london-interiors, unit-london-portraits, unit-london-will-martyr, unit-london-july-event into unit-london. Source posts retained as drafts; aliases and legacy mapping updated. Build verification pending.

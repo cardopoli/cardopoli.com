@@ -1,6 +1,6 @@
 ---
-draft: false
-home: true
+draft: true
+home: false
 feature_on_links: false
 title: UNIT LONDON - 21ST EVENT
 cover: Portfolio/unit-london-21st-event-01-laban_041018-19.jpg
@@ -29,6 +29,7 @@ ink: '#111111'
 description: ''
 outputs:
   - html
+merged_into: "unit-london"
 ---
 
 ![](Portfolio/unit-london-21st-event-01-laban_041018-19.jpg)
