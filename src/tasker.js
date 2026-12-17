@@ -232,11 +232,11 @@ export function renderTasker(reg, h, params) {
     + '<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit" id="save">Save</button></div>'
     + '</form></dialog></main></body></html>';
 }
-export async function taskPage(request,env,url){
-  if(!(await isOwner(request,env)))return new Response('<!doctype html><meta name="viewport" content="width=device-width"><p>Sign in to view your private tasks: <a href="/studio/links">Owner sign-in</a>, then return to Tasker.</p>',{status:403,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
-  const h=url.searchParams.get('site')||'cardopoli.com';if(!valid(h))return json({error:'Unknown website'},400);
+export async function taskPage(request,env,url,{authorised=false,scope=null,origin=url.origin}={}){
+  if(!authorised&&!(await isOwner(request,env)))return new Response('<!doctype html><meta name="viewport" content="width=device-width"><p>Sign in to view your private tasks: <a href="/studio/links">Owner sign-in</a>, then return to Tasker.</p>',{status:403,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+  const h=scope||url.searchParams.get('site')||'cardopoli.com';if(!valid(h))return json({error:'Unknown website'},400);
   if(request.method==='POST'){
-    if(request.headers.get('origin')!==url.origin)return json({error:'Invalid origin'},403);
+    if(request.headers.get('origin')!==origin)return json({error:'Invalid origin'},403);
     try{const b=await request.json(),{reg,rev}=await load(env,h),r=act(reg,b);await write(env,path(h),reg,rev);return json({ok:true,...r,prompt:r.batch?handover(h,r.batch):null});}catch(e){return json({error:String(e.message||e)},409);}
   }
   if(request.method!=='GET')return json({error:'Method'},405);

@@ -23,6 +23,7 @@ import { studio } from './studio.js';
 import { sheet } from './sheet.js';
 import { notes, notePage } from './notes.js';
 import { taskPage } from './tasker.js';
+import { dleBridge } from './dle-bridge.mjs';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
 import { dropboxPicker } from './dropbox-picker.js';
@@ -168,6 +169,7 @@ export default {
       if (url.pathname === '/inbox') return await inbox(request, env);
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
+      if (url.pathname === '/studio/dle-tasker' || url.pathname === '/studio/dle-notes') return await dleBridge(request, env, url, {taskPage, notes});
       if (/^\/studio\/tasks\/?$/.test(url.pathname)) return await withBar(await taskPage(request, env, url), request, env);
       if (/^\/studio\/notes\/?$/.test(url.pathname)) return await notes(request, env, url);
       if (/^\/studio\/note\/?$/.test(url.pathname)) return await notePage(request, env, url);   // note window for the other sites   // page notes (src/notes.js), owner only

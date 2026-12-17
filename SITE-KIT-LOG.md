@@ -527,3 +527,7 @@ Owner approved extension of shared Notes and Tasker. Registered desirelinesediti
 ## 2026-12-17 - Post merge
 
 Merged unit-london-21st-event, unit-london-instagram, unit-london-interiors, unit-london-portraits, unit-london-will-martyr, unit-london-july-event into unit-london. Source posts retained as drafts; aliases and legacy mapping updated. Build verification pending.
+
+## 17 December 2026 - Owner-scoped Desire Lines Tasker bridge
+
+Enrico explicitly approved native Desire Lines Tasker/Notes through his existing Sveltia login. Added two isolated server-to-server adapter routes; they require the exact verified GitHub owner ID and Desire Lines repository write permission, and fix the scope to Desire Lines even if another site is sent. No client or other website records are accessible; existing owner-cookie routes are unchanged. Same Dropbox registry and notes, no duplicate source. No tokens in query strings or logs. Auth/scope unit tests pass. Live authenticated verification still requires the owner. Roll back with revert; keep private records.

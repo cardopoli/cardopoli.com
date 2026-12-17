@@ -24,19 +24,20 @@ async function load(env, host) {
   const d=await r.json(),rev=JSON.parse(r.headers.get('dropbox-api-result')||'{}').rev;if(!rev||!d.notes||typeof d.notes!=='object'||Array.isArray(d.notes))throw Error('Invalid notes');return {...d,rev};
 }
 
-export async function notes(request, env, url) {
-  if (!(await isOwner(request, env))) return new Response('Not found', { status: 404 });
+export async function notes(request, env, url, {authorised=false,scope=null,origin=url.origin}={}) {
+  if (!authorised && !(await isOwner(request, env))) return new Response('Not found', { status: 404 });
   try {
     if (request.method === 'GET') {
       const p = url.searchParams.get('p');
-      if (p) { if (!SITES.includes(hostOf(p))) return json({ error: 'bad page' }, 400); return json({ page: p, note: (await load(env, hostOf(p))).notes[p] || null }); }
+      if (p) { if (!SITES.includes(hostOf(p))||(scope&&hostOf(p)!==scope)) return json({ error: 'bad page' }, 400); return json({ page: p, note: (await load(env, hostOf(p))).notes[p] || null }); }
+      if(scope)return json({error:'Page required'},400);
       const all = {}; for (const h of SITES) if (h !== 'localhost') all[h] = (await load(env, h)).notes;
       return json({ notes: all });
     }
     if (request.method === 'POST') {
-      if(request.headers.get('origin')!==url.origin)return json({error:'Invalid origin'},403);
+      if(request.headers.get('origin')!==origin)return json({error:'Invalid origin'},403);
       const b = await request.json().catch(() => null);
-      if (!b || typeof b.p !== 'string' || b.p.length > 300 || !SITES.includes(hostOf(b.p))) return json({ error: 'bad page' }, 400);
+      if (!b || typeof b.p !== 'string' || b.p.length > 300 || (!SITES.includes(hostOf(b.p))||(scope&&hostOf(b.p)!==scope))) return json({ error: 'bad page' }, 400);
       const data = await load(env, hostOf(b.p)); const rev=data.rev; delete data.rev;
       const text = String(b.text || '').trim().slice(0, 4000);
       if(!text&&data.notes[b.p]&&hostOf(b.p)!=='localhost')await syncTasks(env,hostOf(b.p));
