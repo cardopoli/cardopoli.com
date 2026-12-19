@@ -75,21 +75,50 @@
     d.innerHTML = (e ? '<a href="/admin/#/collections/' + e + '">Edit this page</a>' : '') + '<a href="/manage/">Overview</a><a href="/admin/manage/">Posts</a><a href="/studio/links">Clients</a><a href="/manage/terms/">Terms</a><a href="/manage/#workflow">Help</a>';
     const st = document.createElement('style'); st.textContent = '#cp-edit{position:fixed;left:12px;bottom:12px;z-index:90;display:flex;flex-wrap:wrap;max-width:calc(100vw - 24px);box-sizing:border-box;gap:2px;padding:4px;border-radius:999px;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1 "Inter Tight",system-ui,sans-serif}#cp-edit a{color:#fff;text-decoration:none;padding:7px 11px;border-radius:999px}#cp-edit a:hover,#cp-edit a:focus-visible{background:rgba(255,255,255,.2);outline:none}@media print{#cp-edit{display:none}}';
     document.head.append(st); document.body.append(d);
-    // Note: leave a direction on this page for the next assistant (saved to Dropbox via /studio/notes, owner only)
+    // Note: leave a direction on this page for the next assistant (saved to Dropbox through the shared service, owner only)
     const nb = document.createElement('button'); nb.type = 'button'; nb.textContent = 'Note'; nb.className = 'cp-note-btn'; d.prepend(nb);
-    const tasks = document.createElement('a'); tasks.href = '/studio/tasks?site=cardopoli.com'; tasks.textContent = 'Tasks'; nb.after(tasks);
+    const tasks = document.createElement('a'); tasks.href = '/manage/tasker/'; tasks.textContent = 'Tasks'; nb.after(tasks);
     const box = document.createElement('div'); box.id = 'cp-note'; box.hidden = true;
     box.innerHTML = '<label for="cp-note-t">Note on this page</label><textarea id="cp-note-t" rows="5" placeholder="What should be done here? e.g. merge into Farfetch &amp; Browns still life"></textarea><div><button type="button" class="save">Save</button><button type="button" class="clear">Clear note</button><button type="button" class="close">Close</button><span class="msg" role="status"></span></div>';
-    const s2 = document.createElement('style'); s2.textContent = '#cp-edit .cp-note-btn{font:inherit;color:#111;background:#fcfcfc;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}#cp-edit .cp-note-btn.has{background:#ff6b1a;color:#111}#cp-note{position:fixed;left:12px;bottom:64px;z-index:91;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#fcfcfc;color:#111;border-radius:6px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,.22);font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif}#cp-note label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b6b;margin:0 0 6px}#cp-note textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #ddd;border-radius:4px;padding:8px;resize:vertical}#cp-note div{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#cp-note button{font:inherit;font-size:13px;border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}#cp-note .save{background:#111;color:#fff;border-color:#111}#cp-note .msg{font-size:12px;color:#6b6b6b}';
+    const s2 = document.createElement('style'); s2.textContent = '#cp-edit .cp-note-btn{font:inherit;color:#111;background:#fcfcfc;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}#cp-edit .cp-note-btn.has{background:#ff6b1a;color:#111}#cp-note{position:fixed;left:12px;bottom:64px;z-index:91;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#fcfcfc;color:#111;border-radius:6px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,.22);font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif}#cp-note label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b6b;margin:0 0 6px}#cp-note textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #ddd;border-radius:4px;padding:8px;resize:vertical}#cp-note div{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#cp-note button{font:inherit;font-size:13px;border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}#cp-note .save{background:#111;color:#fff;border-color:#111}#cp-note [hidden]{display:none!important}#cp-note :disabled{opacity:.5}#cp-note .msg{font-size:12px;color:#6b6b6b}';
     document.head.append(s2); document.body.append(box);
     const t = box.querySelector('textarea'), msg = box.querySelector('.msg'), page = location.hostname.replace(/^www\./, '') + location.pathname;
-    const api = (o) => fetch('/studio/notes' + (o ? '' : '?p=' + encodeURIComponent(page)), o ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) } : {}).then(r => r.ok ? r.json() : Promise.reject(r.status));
-    api().then(r => { if (r.note) { t.value = r.note.text; nb.classList.add('has'); nb.textContent = 'Note •'; } }).catch(() => {});
-    const save = text => { msg.textContent = 'Saving…'; api({ p: page, title: document.title, text }).then(() => { msg.textContent = text ? 'Saved ✓' : 'Cleared ✓'; nb.classList.toggle('has', !!text); nb.textContent = text ? 'Note •' : 'Note'; })
-      .catch(c => { msg.textContent = c === 404 ? 'Open Clients once to sign in on this browser, then try again.' : 'Not saved (' + c + ')'; }); };
-    nb.addEventListener('click', () => { box.hidden = !box.hidden; if (!box.hidden) t.focus(); });
+    const controls = [t, box.querySelector('.save'), box.querySelector('.clear')];
+    const enable = yes => controls.forEach(el => el.disabled = !yes);
+    t.maxLength = 4000; enable(false);
+    let busy = false;
+    const legacy = document.createElement('a'); legacy.textContent = 'Legacy note'; legacy.hidden = true;
+    legacy.href = '/studio/note?' + new URLSearchParams({u:'https://' + page,t:document.title.slice(0,200)});
+    const signin = document.createElement('a'); signin.href = '/admin/'; signin.textContent = 'Sign in'; signin.hidden = true;
+    const refresh = document.createElement('button'); refresh.type = 'button'; refresh.textContent = 'Refresh'; refresh.hidden = true; refresh.onclick = () => location.reload();
+    msg.after(signin,refresh,legacy);
+    const api = async (o) => {
+      const m = await import('/js/tasker-client.mjs');
+      return (await m.requireOk(await m.taskerFetch('note',o,o===undefined?page:undefined))).json();
+    };
+    const mark = text => { nb.classList.toggle('has',!!text); nb.textContent = text ? 'Note •' : 'Note'; };
+    if(location.origin === 'https://cardopoli.com') api().then(r => {
+      if(r.page !== page) throw Error('Unexpected page response.');
+      t.value = r.note?.text || ''; mark(t.value); enable(true);
+    }).catch(e => {msg.textContent = e.message; signin.hidden = false; refresh.hidden = false; legacy.hidden = false;});
+    const save = async text => {
+      if(busy || controls[0].disabled)return;
+      busy=true; enable(false); legacy.hidden=true; msg.textContent='Saving…';
+      try {
+        const r = await api({p:page,title:document.title.slice(0,200),text});
+        if(r.ok !== true)throw Error('Save could not be verified.');
+        t.value=text; mark(text); msg.textContent=r.taskSync===false?'Saved; Tasker sync needs retry.':text?'Saved.':'Note cleared.';
+        busy=false;enable(true);
+      } catch(e) { msg.textContent=e.message+' Refresh before retrying.'; refresh.hidden=false; }
+    };
+    nb.addEventListener('click', () => {
+      if(location.origin !== 'https://cardopoli.com') {
+        location.assign('https://cardopoli.com/manage/note/?'+new URLSearchParams({u:location.origin+location.pathname,t:document.title.slice(0,200)}));return;
+      }
+      box.hidden = !box.hidden; if (!box.hidden) t.focus();
+    });
     box.querySelector('.save').onclick = () => save(t.value.trim());
-    box.querySelector('.clear').onclick = () => { t.value = ''; save(''); };
+    box.querySelector('.clear').onclick = () => { if(confirm('Clear this page note? Tasker retains its history.'))save(''); };
     box.querySelector('.close').onclick = () => { box.hidden = true; nb.focus(); };
     box.addEventListener('keydown', e => { if (e.key === 'Escape') { box.hidden = true; nb.focus(); } if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(t.value.trim()); });
   })();</script>

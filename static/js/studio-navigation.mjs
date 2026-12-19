@@ -8,7 +8,7 @@ export const areas = [
     ['/studio/sheet', 'Contact Sheet', 'sheet']
   ]],
   ['Business', [['/studio/links', 'Clients', 'clients']]],
-  ['Workflow', [['/studio/tasks?site=cardopoli.com', 'Tasker', 'tasker']]],
+  ['Workflow', [['/manage/tasker/', 'Tasker', 'tasker']]],
   ['Tools', [
     ['/tools/studio.html', 'Utilities', 'tools'],
     ['/admin/workspace/#applications', 'Creative applications', 'apps']

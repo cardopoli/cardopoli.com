@@ -55,7 +55,7 @@ export async function sheet(request, env, url) {
     }catch(e){return json({error:e.message},409);}
   }
   if(!d&&!url.searchParams.has('legacy')){
-    return page('New post from Contact Sheet', '<div id="project-builder"><h1>New post from Contact Sheet</h1><p><a href="/admin/editor/" target="_blank" rel="noopener">Open Editor without transferring selections</a></p><p>Arrange files, then compose in Editor or submit a separate request for Tasker approval. Neither action publishes your selection.</p><p><a href="/studio/sheet?legacy=1">Previous Contact Sheet and saved selections</a> · <a href="/studio/tasks?site=cardopoli.com">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=11"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
+    return page('New post from Contact Sheet', '<div id="project-builder"><h1>New post from Contact Sheet</h1><p><a href="/admin/editor/" target="_blank" rel="noopener">Open Editor without transferring selections</a></p><p>Arrange files, then compose in Editor or submit a separate request for Tasker approval. Neither action publishes your selection.</p><p><a href="/studio/sheet?legacy=1">Previous Contact Sheet and saved selections</a> · <a href="/manage/tasker/">Tasker</a></p><div id="project-app"></div></div><script src="/admin/manage/settings.js"></script><script type="module" src="/js/project-builder.js?v=11"></script>', '<link rel="stylesheet" href="/css/project-builder.css?v=6">');
   }
   // a sample of frames from one job
   if (d === 'job') {
@@ -108,7 +108,7 @@ export async function sheet(request, env, url) {
     <p class="sh-acts"><button data-v="new">New post</button>${j.site ? '<button data-v="add">Add frames</button>' : ''}<button data-v="skip">Skip</button><span class="sh-n"></span></p></section>`;
   const body = `<div class="st-head"><p class="st-crumb"><a href="/admin/manage/">Posts</a> / Contact Sheet</p><h1>Contact Sheet</h1><p><a href="/admin/editor/" target="_blank" rel="noopener">Open Editor separately</a> · <a href="/admin/dropbox-media/">Media Library</a></p><p class="st-meta">Browse any Dropbox folder below, or use the existing commissions overview (${jobs.length} folders). ${SAMPLE} photographs per folder page, in filename order. Load more to see the rest.
   Choose New post, Add frames or Skip; click frames to mark the ones you want. Then <b>Save picks</b> (it goes to Dropbox, ${esc(PICKS.split('/').pop())}). Only you can see this page.</p></div>
-  <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/studio/tasks?site=cardopoli.com">Tasker</a>
+  <p class="sh-top"><button id="sh-save" class="sh-primary">Save picks</button><span id="sh-msg"></span> <a href="/manage/tasker/">Tasker</a>
   <label><input type="checkbox" id="sh-hide"> Hide jobs already decided</label></p>
   <section id="sh-browser" aria-label="All Dropbox" style="margin:20px 0 35px">
   <h2>All Dropbox</h2><p>Open a folder, mark individual photographs, choose a Tasker action and save picks. The commissions overview remains below.</p>

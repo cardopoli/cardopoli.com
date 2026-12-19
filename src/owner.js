@@ -26,7 +26,7 @@ const BAR_CSS = `#cp-owner{position:sticky;top:0;z-index:60;display:flex;flex-wr
 function menu(path,pill=false) {
   const p=path.split(/[?#]/)[0].split('/').filter(Boolean);
   const sheet=p[0]==='studio'&&p[1]==='sheet';
-  const now=p[0]==='studio'&&p[1]==='tasks'?'tasker':p[0]==='manage'&&p[1]==='terms'?'terms':sheet?'sheet':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='workspace'?'workspace':p[0]==='admin'&&p[1]==='editor'?'editor':p[0]==='admin'&&p[1]==='dropbox-media'?'dropbox':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
+  const now=(p[0]==='studio'&&p[1]==='tasks'||p[0]==='manage'&&p[1]==='tasker')?'tasker':p[0]==='manage'&&p[1]==='terms'?'terms':sheet?'sheet':p[0]==='studio'?'clients':p[0]==='manage'?'overview':p[0]==='tools'?'tools':p[0]==='admin'&&p[1]==='workspace'?'workspace':p[0]==='admin'&&p[1]==='editor'?'editor':p[0]==='admin'&&p[1]==='dropbox-media'?'dropbox':p[0]==='admin'&&p[1]==='manage'?'posts':'admin';
   const a=(href,label,key)=>'<a href="'+href+'"'+(now===key?' class="here" aria-current="page"':'')+(pill?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
   const group=(label,items)=>'<span class="cp-navgroup"><span class="cp-navlabel">'+label+'</span>'+items+'</span>';
   const groups=areas.map(([name,links])=>group(name,links.map(link=>a(...link)).join(''))).join('');
@@ -48,7 +48,7 @@ export async function withBar(response, request, env) {
   if (!v || !(response.headers.get('content-type') || '').includes('text/html')) return response;
   const path = new URL(request.url).pathname;
   // which tool this is (for its colour); client pages and forms have none
-  const tool = /^\/studio\/tasks\/?$/.test(path) ? 'tasker' : /^\/manage\/terms\/?$/.test(path) ? 'terms' : /^\/studio\/sheet\/?$/.test(path) ? 'posts' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
+  const tool = /^\/(?:studio\/tasks|manage\/tasker)\/?$/.test(path) ? 'tasker' : /^\/manage\/terms\/?$/.test(path) ? 'terms' : /^\/studio\/sheet\/?$/.test(path) ? 'posts' : /^\/studio\/links/.test(path) ? 'clients' : /^\/admin\/manage/.test(path) ? 'posts' : /^\/manage/.test(path) ? 'overview' : /^\/tools\//.test(path) ? 'tools' : '';
   const admin = /^\/admin\/?(index\.html)?$/.test(path);   // Native CMS navigation follows the editing surface
   const backendIcon = /^\/studio(?:\/|$)/.test(path);
   const rewriter = new HTMLRewriter();

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en-gb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Tasker - Cardopoli</title><link rel="stylesheet" href="/css/backend.css"><link rel="stylesheet" href="/css/tasker.css"><script src="/js/backend.js" defer></script></head>
+<body data-tool="tasker"><div id="tasker-stage"><header class="tasker-header"><h1>Tasker</h1><p id="tasker-loading" role="status">Loading private tasks…</p></header></div><div class="tasker-header" id="tasker-help" hidden><div class="actions"><a href="/admin/" target="_blank" rel="noopener">Sign in</a><button id="refreshTasks" type="button">Refresh</button><a href="https://cardopoli.com/studio/tasks?site=cardopoli.com" target="_blank" rel="noopener">Legacy Tasker</a></div></div>
+<script type="module">
+import {taskerFetch,requireOk,importTasker,canonicalRoute} from '/js/tasker-client.mjs';
+document.getElementById('refreshTasks').onclick=()=>location.reload();
+const canonical=canonicalRoute(location,'view');
+if(canonical)location.replace(canonical);else try {
+ const r=await requireOk(await taskerFetch('view'));
+ const doc=new DOMParser().parseFromString(await r.text(),'text/html'),header=doc.querySelector('.tasker-header'),main=doc.querySelector('.tasker-main');
+ if(!header||!main)throw Error('Unexpected task service response.');
+ document.getElementById('tasker-stage').replaceChildren(importTasker(header),importTasker(main));
+ await import('/js/tasker-native.mjs');
+} catch(e){const status=document.getElementById('tasker-loading');if(status)status.textContent=e.message;else{const p=document.createElement('p');p.textContent=e.message;document.getElementById('tasker-stage').prepend(p)}document.getElementById('tasker-help').hidden=false}
+</script></body></html>

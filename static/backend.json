@@ -9,5 +9,9 @@
   "bar": "worker",
   "posts_line": "Titles, filters, tags, hide and show, order on the homepage - many posts at once.",
   "_help": "Optional modules: tools, clients, contact_sheet (contextual action within Posts, not global navigation). Worker sites supply authenticated navigation.",
-  "contact_sheet": true
+  "contact_sheet": true,
+  "services": {
+    "mode": "shared",
+    "origin": "https://website-services.cardopoli.workers.dev"
+  }
 }
