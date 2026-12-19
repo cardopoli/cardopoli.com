@@ -531,3 +531,7 @@ Merged unit-london-21st-event, unit-london-instagram, unit-london-interiors, uni
 ## 17 December 2026 - Owner-scoped Desire Lines Tasker bridge
 
 Enrico explicitly approved native Desire Lines Tasker/Notes through his existing Sveltia login. Added two isolated server-to-server adapter routes; they require the exact verified GitHub owner ID and Desire Lines repository write permission, and fix the scope to Desire Lines even if another site is sent. No client or other website records are accessible; existing owner-cookie routes are unchanged. Same Dropbox registry and notes, no duplicate source. No tokens in query strings or logs. Auth/scope unit tests pass. Live authenticated verification still requires the owner. Roll back with revert; keep private records.
+
+## 19 December 2026 - Desire Lines owner check: fixed the redirect setting
+
+Enrico approved. `src/dle-bridge.mjs` called GitHub with `redirect:'error'`, which throws on this Worker's compatibility date (2026-11-10), so the owner check always failed and his real sign-in got "Owner sign-in required" on Desire Lines notes and Tasker. Now `redirect:'manual'`: a redirect is never followed and counts as not the owner. Added a test; all 95 Node tests pass. Same bug fixed on the Desire Lines side the same day (commit f4b4045). Live check: a fake key must still get 403; Enrico to save one real note. Undo: revert this commit. The shared services are moving to the private repo cardopoli/website-services (plan there).

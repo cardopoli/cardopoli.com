@@ -7,10 +7,11 @@ export async function isDleOwner(request,fetcher=fetch){
  const token=request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_.-]{10,512})$/)?.[1];
  if(!token||request.headers.get('origin')!==DLE_ORIGIN)return false;
  const headers={authorization:'Bearer '+token,accept:'application/vnd.github+json','user-agent':'Cardopoli-Desire-Lines-Owner'};
+ // 'manual', not 'error': this Worker's compatibility date (2026-11-10) throws on redirect:'manual'. A redirect is never followed; !ok refuses it.
  try{
-  const user=await fetcher('https://api.github.com/user',{headers,redirect:'error'});
+  const user=await fetcher('https://api.github.com/user',{headers,redirect:'manual'});
   if(!user.ok||(await user.json()).id!==OWNER_ID)return false;
-  const repo=await fetcher('https://api.github.com/repos/cardopoli/desire-lines-editions',{headers,redirect:'error'});
+  const repo=await fetcher('https://api.github.com/repos/cardopoli/desire-lines-editions',{headers,redirect:'manual'});
   if(!repo.ok)return false;
   const p=(await repo.json()).permissions;return !!(p?.push||p?.admin||p?.maintain);
  }catch{return false}
