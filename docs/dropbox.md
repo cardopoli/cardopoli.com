@@ -36,5 +36,4 @@ Cloudflare › Workers & Pages › your site › **Settings › Variables and Se
 Deploy. Galleries and playlists made in the Studio now load. In page text you can also write
 `{{< gallery url="https://www.dropbox.com/scl/fo/..." >}}` or `{{< audio-playlist url="..." >}}`.
 
-The worker only lets through the two Dropbox requests the galleries need (list a folder, get a file link), so the
-secrets can't be used for anything else from outside.
+The public worker verifies the folder share is publicly downloadable, issues short-lived signed media references, and verifies each referenced file still belongs to that share before issuing a temporary link. Unscoped paths and raw cursors are not accepted. Owner-only browsing is a separate service; do not share private Back end or client folders.

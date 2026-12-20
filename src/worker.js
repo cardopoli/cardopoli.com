@@ -27,6 +27,7 @@ import { dleBridge } from './dle-bridge.mjs';
 import { withBar } from './owner.js';
 import { gate } from './gate.js';
 import { dropboxPicker } from './dropbox-picker.js';
+import { createPublicDropbox } from './public-dropbox.mjs';
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropbox.com', 'dl.dropboxusercontent.com']);
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
@@ -130,12 +131,11 @@ async function brandedTrashPdf(request, env, url) {
 }
 
 // /dropbox-api - a small, locked-down door to the Dropbox API for folder galleries and playlists
-const DROPBOX_ALLOWED = new Set(['files/list_folder', 'files/list_folder/continue', 'files/get_temporary_link']);
 let dropboxToken = null, dropboxTokenUntil = 0;
 async function dropboxAccessToken(env) {
   if (dropboxToken && Date.now() < dropboxTokenUntil) return dropboxToken;
   const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
-    method: 'POST',
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: env.DROPBOX_REFRESH_TOKEN,
       client_id: env.DROPBOX_APP_KEY, client_secret: env.DROPBOX_APP_SECRET }),
@@ -146,20 +146,7 @@ async function dropboxAccessToken(env) {
   dropboxTokenUntil = Date.now() + Math.max(60, (j.expires_in || 14400) - 300) * 1000;   // renew 5 minutes early
   return dropboxToken;
 }
-async function dropboxApi(request, env) {
-  const cors = { 'access-control-allow-origin': new URL(request.url).origin, 'content-type': 'application/json' };
-  if (!env.DROPBOX_REFRESH_TOKEN) return new Response(JSON.stringify({ error: 'Dropbox is not connected yet - see docs/dropbox.md' }), { status: 503, headers: cors });
-  let job;
-  try { job = await request.json(); } catch { return new Response('{"error":"bad request"}', { status: 400, headers: cors }); }
-  if (!DROPBOX_ALLOWED.has(job.endpoint)) return new Response('{"error":"not allowed"}', { status: 403, headers: cors });
-  const token = await dropboxAccessToken(env);
-  const res = await fetch('https://api.dropboxapi.com/2/' + job.endpoint, {
-    method: 'POST',
-    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-    body: JSON.stringify(job.body || {}),
-  });
-  return new Response(res.body, { status: res.status, headers: { ...cors, 'cache-control': 'no-store' } });
-}
+const dropboxApi = createPublicDropbox({accessToken:dropboxAccessToken});
 
 export default {
   async fetch(request, env) {
