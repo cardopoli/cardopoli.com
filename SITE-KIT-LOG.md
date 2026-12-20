@@ -574,3 +574,8 @@ Commit 0b8e198 deployed: Media Library HTML v4 and refreshed JS returned HTTP 20
 ## 20 December 2026 - Phase 3b private shared lead alerts
 
 Enrico approved shared transactional sender. Bind Cardopoli to website-services CardopoliMail named service entrypoint after shared service 68 live checks and Desire Lines consumer CI passed. Existing lead/brief/profile Dropbox write happens first. Shared alert uses fixed central owner destination, subject/text and validated Reply-To, stable idempotency key. Existing native/Brevo alert stays in place when central Cardopoli sender unavailable before attempting delivery; no fallback after a shared send attempt. Malformed needs field cannot abort a saved form; provider error details not logged. Three isolated tests and JS syntax passed. Full CI/live route and real owner notification pending. No actual brief filed, no mail or data changed. Undo: revert this commit; legacy notification configuration preserved. See website-services docs/mail.md.
+
+
+## 20 December 2026 - Lead shared mail checks
+
+Consumer 21d5c24 Studio 50625457414 and Interface 50625457397 checks passed. Live read-only GET /inbox returned expected 405 POST only; no real form submitted. New service-binding delivery not verified; existing local alerts preserved until central Cardopoli configuration. No lead or mail data created. Documentation only; undo by reverting this log commit.
