@@ -1,4 +1,4 @@
-// /inbox (POST) - files a sent form into the client's Dropbox folder.
+// Public /inbox files enquiries into LEADS only; authenticated Studio POSTs file client forms.
 //
 // The brief page sends { form, code, project, markdown }.
 // With a project (address /studio/<client>/<project>/brief) the answers start or join a project folder:
@@ -6,10 +6,8 @@
 //   (NN counts that client's projects started that month; a project with the same name gets later briefs added)
 // With profile: true (address /studio/<client>/profile) the answers become <CLIENT>/profile.md; an earlier
 // profile is renamed profile-<date>.md, so nothing is lost.
-// Without a project the answers are saved as
-//   <CLIENTS_ROOT>/<CODE>/_inbox/<form>-<date>-<time>.md
-// only if <CLIENTS_ROOT>/<CODE>/ already exists (Enrico makes that folder when he takes a client on). Anything else
-// (no code, unknown client) lands in <CLIENTS_ROOT>/LEADS/_inbox/. Nothing else is possible through this door.
+// Public submissions always land in <CLIENTS_ROOT>/LEADS/_inbox/. Private submissions require the
+// existing client or owner session and matching client/project/profile path.
 //
 // Needs its own Dropbox app with write access, as three secrets on this worker:
 //   INBOX_APP_KEY, INBOX_APP_SECRET, INBOX_REFRESH_TOKEN   (hugo-site-kit docs/client-projects.md)
@@ -51,6 +49,7 @@ export async function alert(env, saved, text, form) {
       const key='lead-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
       const result=await env.WEBSITE_MAIL.sendLead({subject,text:lines.join('\n').slice(0,12000),replyTo,idempotencyKey:key});
       if(result?.accepted!==true)throw Error('Mail not accepted');
+      console.log('lead alert accepted via website-services');
       return;
     }
     if (env.EMAIL) {
@@ -78,7 +77,7 @@ let token = null, tokenUntil = 0;
 export async function accessToken(env) {
   if (token && Date.now() < tokenUntil) return token;
   const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
-    method: 'POST',
+    method: 'POST', redirect: 'manual',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: env.INBOX_REFRESH_TOKEN,
       client_id: env.INBOX_APP_KEY, client_secret: env.INBOX_APP_SECRET }),
@@ -95,17 +94,30 @@ function answer(status, body, origin) {
     'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': origin } });
 }
 
-export async function inbox(request, env) {
+export async function inbox(request, env, scope = null) {
   const origin = new URL(request.url).origin;
   if (request.method !== 'POST') return answer(405, { error: 'POST only' }, origin);
   // only the site's own pages may send
   const from = request.headers.get('origin');
-  if (from && from !== origin) return answer(403, { error: 'not allowed' }, origin);
-  if (!env.INBOX_REFRESH_TOKEN) return answer(503, { error: 'inbox not connected yet' }, origin);
+  if (from !== origin) return answer(403, { error: 'not allowed' }, origin);
   if (Number(request.headers.get('content-length') || 0) > MAX_BYTES) return answer(413, { error: 'too long' }, origin);
 
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) return answer(415, { error: 'JSON required' }, origin);
   let job;
-  try { job = JSON.parse(await request.text()); } catch { return answer(400, { error: 'bad request' }, origin); }
+  try {
+    const reader = request.body?.getReader(), decoder = new TextDecoder();
+    if (!reader) return answer(400, { error: 'bad request' }, origin);
+    let data = '', size = 0;
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BYTES) { await reader.cancel(); return answer(413, { error: 'too long' }, origin); }
+      data += decoder.decode(value, {stream:true});
+    }
+    job = JSON.parse(data + decoder.decode());
+    if (!job || typeof job !== 'object' || Array.isArray(job)) throw Error('bad request');
+  } catch { return answer(400, { error: 'bad request' }, origin); }
   const code = String(job.code || '').trim();
   const project = String(job.project || '').trim().toLowerCase();
   if (project && !/^[a-z0-9-]{1,40}$/.test(project)) return answer(400, { error: 'bad project' }, origin);
@@ -114,16 +126,23 @@ export async function inbox(request, env) {
   if ((code && !/^[A-Za-z0-9-]{1,40}$/.test(code)) || !/^[a-z0-9-]{1,40}$/.test(form)) return answer(400, { error: 'bad code' }, origin);
   if (!text || text.length > MAX_BYTES) return answer(400, { error: 'empty or too long' }, origin);
 
+  // Only a server-authorised client path can address a client folder. Public codes are campaign labels.
+  if (scope) {
+    if (code.toLowerCase() !== scope.client || project !== scope.project || (job.profile === true) !== scope.profile || (scope.profile && form !== 'profile')) return answer(403, { error: 'client submission does not match this page' }, origin);
+  } else if (project || job.profile === true || form === 'profile') {
+    return answer(403, { error: 'Open your private Studio form and sign in to submit.' }, origin);
+  }
+  if (!env.INBOX_REFRESH_TOKEN) return answer(503, { error: 'inbox not connected yet' }, origin);
+
   const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');
   const folder = `${root}/${code}`;
   const t = await accessToken(env);
   const api = (endpoint, body) => fetch('https://api.dropboxapi.com/2/' + endpoint, {
-    method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    method: 'POST', redirect: 'manual', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-  // the client's folder must already exist (Dropbox paths ignore letter case). No code, or a client folder that
-  // doesn't exist, goes to LEADS/_inbox instead, so nothing is lost and nothing new is created outside LEADS.
+  // Only an authenticated client scope can resolve an existing private folder. Public forms never look one up.
   let m = null;
-  if (code) {
+  if (scope) {
     // a hyphen in the link also matches a space in the folder name: rosamond-martin finds "ROSAMOND MARTIN"
     const tries = [folder];
     if (code.includes('-')) tries.push(`${root}/${code.replace(/-/g, ' ')}`);
@@ -132,6 +151,7 @@ export async function inbox(request, env) {
       if (meta.ok) { const j = await meta.json(); if (j['.tag'] === 'folder') { m = j; break; } }
     }
   }
+  if (!m && scope) return answer(404, { error: 'client not found' }, origin);
   if (!m) {
     const leads = `${root}/LEADS`;
     await api('files/create_folder_v2', { path: leads, autorename: false });   // already there: harmless 409
@@ -143,7 +163,7 @@ export async function inbox(request, env) {
     const label = [who || (code ? code.toLowerCase() : 'someone'), biz && biz !== who ? `(${biz})` : ''].filter(Boolean).join(' ');
     const pathL = `${leads}/_inbox/${stampL.slice(0, 10)} ${stampL.slice(11)} ${label} - ${form}.md`;
     const upL = await fetch('https://content.dropboxapi.com/2/files/upload', {
-      method: 'POST',
+      method: 'POST', redirect: 'manual',
       headers: { authorization: 'Bearer ' + t, 'content-type': 'application/octet-stream',
         'dropbox-api-arg': JSON.stringify({ path: pathL, mode: 'add', autorename: true, mute: false })
           .replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) },
@@ -186,7 +206,7 @@ export async function inbox(request, env) {
   }
 
   const up = await fetch('https://content.dropboxapi.com/2/files/upload', {
-    method: 'POST',
+    method: 'POST', redirect: 'manual',
     headers: { authorization: 'Bearer ' + t, 'content-type': 'application/octet-stream',
       'dropbox-api-arg': JSON.stringify({ path, mode: 'add', autorename: true, mute: false })
         .replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) },

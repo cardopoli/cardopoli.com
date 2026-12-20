@@ -25,7 +25,7 @@ import { notes, notePage } from './notes.js';
 import { taskPage } from './tasker.js';
 import { dleBridge } from './dle-bridge.mjs';
 import { withBar } from './owner.js';
-import { gate } from './gate.js';
+import { gate, clientCanAccess } from './gate.js';
 import { dropboxPicker } from './dropbox-picker.js';
 import { createPublicDropbox } from './public-dropbox.mjs';
 
@@ -154,6 +154,14 @@ export default {
     try {
       if (url.pathname === '/admin/dropbox-picker-api') return await dropboxPicker(request, env, url);
       if (url.pathname === '/inbox') return await inbox(request, env);
+      // Same-path JSON submission receives the existing client-scoped cookie.
+      const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/brief)\/?$/);
+      if (submission && request.method === 'POST' && /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
+        const client = submission[1], profile = submission[2] === 'profile';
+        if (['leads','links','sheet','notes','note','tasks','dle-notes','dle-tasker'].includes(client) || !await clientCanAccess(request, env, client))
+          return Response.json({error:'Sign in to your private Studio page first.'},{status:403,headers:{'cache-control':'no-store'}});
+        return await inbox(request, env, {client, profile, project:submission[3] || ''});
+      }
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
       if (url.pathname === '/studio/dle-tasker' || url.pathname === '/studio/dle-notes') return await dleBridge(request, env, url, {taskPage, notes});

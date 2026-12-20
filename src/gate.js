@@ -25,6 +25,15 @@ const cookieName = client => 'cp_c_' + client.replace(/[^a-z0-9]/g, '_');
 const proof = async code => hex(await crypto.subtle.digest('SHA-256', enc('client-ok:' + code)));
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
+// Check the existing owner or client session without reading a submission body.
+export async function clientCanAccess(request, env, client) {
+  if (await isOwner(request, env)) return true;
+  const code = await passcode(env, client);
+  if (!code) return false;
+  const want = await proof(code), name = cookieName(client);
+  return (request.headers.get('cookie') || '').split(/;\s*/).some(c => c === name + '=' + want);
+}
+
 // null = let them in; otherwise the passcode page (or the redirect after a right passcode)
 export async function gate(request, env, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);

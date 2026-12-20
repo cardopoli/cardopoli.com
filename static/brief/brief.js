@@ -1,5 +1,5 @@
-/* Brief page: builds a form from forms/<name>.json. On Send, answers with a client code go to /inbox (filed in
-   that client's Dropbox folder); otherwise, or if that fails, the visitor gets the .md file to email.
+/* Brief page: public forms submit to /inbox (LEADS); private Studio forms submit to their authenticated page.
+   If delivery fails, the visitor can keep the .md file to email.
    Old notes: builds a form from forms/<name>.json (?f=<name>, default 'brief') and turns the answers into a .md file.
    One page, many forms: each form is a JSON file edited in Sveltia (Forms).
    Step 1: "Send" saves brief.md to the client's computer. Step 2 will post it to the inbox worker. */
@@ -368,8 +368,15 @@
       try { localStorage.removeItem(draftKey); } catch (e) {}
       window.scrollTo(0, 0);
     };
-    fetch('/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, profile: isProfile, markdown: md }) })
-      .then(function (r) { finish(r.ok); })
+    var endpoint = fromPath ? location.pathname : '/inbox';
+    fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, profile: isProfile, markdown: md }) })
+      .then(function (r) {
+        if (fromPath && (r.status === 401 || r.status === 403)) {
+          err.textContent = 'Your Studio session is not available. Your draft is saved. Open your private page and sign in again.';
+          store(false, read()); btn.disabled = false; btn.textContent = 'Send'; return;
+        }
+        finish(r.ok);
+      })
       .catch(function () { finish(false); });
   }
 
