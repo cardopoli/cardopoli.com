@@ -569,3 +569,8 @@ Enrico confirmed the pilot loads, thumbnails and download work, and approved rol
 ## 20 December 2026 - Phase 3a Cardopoli default switch live checks
 
 Commit 0b8e198 deployed: Media Library HTML v4 and refreshed JS returned HTTP 200; JS defaults to shared unless service=legacy. Studio run 50623986425 and Interface run 50623986450 passed. Owner previously confirmed pilot preview/download. Separate public read-only folder fixture returned 503, consistent with missing DROPBOX_* runtime credentials; do not substitute INBOX. Public boundary remains fail-closed. No Dropbox data changed. Phase 3b not started. Documentation only; undo by reverting this log commit.
+
+
+## 20 December 2026 - Phase 3b private shared lead alerts
+
+Enrico approved shared transactional sender. Bind Cardopoli to website-services CardopoliMail named service entrypoint after shared service 68 live checks and Desire Lines consumer CI passed. Existing lead/brief/profile Dropbox write happens first. Shared alert uses fixed central owner destination, subject/text and validated Reply-To, stable idempotency key. Existing native/Brevo alert stays in place when central Cardopoli sender unavailable before attempting delivery; no fallback after a shared send attempt. Malformed needs field cannot abort a saved form; provider error details not logged. Three isolated tests and JS syntax passed. Full CI/live route and real owner notification pending. No actual brief filed, no mail or data changed. Undo: revert this commit; legacy notification configuration preserved. See website-services docs/mail.md.

@@ -22,6 +22,7 @@
   "send_email": [{ "name": "EMAIL" }],
   // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
   "keep_vars": true,
+  "services": [{"binding":"WEBSITE_MAIL","service":"website-services","entrypoint":"CardopoliMail"}],
   // cardopoli.com and www.cardopoli.com are attached in the dashboard (Settings > Domains & Routes), not here:
   // the build robot is not allowed to create domains, and listing them here made builds fail. www forwards in src/worker.js
   // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.

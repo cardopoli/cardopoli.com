@@ -22,17 +22,20 @@ const MAX_BYTES = 200 * 1024;
 // Variables and secrets), kept out of this public repo. ALERT_FROM is on cardopoli.com, which must be added under
 // Email > Email Sending. Reply-To is the person who wrote, so replying to the alert answers them.
 // Falls back to Brevo if BREVO_API_KEY is ever set. Does nothing without either. The answers are saved in Dropbox anyway.
-async function alert(env, saved, text, form) {
-  if (!env.ALERT_TO || (!env.EMAIL && !env.BREVO_API_KEY)) return;
+export async function alert(env, saved, text, form) {
+  let shared=false;
+  try{shared=await env.WEBSITE_MAIL?.available()===true;}catch{/* existing provider stays available */}
+  if (!shared && (!env.ALERT_TO || (!env.EMAIL && !env.BREVO_API_KEY))) return;
   const field = k => ((text.match(new RegExp('^' + k + ': "(.*)"$', 'm')) || [])[1] || '').replace(/\\"/g, '"');
   const who = field('name') || 'Someone';
   const what = field('business');
   const email = field('email');
   const needs = (text.match(/^needs: (\[.*\])$/m) || [])[1];
+  let parsedNeeds=[];try{const value=JSON.parse(needs||'[]');if(Array.isArray(value))parsedNeeds=value;}catch{}
   const kind = { start: 'New lead', profile: 'Profile', brief: 'Project brief' }[form] || 'Form: ' + form;
   const lines = [
     `${kind} from ${who}${what ? ' (' + what + ')' : ''}.`,
-    needs && needs !== '[]' ? 'Needs: ' + JSON.parse(needs).join(', ') : '',
+    parsedNeeds.length ? 'Needs: ' + parsedNeeds.join(', ') : '',
     email ? 'Email: ' + email + ' (reply to this email to answer them)' : '',
     '',
     'Saved in Dropbox: ' + saved,
@@ -40,15 +43,22 @@ async function alert(env, saved, text, form) {
     'Clients page: https://cardopoli.com/studio/links',
   ].filter((l, i) => l || i === 3);
   const from = env.ALERT_FROM || 'info@cardopoli.com';
-  const subject = `${kind}: ${who}${what ? ' - ' + what : ''}`;
+  const subject = `${kind}: ${who}${what ? ' - ' + what : ''}`.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);
   const replyTo = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : undefined;
   try {
+    if(shared){
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(saved+'\n'+text));
+      const key='lead-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      const result=await env.WEBSITE_MAIL.sendLead({subject,text:lines.join('\n').slice(0,12000),replyTo,idempotencyKey:key});
+      if(result?.accepted!==true)throw Error('Mail not accepted');
+      return;
+    }
     if (env.EMAIL) {
       await env.EMAIL.send({ from: { email: from, name: 'cardopoli.com' }, to: [env.ALERT_TO], replyTo, subject, text: lines.join('\n') });
       return;
     }
-    await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
+    const sent=await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',redirect:'manual',signal:AbortSignal.timeout(10000),
       headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         sender: { name: 'cardopoli.com', email: from },
@@ -58,7 +68,8 @@ async function alert(env, saved, text, form) {
         textContent: lines.join('\n'),
       }),
     });
-  } catch (e) { console.log('alert not sent: ' + (e && (e.code || e.message))); }
+    if(!sent.ok)throw Error('Mail not accepted');
+  } catch { console.log('alert delivery not confirmed'); }
 }
 import { settings, projects, listAll, clientCode, makeProject, MONTHS } from './projects.js';
 
