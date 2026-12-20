@@ -2,9 +2,9 @@
 'use strict';
 const el=id=>document.getElementById(id), roots=el('roots'), files=el('files'), status=el('status'), pathLabel=el('path'), filter=el('filter'), more=el('more'), download=el('download'), up=el('up'), search=el('search'), searchGo=el('search-go'), clear=el('search-clear'), fav=el('favourite'), favs=el('favourites'), recent=el('recent');
 const api='/admin/dropbox-picker-api';
-const shared=new URLSearchParams(location.search).get('service')==='shared';
+const shared=new URLSearchParams(location.search).get('service')!=='legacy';
 const sharedModule=shared?import('/js/dropbox-picker-shared.mjs?v=1'):null;
-const pilotLink=el('picker-pilot');if(pilotLink&&shared){pilotLink.textContent='Original Media Library';pilotLink.href='/admin/dropbox-media/';}
+const pilotLink=el('picker-pilot');if(pilotLink&&!shared){pilotLink.textContent='Shared Media Library';pilotLink.href='/admin/dropbox-media/';}
 let thumbQueue=[],thumbActive=0,thumbUrls=[],thumbObserver=null,thumbGeneration=0;
 function resetThumbs(){thumbGeneration++;thumbQueue=[];thumbObserver?.disconnect();thumbObserver=null;for(const object of thumbUrls)URL.revokeObjectURL(object);thumbUrls=[];}
 function queueThumb(img,path,generation){thumbQueue.push({img,path,generation});pumpThumbs();}

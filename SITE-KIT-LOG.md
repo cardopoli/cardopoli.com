@@ -559,3 +559,8 @@ Shared Media Library available at /admin/dropbox-media/?service=shared. Existing
 ## 20 December 2026 - Phase 3a deployment verification
 
 Public boundary f95fc93: Studio and Interface CI runs 50622320115/50622320118 passed; a deliberately fake raw file ID request returned 403 Public folder share required. No published folder share found in the first 40 public work pages, so actual gallery compatibility still requires a real public fixture. Pilot d51cf04: Studio and Interface CI runs 50622797474/50622797568 passed; the live pilot HTML and both updated JS assets returned 200 with the new shared implementation after Cloudflare deployment, around 12:08 UTC. Service a747ad86 passed 65 live security checks. Owner test remains: sign in normally, open the pilot, browse one Dropbox folder and preview/download an already approved JPEG. No upload or publication. Original picker remains default; no other consumers switched. Phase 3a not yet complete; Phase 3b held. Undo documentation by reverting log only.
+
+
+## 20 December 2026 - Phase 3a Cardopoli owner acceptance and default Media Library
+
+Enrico confirmed the pilot loads, thumbnails and download work, and approved rollout. Make shared Media Library the default, including Sveltia modal; keep original read-only route explicitly available at ?service=legacy, including an embedded fallback link. Existing Studio import, client routes, public gallery, notes and picks remain unchanged. JavaScript syntax checked; deployment checks pending. Actual owner confirmation is reported by Enrico, not independently traced. Undo: use ?service=legacy or revert this isolated consumer change; no data changes.
