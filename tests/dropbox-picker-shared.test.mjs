@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pickerFetch} from '../static/js/dropbox-picker-shared.mjs';
+const options={location:{origin:'https://cardopoli.com'},storage:{getItem:()=>JSON.stringify({token:'fake-test'})},fetcher:async(url,init)=>{const u=new URL(url);assert.equal(u.origin,'https://website-services.cardopoli.workers.dev');assert.equal(u.searchParams.get('site'),'cardopoli.com');assert.equal(u.searchParams.get('p'),'/test');assert.equal(u.searchParams.has('token'),false);assert.equal(init.headers.Authorization,'Bearer fake-test');assert.equal(init.redirect,'manual');assert.equal(init.credentials,'omit');return new Response('ok');}};
+test('fixed service, bearer header, no URL token',async()=>assert.equal(await (await pickerFetch('list','/test',{site:'other',token:'fake'},options)).text(),'ok'));
+test('wrong origin and missing token fail before fetch',async()=>{await assert.rejects(pickerFetch('roots',undefined,{}, {...options,location:{origin:'https://example.com'}}),/cardopoli.com/);await assert.rejects(pickerFetch('roots',undefined,{}, {...options,storage:{getItem:()=>null}}),/Sign in/);});
+test('reject redirects and forbidden responses',async()=>{await assert.rejects(pickerFetch('roots',undefined,{}, {...options,fetcher:async()=>new Response(null,{status:302})}),/redirect/);await assert.rejects(pickerFetch('roots',undefined,{}, {...options,fetcher:async()=>new Response(null,{status:403})}),/Owner sign-in/);});

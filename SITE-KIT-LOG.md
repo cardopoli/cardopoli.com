@@ -549,3 +549,8 @@ Enrico prefers Cardopoli's compact inline Note panel to the separate note window
 ## 20 December 2026 - Phase 3a public Dropbox boundary
 
 Enrico approved securing public Dropbox access before shared media migration. Existing public folder gallery and playlist protocol stays in place; only explicit public downloadable folder shares may list supported media, with short-lived signed capabilities for file and continuation requests and membership/revision verification before temporary links. Raw account paths, arbitrary cursors, protected shares, TIFFs and provider redirects are refused. Existing private picker, Contact Sheet, Studio and client routes unchanged. No unpublished media tested or published. Five isolated Node tests passed; real public gallery compatibility and Cloudflare deployment still to verify. Rollback only to a reviewed safe implementation; do not restore unrestricted public account access. Shared owner picker is a separate service deployment. Phase 3b held.
+
+
+## 20 December 2026 - Phase 3a opt-in Cardopoli Media Library pilot
+
+Shared Media Library available at /admin/dropbox-media/?service=shared. Existing Media Library, Studio, Contact Sheet and client routes remain the default, and the pilot uses the same interface, existing Sveltia sign-in and direct bearer header with manual redirects, no token in URLs. Authenticated thumbnails load only near viewport with three concurrent requests and revoke object URLs. No uploads, publication, or Dropbox changes. Three isolated client tests and JavaScript syntax check passed. Live unsigned shared endpoint returned 403; full smoke and owner folder/preview/download verification pending. Revert this commit or use original Media Library to roll back; no records changed.
