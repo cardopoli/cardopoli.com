@@ -564,3 +564,8 @@ Public boundary f95fc93: Studio and Interface CI runs 50622320115/50622320118 pa
 ## 20 December 2026 - Phase 3a Cardopoli owner acceptance and default Media Library
 
 Enrico confirmed the pilot loads, thumbnails and download work, and approved rollout. Make shared Media Library the default, including Sveltia modal; keep original read-only route explicitly available at ?service=legacy, including an embedded fallback link. Existing Studio import, client routes, public gallery, notes and picks remain unchanged. JavaScript syntax checked; deployment checks pending. Actual owner confirmation is reported by Enrico, not independently traced. Undo: use ?service=legacy or revert this isolated consumer change; no data changes.
+
+
+## 20 December 2026 - Phase 3a Cardopoli default switch live checks
+
+Commit 0b8e198 deployed: Media Library HTML v4 and refreshed JS returned HTTP 200; JS defaults to shared unless service=legacy. Studio run 50623986425 and Interface run 50623986450 passed. Owner previously confirmed pilot preview/download. Separate public read-only folder fixture returned 503, consistent with missing DROPBOX_* runtime credentials; do not substitute INBOX. Public boundary remains fail-closed. No Dropbox data changed. Phase 3b not started. Documentation only; undo by reverting this log commit.
