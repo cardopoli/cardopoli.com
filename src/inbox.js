@@ -71,6 +71,7 @@ export async function alert(env, saved, text, form) {
   } catch { console.log('alert delivery not confirmed'); }
 }
 import { settings, projects, listAll, clientCode, makeProject, MONTHS } from './projects.js';
+import { enquirySecurity, verifyEnquiry } from './inbox-security.js';
 
 let token = null, tokenUntil = 0;
 
@@ -96,6 +97,10 @@ function answer(status, body, origin) {
 
 export async function inbox(request, env, scope = null) {
   const origin = new URL(request.url).origin;
+  if (!scope && request.method === 'GET' && new URL(request.url).searchParams.get('security') === '1') {
+    const state = enquirySecurity(env);
+    return state ? answer(200, state, origin) : answer(503, {reason:'security-unavailable'}, origin);
+  }
   if (request.method !== 'POST') return answer(405, { error: 'POST only' }, origin);
   // only the site's own pages may send
   const from = request.headers.get('origin');
@@ -131,6 +136,10 @@ export async function inbox(request, env, scope = null) {
     if (code.toLowerCase() !== scope.client || project !== scope.project || (job.profile === true) !== scope.profile || (scope.profile && form !== 'profile')) return answer(403, { error: 'client submission does not match this page' }, origin);
   } else if (project || job.profile === true || form === 'profile') {
     return answer(403, { error: 'Open your private Studio form and sign in to submit.' }, origin);
+  }
+  if (!scope) {
+    const failure = await verifyEnquiry(request, env, job.turnstileToken);
+    if (failure) return answer(failure.status, {reason:failure.reason}, origin);
   }
   if (!env.INBOX_REFRESH_TOKEN) return answer(503, { error: 'inbox not connected yet' }, origin);
 

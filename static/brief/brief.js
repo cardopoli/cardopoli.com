@@ -22,6 +22,8 @@
   
   var config = null;
   var form = document.getElementById('form');
+  var security = fromPath ? 'off' : 'pending';
+  var securityToken = '', widget = null;
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -177,6 +179,48 @@
       el('span', { id: 'error', role: 'alert' }),
       el('p', { class: 'privacy-note' }, [document.createTextNode('How your details are used: '), el('a', { href: '/privacy/', target: '_blank', text: 'Privacy' })])
     ]));
+  }
+
+  // Public forms only: load the challenge when protection is enabled.
+  function securityMessage(message) {
+    document.getElementById('error').textContent = message;
+    document.getElementById('download-answers').hidden = false;
+  }
+  function resetChallenge() {
+    securityToken = '';
+    if (widget !== null && window.turnstile) { try { window.turnstile.reset(widget); } catch (e) {} }
+  }
+  function loadSecurity() {
+    if (fromPath) return;
+    var manual = el('button', { type: 'button', id: 'download-answers', text: 'Download answers', hidden: true });
+    manual.addEventListener('click', function () {
+      download(toMarkdown(read()), formName + '-answers.md');
+      document.getElementById('error').textContent = 'Email your downloaded answers to info@cardopoli.com.';
+    });
+    form.querySelector('.actions').appendChild(manual);
+    fetch('/inbox?security=1', {cache:'no-store', redirect:'manual'})
+      .then(function (r) { if (!r.ok) throw Error('Security unavailable'); return r.json(); })
+      .then(function (state) {
+        if (state.enabled === false) { security = 'off'; return; }
+        if (state.enabled !== true || !state.siteKey) throw Error('Security unavailable');
+        security = 'on';
+        var container = el('div', {class:'enquiry-check'});
+        form.insertBefore(container, form.querySelector('.actions'));
+        var script = el('script', {src:'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', async:true});
+        script.onerror = function () { securityMessage('Security check unavailable. Reload this page or download your answers.'); };
+        script.onload = function () {
+          try {
+            widget = window.turnstile.render(container, {
+              sitekey:state.siteKey, action:'enquiry', appearance:'interaction-only', size:container.clientWidth < 300 ? 'compact' : 'flexible',
+              callback:function (token) { securityToken = token; },
+              'expired-callback':function () { securityToken = ''; },
+              'error-callback':function () { securityToken = ''; securityMessage('Security check unavailable. Try again or download your answers.'); }
+            });
+          } catch (e) { securityMessage('Security check unavailable. Reload this page or download your answers.'); }
+        };
+        document.head.appendChild(script);
+      })
+      .catch(function () { security = 'unknown'; });
   }
 
   // ---- Sections that depend on a choice --------------------------------------
@@ -349,9 +393,16 @@
     var err = document.getElementById('error');
     if (missing) { err.textContent = 'A couple of answers are still needed.'; missing.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     err.textContent = '';
+    if (!fromPath && security === 'on' && !securityToken) {
+      store(false, a);
+      securityMessage('Complete the security check, then press Send again, or download your answers.');
+      return;
+    }
     var name = formName + '-' + (code || 'answers') + (project ? '-' + project : '') + '-' + new Date().toISOString().slice(0, 10) + '.md';
     var md = toMarkdown(a);
-    var btn = form.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Sending…';
+    var btn = form.querySelector('button.primary');
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Sending…';
     var finish = function (sent) {
       if (!sent) download(md, name);   // no inbox (or no client code): they keep a copy to send by email
       form.hidden = true;
@@ -369,18 +420,38 @@
       window.scrollTo(0, 0);
     };
     var endpoint = fromPath ? location.pathname : '/inbox';
-    fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ form: formName, code: code, project: project, profile: isProfile, markdown: md }) })
+    var payload = { form: formName, code: code, project: project, profile: isProfile, markdown: md };
+    if (!fromPath && securityToken) payload.turnstileToken = securityToken;
+    function retain(message) {
+      store(false, read()); btn.disabled = false; btn.textContent = 'Send';
+      resetChallenge(); securityMessage(message);
+    }
+    fetch(endpoint, { method: 'POST', redirect:'manual', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) {
         if (fromPath && (r.status === 401 || r.status === 403)) {
           err.textContent = 'Your Studio session is not available. Your draft is saved. Open your private page and sign in again.';
           store(false, read()); btn.disabled = false; btn.textContent = 'Send'; return;
         }
+        if (!fromPath && !r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (data.reason === 'challenge-required' || data.reason === 'security-unavailable') {
+              retain('Your draft is saved. Complete the security check or reload the page, then try again. You can also download your answers.'); return;
+            }
+            if (security !== 'off') {
+              retain('Delivery could not be confirmed. Your draft is saved. Please contact info@cardopoli.com before sending again.'); return;
+            }
+            finish(false);
+          });
+        }
         finish(r.ok);
       })
-      .catch(function () { finish(false); });
+      .catch(function () {
+        if (!fromPath && security !== 'off') retain('Delivery could not be confirmed. Your draft is saved. Please contact info@cardopoli.com before sending again.');
+        else finish(false);
+      });
   }
 
-  fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache' })
+  fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache', redirect:'manual' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (c) {
       config = c;
@@ -391,6 +462,7 @@
       form.addEventListener('input', save);
       form.addEventListener('change', save);
       form.addEventListener('submit', submit);
+      loadSecurity();
     })
     .catch(function () { form.textContent = 'The questions could not be loaded. Please try again later.'; });
 

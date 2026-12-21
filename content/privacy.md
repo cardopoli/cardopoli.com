@@ -14,7 +14,8 @@ This site is run by Enrico Policardo, a sole trader based at Romsey Road, Winche
 
 - **Enquiry and brief forms:** your name, email and what you write. I use it to reply and, if we work together, to run the project. The legal basis is taking steps at your request before a contract, and then the contract itself.
 - **Client pages:** if you're a client, the files and briefs for your projects, shared with you through a private page.
-- Nothing else: no analytics, no advertising, no tracking.
+- Public enquiry forms may use Cloudflare Turnstile to distinguish legitimate visitors from automated abuse. When enabled, the security check processes technical browser and request information; see the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+- No analytics or advertising.
 
 ## Where it's kept
 
@@ -32,4 +33,4 @@ The site stores a few small settings in your browser only to make features work:
 
 You can ask to see, correct or delete your data, or object to its use: email [info@cardopoli.com](mailto:info@cardopoli.com). You can also complain to the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/).
 
-*Last updated: 8 December 2026*
+*Last updated: 21 December 2026*
