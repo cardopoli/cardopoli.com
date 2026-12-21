@@ -14,6 +14,7 @@ This site is run by Enrico Policardo, a sole trader based at Romsey Road, Winche
 
 - **Enquiry and brief forms:** your name, email and what you write. I use it to reply and, if we work together, to run the project. The legal basis is taking steps at your request before a contract, and then the contract itself.
 - **Client pages:** if you're a client, the files and briefs for your projects, shared with you through a private page.
+- **Client email sign-in (when enabled):** assigned email addresses are kept in the private client folder. Cloudflare processes verification emails and security checks; a necessary session cookie keeps the device signed in for up to 30 days. Access is limited to assigned client folders and can be withdrawn.
 - Public enquiry forms may use Cloudflare Turnstile to distinguish legitimate visitors from automated abuse. When enabled, the security check processes technical browser and request information; see the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 - No analytics or advertising.
 

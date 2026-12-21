@@ -84,7 +84,7 @@ export function projects(entries, kinds) {
 export async function api(env, endpoint, body) {
   const t = await accessToken(env);
   return fetch('https://api.dropboxapi.com/2/' + endpoint, {
-    method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    method: 'POST', redirect: 'manual', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 export async function listAll(env, path) {
   const out = [];

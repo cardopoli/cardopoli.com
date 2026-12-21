@@ -26,6 +26,9 @@ import { taskPage } from './tasker.js';
 import { dleBridge } from './dle-bridge.mjs';
 import { withBar } from './owner.js';
 import { gate, clientCanAccess } from './gate.js';
+import { isOwner } from './owner.js';
+import { CLIENT_ORIGIN, clientSigninMode, clientSlugValid, reservedClient } from './client-mode.js';
+import { accessEndpoint, clientEmailAccess, emailSignInPage, privateResponse } from './client-access.js';
 import { dropboxPicker } from './dropbox-picker.js';
 import { createPublicDropbox } from './public-dropbox.mjs';
 
@@ -154,14 +157,31 @@ export default {
     try {
       if (url.pathname === '/admin/dropbox-picker-api') return await dropboxPicker(request, env, url);
       if (url.pathname === '/inbox') return await inbox(request, env);
-      // Same-path JSON submission receives the existing client-scoped cookie.
+      // Canonical Studio routing: no case/encoded-client aliases can bypass the gate.
+      const studioPath = /^\/studio(?:\/|$)/i.test(url.pathname);
+      const studioClient = /^\/studio\/([^/]+)(?:\/|$)/.exec(url.pathname)?.[1];
+      if (studioPath && (!url.pathname.startsWith('/studio/') && url.pathname !== '/studio' ||
+          studioClient && !clientSlugValid(studioClient) && !reservedClient(studioClient))) {
+        return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
+      }
+      const privateClient=studioClient&&clientSlugValid(studioClient)?studioClient:null;
+      const mode=privateClient?clientSigninMode(env,privateClient):'passcode';
+      const emailRoute=privateClient&&mode!=='passcode';
+      if (studioClient==='leads') return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
+      if (privateClient && url.pathname===`/studio/${privateClient}/_access`) return await accessEndpoint(request,env,privateClient);
+      if (privateClient && /^\/studio\/[^/]+\/_access(?:\/|$)/.test(url.pathname)) return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
+      // Same-path JSON submission receives the existing owner or client session.
       const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/brief)\/?$/);
       if (submission && request.method === 'POST' && /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
         const client = submission[1], profile = submission[2] === 'profile';
-        if (['leads','links','sheet','notes','note','tasks','dle-notes','dle-tasker'].includes(client) || !await clientCanAccess(request, env, client))
+        const owner=!reservedClient(client)&&await isOwner(request,env);
+        const access=!owner&&emailRoute&&mode==='email'?await clientEmailAccess(request,env,client):null;
+        const allowed=!reservedClient(client)&&(owner||(emailRoute?!!access:await clientCanAccess(request,env,client)));
+        if (!allowed || emailRoute && !owner && url.origin!==CLIENT_ORIGIN)
           return Response.json({error:'Sign in to your private Studio page first.'},{status:403,headers:{'cache-control':'no-store'}});
-        return await inbox(request, env, {client, profile, project:submission[3] || ''});
+        return await inbox(request, env, {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})});
       }
+      if(studioClient&&reservedClient(studioClient)&&!new RegExp('^/studio/'+studioClient+'/?$').test(url.pathname))return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked
       // /studio/sheet - Enrico's portfolio contact sheet (owner only, src/sheet.js); before the client gate
       if (url.pathname === '/studio/dle-tasker' || url.pathname === '/studio/dle-notes') return await dleBridge(request, env, url, {taskPage, notes});
@@ -169,12 +189,27 @@ export default {
       if (/^\/studio\/notes\/?$/.test(url.pathname)) return await notes(request, env, url);
       if (/^\/studio\/note\/?$/.test(url.pathname)) return await notePage(request, env, url);   // note window for the other sites   // page notes (src/notes.js), owner only
       if (/^\/studio\/sheet\/?$/.test(url.pathname)) return await withBar(await sheet(request, env, url), request, env);
-      if (url.pathname.startsWith('/studio/')) { const g = await gate(request, env, url); if (g) return g; }
+      let access=null;
+      if (emailRoute && !await isOwner(request,env)) {
+        if (mode!=='email') return new Response('Client sign-in unavailable.',{status:503,headers:{'cache-control':'no-store'}});
+        if (url.origin!==CLIENT_ORIGIN) return new Response('Private page not available.',{status:403,headers:{'cache-control':'no-store'}});
+        access=await clientEmailAccess(request,env,privateClient);
+        if (!access) {
+          if ((request.method==='GET'||request.method==='HEAD')&&!/^\/studio\/[^/]+\/[^/]+\/(?:f|zip)(?:\/|$)/.test(url.pathname)) return await emailSignInPage(env,privateClient,url.pathname);
+          return new Response('Private page not available.',{status:403,headers:{'cache-control':'no-store'}});
+        }
+        if (request.method!=='GET'&&request.method!=='HEAD')return new Response('Read only',{status:405,headers:{'cache-control':'no-store'}});
+      } else if (!emailRoute && url.pathname.startsWith('/studio/')) { const g = await gate(request, env, url); if (g) return g; }
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
-      if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) return await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);
+      if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) {
+        const response=await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);
+        return emailRoute?privateResponse(response):response;
+      }
       // /studio/<client> and /studio/<client>/<project>: the client's projects and deliverables (src/studio.js)
-      // Enrico's own browser also gets a navigation bar on these pages (src/owner.js)
-      if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) return await withBar(await studio(request, env, url), request, env);
+      if (/^\/studio\/[^/]+(\/|$)/i.test(url.pathname)) {
+        const response=await withBar(await studio(request,env,url,access),request,env);
+        return emailRoute?privateResponse(response):response;
+      }
       // www.cardopoli.com -> cardopoli.com, same page
       if (url.hostname === 'www.cardopoli.com') { url.hostname = 'cardopoli.com'; return Response.redirect(url.toString(), 301); }
       // the back-end pages also get Enrico's bar (Post manager, Tools, website admin), only in his own browser
@@ -189,6 +224,7 @@ export default {
       if (url.pathname.startsWith('/pdf/')) return await pdf(request, env, url);
       if (url.pathname === '/_pdf-map.json') return new Response('Not found', { status: 404 });
     } catch (e) {
+      if(/^\/studio(?:\/|$)/i.test(url.pathname))return new Response('Private page temporarily unavailable.',{status:502,headers:{'cache-control':'no-store'}});
       return new Response('Could not fetch the file: ' + e.message, { status: 502 });
     }
     return env.ASSETS.fetch(request);

@@ -150,8 +150,8 @@ export async function inbox(request, env, scope = null) {
     method: 'POST', redirect: 'manual', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
   // Only an authenticated client scope can resolve an existing private folder. Public forms never look one up.
-  let m = null;
-  if (scope) {
+  let m = scope?.folder || null;
+  if (scope && !m) {
     // a hyphen in the link also matches a space in the folder name: rosamond-martin finds "ROSAMOND MARTIN"
     const tries = [folder];
     if (code.includes('-')) tries.push(`${root}/${code.replace(/-/g, ' ')}`);

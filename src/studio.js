@@ -24,7 +24,7 @@ const size = n => n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n > 1e6 ? (n / 1e6).t
 export async function dbx(env, endpoint, body) {
   const t = await accessToken(env);
   return fetch('https://api.dropboxapi.com/2/' + endpoint, {
-    method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    method: 'POST', redirect: 'manual', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 export async function list(env, path, recursive) {
   const out = [];
@@ -105,13 +105,13 @@ document.addEventListener('keydown',e=>{if(v.hidden)return;if(e.key==='Escape'){
 v.querySelector('figure').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});v.querySelector('figure').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(d<0?1:-1);x0=null});})();</script>`;
 const notFound = () => page('Not found', '<p class="st-empty" style="padding:20vh 0">This page isn\'t here. Check the link you were sent.</p>');
 
-export async function studio(request, env, url) {
+export async function studio(request, env, url, access=null) {
   if (!env.INBOX_REFRESH_TOKEN) return notFound();
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);   // studio, client, project, f, ...
   const code = (parts[1] || '').toLowerCase();
   if (code === 'links') return links(request, env, url);
   if (!/^[a-z0-9-]{1,40}$/.test(code)) return notFound();
-  const client = await findClient(env, code);
+  const client = access?.folder || await findClient(env, code);
   if (!client) return notFound();
   const { kinds } = await settings(env, url.origin);
   const projs = projectList(await list(env, client.path_display) || [], kinds);
@@ -119,12 +119,13 @@ export async function studio(request, env, url) {
   const base = `/studio/${encodeURIComponent(code)}`;
   const owner = !!(await isOwner(request, env));
   const folderLink = (path,label) => `<a class="st-action" href="${esc(dbxFolder(path))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+  const sessionControls = access ? `<a class="st-action" href="${base}/_access">Switch client / sign out</a>` : '';
   const manage = owner ? `<a class="st-action" href="/studio/links#${encodeURIComponent(code)}">Manage client</a>` : '';
 
   // ---- the client's projects
   if (parts.length === 2) {
     const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${esc(p.folder)}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
-    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Client actions"><a class="st-action" href="${base}/profile">Client profile</a>${owner ? folderLink(client.path_display, "Open client folder in Dropbox") : ""}${manage}</nav></div>
+    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Client actions"><a class="st-action" href="${base}/profile">Client profile</a>${owner ? folderLink(client.path_display, "Open client folder in Dropbox") : ""}${manage}${sessionControls}</nav></div>
       ${items ? `<ul class="st-list">${items}</ul>` : '<p class="st-empty">No projects yet.</p>'}`);
   }
 
@@ -139,7 +140,7 @@ export async function studio(request, env, url) {
     if (sec.includes('/') || sec === '.' || sec === '..') return notFound();
     const path = sec ? `${dRoot}/${sec}` : dRoot;
     const t = await accessToken(env);
-    const r = await fetch('https://content.dropboxapi.com/2/files/download_zip', { method: 'POST', headers: {
+    const r = await fetch('https://content.dropboxapi.com/2/files/download_zip', { method: 'POST', redirect: 'manual', headers: {
       authorization: 'Bearer ' + t,
       'dropbox-api-arg': JSON.stringify({ path }).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) } });
     if (!r.ok) return notFound();
@@ -155,12 +156,30 @@ export async function studio(request, env, url) {
     const t = await accessToken(env);
     const v = url.searchParams.get('v');
     if (v === 'thumb' || v === 'big') {
-      const r = await fetch('https://content.dropboxapi.com/2/files/get_thumbnail_v2', { method: 'POST', headers: {
+      const r = await fetch('https://content.dropboxapi.com/2/files/get_thumbnail_v2', { method: 'POST', redirect: 'manual', headers: {
         authorization: 'Bearer ' + t,
         'dropbox-api-arg': JSON.stringify({ resource: { '.tag': 'path', path }, format: 'jpeg', size: v === 'big' ? 'w2048h1536' : 'w480h320', mode: 'fitone_bestfit' })
           .replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) } });
       if (!r.ok) return new Response('', { status: 404 });
       return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=3600' } });
+    }
+    if (access) {
+      // A client must not receive a transferable Dropbox URL. Recheck authorisation on each
+      // request, including video ranges; stream the content-download response through this Worker.
+      const range=request.headers.get('range');
+      if (range&&!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});
+      const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',redirect:'manual',headers:{
+        authorization:'Bearer '+t,'dropbox-api-arg':JSON.stringify({path}).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')),
+        ...(range?{range}:{})
+      }});
+      if(r.status===416){const h=new Headers();if(r.headers.has('content-range'))h.set('content-range',r.headers.get('content-range'));return new Response(null,{status:416,headers:h});}
+      if(r.status!==200&&r.status!==206)return notFound();
+      const name=parts.at(-1),ext=name.split('.').pop().toLowerCase();
+      const type=({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'})[ext];
+      const h=new Headers({'content-type':type||'application/octet-stream','content-disposition':(type?'inline':'attachment')+'; filename="'+name.replace(/[^a-zA-Z0-9._-]/g,'_')+'"',
+        'cache-control':'private, no-store','x-content-type-options':'nosniff','accept-ranges':'bytes'});
+      for(const k of ['content-length','content-range'])if(r.headers.has(k))h.set(k,r.headers.get(k));
+      return new Response(request.method==='HEAD'?null:r.body,{status:r.status,headers:h});
     }
     const r = await dbx(env, 'files/get_temporary_link', { path });
     if (!r.ok) return notFound();
@@ -195,6 +214,6 @@ export async function studio(request, env, url) {
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
   const jump = order.length > 1 ? `<nav class="st-jump" aria-label="Deliverable sections">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}</nav>` : '';
   return page(proj.title, `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">← All projects · ${esc(cname)}</a></nav><h1>${esc(proj.title)}</h1>
-    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Project brief</a>${owner ? folderLink(dRoot,'Open deliverables in Dropbox') + folderLink(proj.path,'Open project folder in Dropbox') : ''}${manage}</nav></div>
+    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Project brief</a>${owner ? folderLink(dRoot,'Open deliverables in Dropbox') + folderLink(proj.path,'Open project folder in Dropbox') : ''}${manage}${sessionControls}</nav></div>
     ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}<nav class="st-actions st-bottom" aria-label="Project navigation"><a class="st-action" href="${base}">← All projects</a><a class="st-action" href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></nav>`);
 }

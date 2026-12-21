@@ -7,6 +7,7 @@
 import { page, esc } from './studio.js';
 import { hash, isOwner, ownerCookie } from './owner.js';
 import { passcode } from './gate.js';
+import { clientSigninMode } from './client-mode.js';
 import { settings, projects, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -50,7 +51,8 @@ export async function links(request, env, url) {
       folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
       briefs: documents(await listAll(env, p.path), 'brief')
     })));
-    return json({ code, codeSet, passcode: await passcode(env, clientSlug(c.name)), dropbox: dbxLink(c.path_display), profile, projects: rows });
+    const signinMode=clientSigninMode(env,clientSlug(c.name));
+    return json({ code, codeSet, signinMode, passcode: signinMode==='passcode'?await passcode(env,clientSlug(c.name)):'', dropbox: dbxLink(c.path_display), profile, projects: rows });
   }
 
   // Owner-only preview: resolve the document from actual Dropbox entries.
@@ -239,7 +241,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const fill=(t,o)=>t.replace(/\\{(\\w+)\\}/g,(m,k)=>o[k]??m);
 const nice=n=>n.toLowerCase().replace(/(^|[\\s-])\\S/g,c=>c.toUpperCase());
 const first=n=>nice(n.split(' ')[0]);
-const post=(d,b)=>fetch('/studio/links?do='+d,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const post=(d,b)=>fetch('/studio/links?do='+d,{method:'POST',redirect:'manual',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=t;b.classList.remove('done')},1500)})}
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
@@ -255,7 +257,7 @@ function documentPanel(label,docs,c,project,formPath){
 }
 async function loadDocument(panel){
   const out=$('.doc-text',panel), select=$('.doc-select',panel);out.textContent='Loading…';
-  try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const r=await fetch('/studio/links?'+q);const data=await r.json();out.textContent=data.error||data.text||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';}
+  try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const r=await fetch('/studio/links?'+q,{redirect:'manual'});const data=await r.json();out.textContent=data.error||data.text||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View '+($('.doc-text',panel).dataset.project?'brief':'profile'):'Close answers';if(!content.hidden)loadDocument(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
@@ -263,11 +265,11 @@ document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDo
 function shareItem(label,hint,path,kind,c,project){
   const link=L.origin+path,pc=(c.r&&c.r.passcode)||'',t=L.msg[kind]||'{link}';
   const message=fill(t.includes('{passcode}')||!pc?t:t+'\\n\\nPasscode: {passcode}',{name:first(c.name),link,project:project||'',passcode:pc});
-  const subject=label.toLowerCase();
+  const subject=label.toLowerCase(),legacy=c.r&&c.r.signinMode==='passcode';
   return '<div class="share-item"><b>'+h(label)+'</b><p class="note">'+h(hint)+'</p>'
    +'<div class="share-url">'+h(link)+'</div><div class="pacts">'
    +'<button class="btn small" data-copy="'+h(link)+'">Copy '+h(subject)+' link</button>'
-   +'<button class="btn small" data-copy="'+h(message)+'">Copy '+h(subject)+' message'+(pc?' + passcode':'')+'</button></div></div>';
+   +(legacy?'<button class="btn small" data-copy="'+h(message)+'">Copy '+h(subject)+' message'+(pc?' + passcode':'')+'</button>':'')+'</div></div>';
 }
 function shareSection(label,content){
   return '<details class="share-doc share-section"><summary>'+h(label)+'</summary><div class="share-inner">'+content+'</div></details>';
@@ -280,8 +282,8 @@ function actionRow(label,hint,path,action){
 const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>Enquiries</b> below.</span></li>'
  +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
- +'<li><span class="n">3</span><span>Use <b>Share profile questionnaire</b> to copy a prepared message. They fill it in once: who they are, their taste.</span></li></ol>'
- +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. All their pages ask for their <b>passcode</b> once (next to their name; every prepared message already includes it).</p></div>'
+ +'<li><span class="n">3</span><span>Use <b>Share profile questionnaire</b> to copy its link. They fill it in once: who they are, their taste.</span></li></ol>'
+ +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. Access uses the sign-in method shown on the client page.</p></div>'
  +'<div><h2>Every new job</h2><ol start="4">'
  +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
  +'<li><span class="n">5</span><span>Complete the brief or share its questionnaire under <b>Share project with client</b>.</span></li>'
@@ -319,7 +321,7 @@ async function client(s){
   const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
   app.innerHTML='<p class="crumb"><a href="#">‹ All clients</a></p><div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading client…</p></div></div>';
   let r;
-  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s));r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load client. Reload to try again.';return;}
+  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load client. Reload to try again.';return;}
   if(location.hash.slice(1)!==s)return;
   if(r.error){$('.sub').textContent=r.error;return}c.r=r;
   const base='/studio/'+s;
@@ -342,11 +344,12 @@ async function client(s){
   }).join(''):'<p class="empty">No projects yet.'+(r.codeSet?' Use + New project above.':' Give this client a code first.')+'</p>';
   o+='<h2 class="sec">Client access &amp; communication</h2><div class="card client-section">'
    +actionRow('Client portal','The private page listing all this client’s projects.',base,'Open all projects')
-   +shareSection('Share client access',(r.passcode?'<div class="passcode-row"><div><b>Client passcode</b><p class="note">The same passcode opens this client’s portal, questionnaires and deliverables.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy client passcode</button></div>':'')+shareItem('Client portal','Send the private project directory. The prepared message includes the passcode when available.',base,'projects',c))
+   +shareSection('Share client access',(r.passcode?'<div class="passcode-row"><div><b>Client passcode</b><p class="note">The same passcode opens this client’s portal, questionnaires and deliverables.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy client passcode</button></div>':'')+shareItem('Client portal','Send the private project directory using its access method.',base,'projects',c))
+   +(r.signinMode==='passcode'?'':'<p class="note">Share the portal link with an assigned email address. The client requests a sign-in code on that page.</p>')
    +'<div class="line manage-row"><div class="what"><b>Email client</b><small>Prepare an editable email with portal access, questionnaires and project delivery links.</small></div><button class="btn small" id="em">Prepare email</button></div><div id="emp"></div></div>'
    +'<div class="client-footer"><a href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open client folder in Dropbox ↗</a><button class="btn small" data-help>Client management help</button></div>';
   app.innerHTML=o;
-  $('#em').onclick=()=>emailPanel(c);
+  if($('#em'))$('#em').onclick=()=>emailPanel(c);
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);
 }
@@ -354,7 +357,7 @@ async function client(s){
 function emailPanel(c){const p=$('#emp'),r=c.r,base=L.origin+'/studio/'+c.slug,key='cp-mail-'+c.slug;
   const jobs=r.projects.length?'Your jobs:\\n'+r.projects.map(x=>'- '+x.title+'\\n  Brief: '+base+'/'+x.slug+'/brief\\n  Files: '+base+'/'+x.slug).join('\\n')+'\\n\\n':'';
   const v={name:first(c.name),link:base,profile:base+'/profile',passcode:r.passcode||'',projects:jobs};
-  const subj=fill(L.msg.email_subject||'Your page with cardopoli',v),body=fill(L.msg.email||'Hi {name},\\n\\n{link}\\n\\nPasscode: {passcode}\\n\\n{projects}',v);
+  const subj=fill(L.msg.email_subject||'Your page with cardopoli',v),body=r.signinMode==='passcode'?fill(L.msg.email||'Hi {name},\\n\\n{link}\\n\\nPasscode: {passcode}\\n\\n{projects}',v):base+'\\n\\nProfile: '+v.profile+'\\n\\n'+jobs;
   let to='';try{to=localStorage.getItem(key)||''}catch(e){}
   p.innerHTML='<div class="panel"><h3>Email '+h(first(c.name))+'</h3><div class="grid"><label>To<input class="f" id="eto" type="email" placeholder="their email" value="'+h(to)+'"></label>'
    +'<label>Subject<input class="f" id="esu" value="'+h(subj)+'"></label><label class="wide">Message (edit freely; the wording is in Sveltia > Settings > Client links)<textarea class="f" id="ebo" rows="16" style="font:inherit;line-height:1.5;padding:10px 12px">'+h(body)+'</textarea></label></div>'

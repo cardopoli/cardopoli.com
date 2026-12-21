@@ -15,6 +15,6 @@ jobs:
           node-version: '22'
       - name: Check module syntax
         run: |
-          for f in static/js/studio-*.mjs src/inbox*.js static/brief/brief.js; do node --check "$f"; done
+          for f in static/js/studio-*.mjs src/inbox*.js src/client-*.js static/brief/brief.js; do node --check "$f"; done
       - name: Studio unit tests
-        run: node --test tests/studio-*.test.mjs tests/inbox*.test.mjs tests/shared-mail.test.mjs
+        run: node --test tests/studio-*.test.mjs tests/inbox*.test.mjs tests/shared-mail.test.mjs tests/client-access.test.mjs

@@ -17,14 +17,15 @@
   "triggers": { "crons": [] },
   // where client folders live in Enrico's Dropbox (src/inbox.js); not a secret, so kept here
   // ALERT_TO (where lead alerts go) is set in the dashboard, not here: this repo is public.
-  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_FROM": "info@cardopoli.com", "INBOX_TURNSTILE_SITE_KEY": "0x4AAAAAAG5pdnJ09Bwmlxy7" },
+  "vars": { "CLIENTS_ROOT": "/04_CLIENTS", "ALERT_FROM": "info@cardopoli.com", "INBOX_TURNSTILE_SITE_KEY": "0x4AAAAAAG5pdnJ09Bwmlxy7", "CLIENT_SIGNIN_SITE_KEY": "0x4AAAAAAG6NWppYk2fHyfoe" },
   // The public Turnstile key is safe to publish. TURNSTILE_SECRET is runtime-only;
   // INBOX_TURNSTILE_ENABLED is absent/off until the owner approves activation.
   // lead alerts (src/inbox.js): Cloudflare Email Sending, free to verified destination addresses
   "send_email": [{ "name": "EMAIL" }],
+  // CLIENT_SIGNIN_MODE absent/passcode by default. Pilot restricts email sign-in to TEST; email enables all clients.
   // keep variables set in the Cloudflare dashboard when Git builds deploy (secrets are always kept)
   "keep_vars": true,
-  "services": [{"binding":"WEBSITE_MAIL","service":"website-services","entrypoint":"CardopoliMail"}],
+  "services": [{"binding":"WEBSITE_MAIL","service":"website-services","entrypoint":"CardopoliMail"},{"binding":"CARDOPOLI_AUTH","service":"website-services","entrypoint":"CardopoliAuth"}],
   // cardopoli.com and www.cardopoli.com are attached in the dashboard (Settings > Domains & Routes), not here:
   // the build robot is not allowed to create domains, and listing them here made builds fail. www forwards in src/worker.js
   // Cloudflare storage (R2) - optional. Make a bucket called cardopoli-files, then remove the // below.

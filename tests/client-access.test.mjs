@@ -1,0 +1,151 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/worker.js';
+import { passcode } from '../src/gate.js';
+import { hash } from '../src/owner.js';
+import { activeGrant, resolveAccessClient, clientEmailAccess } from '../src/client-access.js';
+import { clientSigninMode } from '../src/client-mode.js';
+
+const site='https://cardopoli.com',day=86400000,owner='mock-owner-key-only',email='owner@example.test';
+const token='a'.repeat(64),challenge='b'.repeat(64),sessionCookie='__Host-cp_client_session='+token;
+const now=Date.now(),time=n=>new Date(n).toISOString();
+const grant=(e=email,t=now-day,revokedAt=null)=>({email:e,assignedAt:time(t),revokedAt:revokedAt===null?null:time(revokedAt)});
+const document=(...rows)=>({version:1,assignedEmails:rows});
+const folder=name=>({'.tag':'folder',id:'id:'+name,name,path_display:'/04_CLIENTS/'+name});
+const testFolder=folder('TEST'),second=folder('SECOND'),other=folder('OTHER');
+const get=(path,cookie='')=>new Request(site+path,{headers:{cookie}});
+const post=(path,fields,cookie='',origin=site)=>new Request(site+path,{method:'POST',headers:{origin,cookie,'cf-connecting-ip':'192.0.2.1','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fields)});
+const jsonPost=(path,body,cookie='')=>new Request(site+path,{method:'POST',headers:{origin:site,cookie,'content-type':'application/json'},body:JSON.stringify(body)});
+const requestCode={operation:'request',email,'cf-turnstile-response':'mock-challenge',next:'/studio/test/sample'};
+const profile={form:'profile',code:'test',project:'',profile:true,markdown:'name: "Mock"'};
+const issue=(over={})=>({ok:true,email,issuedAt:now,expires:now+30*day,...over});
+const missing=()=>Response.json({error:{'.tag':'path',path:{'.tag':'not_found'}}},{status:409});
+function fixture(){
+ const docs=new Map([[testFolder.path_display,document(grant())],[second.path_display,document(grant())],[other.path_display,document(grant('someone@example.test'))]]);
+ const folders=[testFolder,second,other];
+ const calls=[],sent=[],verified=[],revoked=[],files=[];
+ let session=issue(),allow=true,verifyOK=true;
+ const env={CLIENTS_ROOT:'/04_CLIENTS',STUDIO_KEY:owner,CLIENT_KEY:'mock-client-key-only',INBOX_REFRESH_TOKEN:'mock',INBOX_APP_KEY:'mock',INBOX_APP_SECRET:'mock',CLIENT_SIGNIN_MODE:'email',CLIENT_SIGNIN_SITE_KEY:'mock-public-site-key',
+   CARDOPOLI_AUTH:{available:async()=>allow,requestCode:async p=>{sent.push(p);return {ok:true,challenge}},verifyCode:async p=>{verified.push(p);return verifyOK&&p.code==='123456'&&p.challenge===challenge?{ok:true,email,token}:{ok:false}},session:async p=>{calls.push('session');return p.token===token?session:{ok:false}},revoke:async p=>{revoked.push(p);session={ok:false};return {ok:true}}},
+   ASSETS:{fetch:async r=>new Response('<html><body>Mock asset</body></html>',{headers:{'content-type':'text/html'}})}};
+ const fetcher=async(url,init)=>{
+  assert.equal(init.redirect,'manual');const u=String(url);calls.push(u);
+  const arg=init.headers?.['dropbox-api-arg']?JSON.parse(init.headers['dropbox-api-arg']):init.body&&typeof init.body==='string'?JSON.parse(init.body):{};
+  if(u.endsWith('/oauth2/token'))return Response.json({access_token:'mock',expires_in:3600});
+  if(u.endsWith('/get_metadata')){
+   const f=folders.find(f=>f.path_display.toLowerCase()===arg.path.toLowerCase());
+   return f?Response.json(f):missing();
+  }
+  if(u.endsWith('/list_folder')){
+   if(arg.path==='/04_CLIENTS')return Response.json({entries:folders,has_more:false});
+   if(arg.path.toLowerCase()==='/04_clients/test')return Response.json({entries:[{'.tag':'folder',name:'PRO-TEST-SAMPLE_DEC26_01',path_display:'/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01'}],has_more:false});
+   return Response.json({entries:[],has_more:false});
+  }
+  if(u.endsWith('/files/download')){
+   if(arg.path.endsWith('/access.json')){const doc=docs.get(arg.path.slice(0,-12));return doc?Response.json(doc):missing();}
+   files.push({path:arg.path,range:init.headers.range});
+   return new Response('mock contents',{status:init.headers.range?206:200,headers:{'content-range':'bytes 0-12/13','content-length':'13'}});
+  }
+  if(u.endsWith('/get_thumbnail_v2'))return new Response('mock jpg');
+  if(u.endsWith('/download_zip'))return new Response('mock zip');
+  if(u.endsWith('/upload')){files.push({path:arg.path});return Response.json({});}
+  if(u.endsWith('/get_temporary_link'))throw Error('client must not get a temporary link');
+  throw Error('unexpected simulated fetch '+u);
+ };
+ return {env,docs,folders,calls,sent,verified,revoked,files,fetcher,setSession:v=>session=v,setReady:v=>allow=v,setVerify:v=>verifyOK=v};
+}
+async function mocked(f,fn){const old=globalThis.fetch;globalThis.fetch=f.fetcher;try{await fn()}finally{globalThis.fetch=old}}
+function challengeCookie(r){return r.headers.getSetCookie().find(s=>s.startsWith('__Host-cp_client_challenge=')).split(';')[0];}
+test('default passcodes and pilot scope, bad modes fail closed',async()=>{
+ const f=fixture();delete f.env.CLIENT_SIGNIN_MODE;
+ assert.equal(clientSigninMode(f.env,'test'),'passcode');assert.equal(clientSigninMode({CLIENT_SIGNIN_MODE:'pilot'},'test'),'email');assert.equal(clientSigninMode({CLIENT_SIGNIN_MODE:'pilot'},'second'),'passcode');
+ assert.equal(clientSigninMode({CLIENT_SIGNIN_MODE:'typo'},'test'),'disabled');
+ await mocked(f,async()=>{
+  assert.equal((await worker.fetch(get('/studio/test/_access'),f.env)).status,404);
+  assert.equal((await worker.fetch(post('/studio/test/_access',requestCode),f.env)).status,404);
+  assert.match(await (await worker.fetch(get('/studio/test'),f.env)).text(),/Passcode/);
+  assert.equal(f.calls.length,0);assert.equal(f.sent.length,0);
+ });
+});
+test('only active dated grants, re-add invalidates old session and ambiguous folders fail closed',async()=> {
+ assert.ok(activeGrant(document(grant()),email,now));
+ assert.equal(activeGrant(document(grant(email,now-day,now-1)),email,now),null);
+ assert.equal(activeGrant(document(grant(),grant()),email,now),null);
+ assert.equal(activeGrant(document(grant(email,now-day,now-1),grant(email,now-day)),email,now),null);
+ const f=fixture();
+ await mocked(f,async()=>{
+  assert.ok(await clientEmailAccess(get('/studio/test',sessionCookie),f.env,'test'));
+  f.docs.set(testFolder.path_display,document(grant(email,now-day,now-500),grant(email,now-200)));
+  f.setSession(issue({issuedAt:now-1000,expires:now-1000+30*day}));
+  assert.equal(await clientEmailAccess(get('/studio/test',sessionCookie),f.env,'test'),null);
+  f.setSession(issue());assert.ok(await clientEmailAccess(get('/studio/test',sessionCookie),f.env,'test'));
+  f.folders.push(folder('A B'),folder('A-B'));
+  assert.equal(await resolveAccessClient(f.env,'a-b'),null);
+ });
+});
+test('signed-out and alternate paths denied; owner and passcode rollback unchanged',async()=>{
+ const f=fixture();await mocked(f,async()=>{
+  assert.equal((await worker.fetch(get('/Studio/test/sample'),f.env)).status,404);
+  assert.equal((await worker.fetch(get('/studio/%74est/sample'),f.env)).status,404);
+  assert.equal((await worker.fetch(get('/studio/leads'),f.env)).status,404);
+  const code=await passcode(f.env,'test'),proof=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('client-ok:'+code))).toString('hex'),legacy='cp_c_test='+proof;
+  assert.equal((await worker.fetch(get('/studio/test/sample/f/photo.jpg',legacy),f.env)).status,403);
+  assert.equal((await worker.fetch(jsonPost('/studio/test/profile',profile,legacy),f.env)).status,403);
+  assert.equal((await worker.fetch(get('/studio/test',legacy),f.env)).status,401);
+  assert.equal((await worker.fetch(jsonPost('/studio/test/profile',profile,'cp_links='+await hash(owner)),f.env)).status,200);
+  f.env.CLIENT_SIGNIN_MODE='passcode';
+  assert.equal((await worker.fetch(get('/studio/test/profile',legacy),f.env)).status,200);
+ });
+});
+test('canonical origin, unassigned generic response, request and verification only for assigned address',async()=>{
+ const f=fixture();await mocked(f,async()=>{
+  assert.equal((await worker.fetch(post('/studio/test/_access',requestCode,'','https://elsewhere.test'),f.env)).status,403);
+  assert.equal(f.calls.length,0);
+  const denied=await worker.fetch(post('/studio/test/_access',{...requestCode,email:'unassigned@example.test'}),f.env);
+  assert.equal(denied.status,200);assert.equal(f.sent.length,0);
+  const accepted=await worker.fetch(post('/studio/test/_access',requestCode),f.env);
+  assert.equal(accepted.status,200);assert.equal(await accepted.text(),await denied.text());
+  assert.equal(f.sent.length,1);assert.deepEqual(f.sent[0],{origin:site,email,ip:'192.0.2.1',turnstile:'mock-challenge'});
+  assert.match(accepted.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);
+  const c=challengeCookie(accepted);
+  assert.equal((await worker.fetch(post('/studio/other/_access',{operation:'verify',code:'123456'},c),f.env)).status,401);
+  assert.equal(f.verified.length,0);
+  assert.equal((await worker.fetch(post('/studio/test/_access',{operation:'verify',code:'999999'},c),f.env)).status,401);
+  const ok=await worker.fetch(post('/studio/test/_access',{operation:'verify',code:'123456'},c),f.env);
+  assert.equal(ok.status,303);assert.equal(ok.headers.get('location'),'/studio/test/sample');
+  assert.match(ok.headers.get('set-cookie'),/__Host-cp_client_session=[a-f0-9]{64}; Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Strict/);
+  assert.match(ok.headers.get('cache-control'),/no-store/);
+ });
+});
+test('membership on every request: switch only assigned folders, files and forms denied after revocation',async()=>{
+ const f=fixture();await mocked(f,async()=>{
+  const chooser=await worker.fetch(get('/studio/test/_access',sessionCookie),f.env);
+  assert.equal(chooser.status,200);const html=await chooser.text();assert.match(html,/\/studio\/second/);assert.doesNotMatch(html,/\/studio\/other/);
+  assert.equal((await worker.fetch(get('/studio/other/sample/f/photo.jpg',sessionCookie),f.env)).status,403);
+  assert.equal((await worker.fetch(jsonPost('/studio/other/profile',{...profile,code:'other'},sessionCookie),f.env)).status,403);
+  const file=await worker.fetch(new Request(site+'/studio/test/sample/f/photo.jpg',{headers:{cookie:sessionCookie,range:'bytes=0-12'}}),f.env);
+  assert.equal(file.status,206);assert.equal(await file.text(),'mock contents');assert.equal(file.headers.get('location'),null);assert.match(file.headers.get('cache-control'),/no-store/);
+  assert.equal(f.files[0].path,'/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01/deliverables/photo.jpg');
+  const zip=await worker.fetch(get('/studio/test/sample/zip',sessionCookie),f.env);assert.equal(zip.status,200);assert.match(zip.headers.get('cache-control'),/no-store/);
+  const thumb=await worker.fetch(get('/studio/test/sample/f/photo.jpg?v=thumb',sessionCookie),f.env);assert.equal(thumb.status,200);assert.match(thumb.headers.get('cache-control'),/no-store/);
+  assert.equal((await worker.fetch(jsonPost('/studio/test/profile',profile,sessionCookie),f.env)).status,200);
+  assert.equal(f.files.at(-1).path,'/04_CLIENTS/TEST/profile.md');
+  f.docs.set(testFolder.path_display,document(grant(email,now-day,now)));
+  assert.equal((await worker.fetch(get('/studio/test/sample/f/photo.jpg',sessionCookie),f.env)).status,403);
+  assert.equal((await worker.fetch(jsonPost('/studio/test/profile',profile,sessionCookie),f.env)).status,403);
+  assert.equal((await worker.fetch(get('/studio/second',sessionCookie),f.env)).status,200);
+  const logout=await worker.fetch(post('/studio/second/_access',{operation:'logout'},sessionCookie),f.env);
+  assert.equal(logout.status,303);assert.equal(f.revoked.length,1);
+  assert.equal((await worker.fetch(get('/studio/second',sessionCookie),f.env)).status,401);
+ });
+});
+test('readiness and failed assignment lookup fail closed without a send',async()=>{
+ const f=fixture();await mocked(f,async()=>{
+  f.setReady(false);
+  assert.equal((await worker.fetch(post('/studio/test/_access',requestCode),f.env)).status,503);
+  assert.equal(f.sent.length,0);
+  f.setReady(true);f.docs.delete(testFolder.path_display);
+  assert.equal((await worker.fetch(post('/studio/test/_access',requestCode),f.env)).status,200);
+  assert.equal(f.sent.length,0);assert.equal(await clientEmailAccess(get('/studio/test',sessionCookie),f.env,'test'),null);
+ });
+});
