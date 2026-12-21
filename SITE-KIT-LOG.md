@@ -591,3 +591,7 @@ Commit d65dc1b Studio run 50665916208 and Interface run 50665916177 passed. Clou
 ## 20 December 2026 - Owner confirms lead alert receipt
 
 Enrico confirmed the single synthetic lead alert from the prior logged test arrived successfully in Gmail. End-to-end filing and owner receipt confirmed; central versus local sender path remains independently unverified, so the original EMAIL fallback stays in place. No second test sent, no changes to mail or billing settings. Shared sign-in implementation remains gated on Workers Paid and approval. Documentation only.
+
+## 21 December 2026 - Turnstile widget for enquiries (Cloudflare only, no code)
+
+Approved by Enrico. Claude created the Turnstile widget "Cardopoli enquiries" (managed mode, hostnames cardopoli.com and www.cardopoli.com). Public site key: 0x4AAAAAAG5pdnJ09Bwmlxy7 (safe in page HTML). Its secret went straight into the cardopoli Worker as the secret TURNSTILE_SECRET (never shown in chat or repo); saving it redeployed the same code as version e6b70804 at 00:02 UTC; home, Info, Brief and Studio pages checked at 200. Nothing uses it yet: the enquiry-form prototype (ChatGPT, local, not committed) reads TURNSTILE_SECRET and the site key above. Undo: delete the widget in Cloudflare Turnstile and the TURNSTILE_SECRET secret. Note for the earlier entry: the 18:56 UTC test alert went through the shared path; the cardopoli Worker logged "lead alert accepted via website-services" at 18:56:05 UTC (checked by Claude in Workers Logs). The local EMAIL fallback stays until the 3 January review.
