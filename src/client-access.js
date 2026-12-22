@@ -3,6 +3,7 @@ import { CLIENT_ORIGIN, clientSigninMode, clientSlugValid } from './client-mode.
 import { accessToken } from './inbox.js';
 import { api, clientSlug } from './projects.js';
 import { page, esc } from './studio.js';
+import { CLIENT_SIGNIN_SCRIPT } from './client-signin-form.js';
 
 const SESSION = '__Host-cp_client_session';
 const CHALLENGE = '__Host-cp_client_challenge';
@@ -110,9 +111,9 @@ export async function clientEmailAccess(request,env,slug) {
     return folder?{folder,session}:null;
   }catch{return null;}
 }
-const STYLE='<style>.cp-client-signin{max-width:420px;margin:12vh 0 0}.cp-client-signin h1{font-size:22px;margin:0 0 8px}.cp-client-signin p{margin:0 0 18px}.cp-client-signin label{display:block;margin:14px 0 6px}.cp-client-signin input:not([type=hidden]){box-sizing:border-box;width:100%;min-height:46px;font:inherit;padding:8px 12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit}.cp-client-signin button,.cp-client-signin a.st-action{margin-top:12px;min-height:44px}.cp-client-signin .cf-turnstile{margin:14px 0;max-width:100%}.cp-client-signin .st-list{margin:12px 0}.cp-client-signin .st-list a{min-height:44px}.cp-client-signin :focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>';
+const STYLE='<style>.cp-client-signin{max-width:420px;margin:12vh 0 0}.cp-client-signin h1{font-size:22px;margin:0 0 8px}.cp-client-signin p{margin:0 0 18px}.cp-client-signin label{display:block;margin:14px 0 6px}.cp-client-signin input:not([type=hidden]){box-sizing:border-box;width:100%;min-height:46px;font:inherit;padding:8px 12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit}.cp-client-signin button,.cp-client-signin a.st-action{margin-top:12px;min-height:44px}.cp-client-signin #cp-client-check{margin:14px 0;max-width:100%}.cp-client-signin button:disabled{opacity:.6;cursor:not-allowed}.cp-client-signin .cp-client-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.cp-client-signin #cp-client-check-status:not(.cp-client-sr-only){margin:12px 0 0}.cp-client-signin button[hidden]{display:none}.cp-client-signin .st-list{margin:12px 0}.cp-client-signin .st-list a{min-height:44px}.cp-client-signin :focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>';
 function screen(title,body,status=200,cookies=[],widget=false) {
-  const html=page(title,'<section class="cp-client-signin">'+body+'</section>',STYLE+(widget?'<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>':''));
+  const html=page(title,'<section class="cp-client-signin">'+body+'</section>'+(widget?CLIENT_SIGNIN_SCRIPT:''),STYLE);
   const h=new Headers(html.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);
   for(const c of cookies)h.append('set-cookie',c);
   return new Response(html.body,{status,headers:h});
@@ -133,11 +134,15 @@ const unavailable = () => screen('Sign in','<h1>Sign in</h1><p role="alert">Emai
 export async function emailSignInPage(env,slug,next,status=401) {
   if(!await ready(env))return unavailable();
   return screen('Sign in',`<h1>Sign in to your client page</h1><p>Enter the email address assigned to you.</p>
-<form method="post" action="${accessPath(slug)}">
+<form id="cp-client-request-code" method="post" action="${accessPath(slug)}">
 <input type="hidden" name="operation" value="request"><input type="hidden" name="next" value="${esc(safeNext(slug,next))}">
 <label for="client-email">Email address</label><input id="client-email" name="email" type="email" autocomplete="email" required maxlength="254">
-<div class="cf-turnstile" data-sitekey="${esc(env.CLIENT_SIGNIN_SITE_KEY)}" data-action="email-login" data-appearance="interaction-only" data-size="compact"></div>
-<button class="st-action st-primary" type="submit">Send code</button></form>
+<div id="cp-client-check" data-sitekey="${esc(env.CLIENT_SIGNIN_SITE_KEY)}"></div>
+<input type="hidden" id="cp-client-check-token" name="cf-turnstile-response" value="">
+<button id="cp-client-send" class="st-action st-primary" type="submit" disabled>One moment…</button>
+<p id="cp-client-check-status" class="cp-client-sr-only" role="status" aria-live="polite">Checking that you are not a robot.</p>
+<button id="cp-client-retry" class="st-action" type="button" hidden>Try again</button>
+<noscript><p>JavaScript is needed for the security check. Please enable it and reload this page.</p></noscript></form>
 <p><a href="${esc(safeNext(slug,next))}">Already signed in? Continue</a></p><p><a href="/privacy/">Privacy</a></p>`,status,[],true);
 }
 function challengePage(slug,state,wrong=false,cookies=[]) {

@@ -149,3 +149,62 @@ test('readiness and failed assignment lookup fail closed without a send',async()
   assert.equal(f.sent.length,0);assert.equal(await clientEmailAccess(get('/studio/test',sessionCookie),f.env,'test'),null);
  });
 });
+
+// Exercise the actual script delivered in the HTML, not a separate state machine.
+// No Cloudflare, Dropbox or email requests are sent by these tests.
+test('initial and resend sign-in forms fail closed before script or pass; same-origin remains',async()=>{
+ const f=fixture();await mocked(f,async()=>{
+  const initial=await worker.fetch(get('/studio/test'),f.env);
+  const html=await initial.text();
+  assert.equal(initial.headers.get('referrer-policy'),'same-origin');
+  assert.match(html,/<button id="cp-client-send"[^>]*type="submit" disabled>One moment…<\/button>/);
+  assert.match(html,/<input type="hidden" id="cp-client-check-token" name="cf-turnstile-response" value="">/);
+  assert.match(html,/<noscript>/);assert.match(html,/role="status" aria-live="polite"/);
+  const next=await worker.fetch(post('/studio/test/_access',{...requestCode,'cf-turnstile-response':''}),f.env);
+  assert.equal(f.sent.length,0);assert.match(await next.text(),/href="\/studio\/test\/_access">Request another code/);
+  const resend=await worker.fetch(get('/studio/test/_access'),f.env);
+  assert.match(await resend.text(),/<button id="cp-client-send"[^>]* disabled>One moment…<\/button>/);
+ });
+});
+
+import vm from 'node:vm';
+import { CLIENT_SIGNIN_SCRIPT } from '../src/client-signin-form.js';
+function clientFormBrowser({loaded=true}={}){
+ const events=()=>{const handlers=new Map();return {addEventListener(name,fn){handlers.set(name,fn)},fire(name,detail={}){let prevented=false;handlers.get(name)?.({...detail,preventDefault(){prevented=true}});return prevented;}}};
+ const elements=Object.fromEntries(['cp-client-request-code','cp-client-check','cp-client-check-token','cp-client-send','cp-client-retry','cp-client-check-status','client-email'].map(id=>[id,{...events(),value:'',dataset:{sitekey:'mock-public-site-key'},classList:{toggle(){}},focus(){},hidden:false,disabled:false}]));
+ const form=elements['cp-client-request-code'],send=elements['cp-client-send'],token=elements['cp-client-check-token'],retry=elements['cp-client-retry'],status=elements['cp-client-check-status'];
+ const scripts=[],widgets=[],removed=[],timers=new Map();let timerId=0,clock=100000;
+ const api={render(el,options){assert.equal(el,elements['cp-client-check']);widgets.push(options);return 'widget-'+widgets.length},remove(id){removed.push(id)}};
+ const window={...events(),setTimeout(fn,ms){timers.set(++timerId,{fn,ms});return timerId},clearTimeout(id){timers.delete(id)}};
+ if(loaded)window.turnstile=api;
+ const document={getElementById:id=>elements[id],createElement:()=>({...events(),remove(){this.removed=true;}}),head:{appendChild(el){scripts.push(el)}}};
+ vm.runInNewContext(CLIENT_SIGNIN_SCRIPT.replace(/^<script>\s*|\s*<\/script>$/g,''),{document,window,Date:{now:()=>clock}});
+ return {form,send,token,retry,status,widgets,removed,scripts,window,api,advance:ms=>{clock+=ms},fireTimer:ms=>{const entry=[...timers.values()].find(t=>t.ms===ms);assert.ok(entry);entry.fn()},pass:()=>widgets.at(-1).callback('mock-pass'),submit:()=>form.fire('submit')};
+}
+test('request button enables only on a fresh pass, submits one token once, and resets on back navigation',()=>{
+ const b=clientFormBrowser();assert.equal(b.send.disabled,true);assert.equal(b.send.textContent,'One moment…');assert.equal(b.submit(),true);
+ assert.equal(b.widgets[0].action,'email-login');assert.equal(b.widgets[0]['response-field'],false);
+ b.pass();assert.equal(b.send.disabled,false);assert.equal(b.send.textContent,'Send code');assert.equal(b.token.value,'mock-pass');
+ assert.equal(b.submit(),false);assert.equal(b.send.disabled,true);assert.equal(b.send.textContent,'Sending…');assert.equal(b.submit(),true);
+ b.widgets[0]['expired-callback']();assert.equal(b.token.value,'mock-pass');
+ b.window.fire('pageshow',{persisted:true});assert.equal(b.token.value,'');assert.equal(b.send.disabled,true);assert.equal(b.submit(),true);assert.deepEqual(b.removed,['widget-1']);
+ b.widgets[0].callback('stale');assert.equal(b.send.disabled,true);b.pass();assert.equal(b.send.disabled,false);
+});
+test('expiry, timeout, unsupported and error callbacks clear the pass, offer retry and ignore stale callbacks',()=>{
+ for(const name of ['expired-callback','timeout-callback','unsupported-callback','error-callback']){
+  const b=clientFormBrowser();b.pass();b.widgets[0][name]();
+  assert.equal(b.send.disabled,true,name);assert.equal(b.retry.hidden,false,name);assert.equal(b.token.value,'');assert.match(b.status.textContent,/try again/i);assert.equal(b.submit(),true);
+  b.widgets[0].callback('stale');assert.equal(b.send.disabled,true);b.retry.fire('click');assert.equal(b.retry.hidden,true);assert.equal(b.send.textContent,'One moment…');
+  b.pass();assert.equal(b.send.disabled,false);assert.equal(b.token.value,'mock-pass');
+ }
+ const timed=clientFormBrowser();timed.pass();timed.fireTimer(290000);assert.equal(timed.send.disabled,true);assert.equal(timed.token.value,'');
+ const slept=clientFormBrowser();slept.pass();slept.advance(290000);assert.equal(slept.submit(),true);assert.equal(slept.retry.hidden,false);assert.equal(slept.token.value,'');
+});
+test('slow or blocked Turnstile script offers retry without trusting a late response',()=>{
+ const b=clientFormBrowser({loaded:false});assert.equal(b.send.disabled,true);assert.equal(b.scripts.length,1);assert.equal(b.submit(),true);
+ b.fireTimer(20000);assert.equal(b.retry.hidden,false);assert.equal(b.token.value,'');
+ b.window.turnstile=b.api;b.scripts[0].fire('load');assert.equal(b.widgets.length,0);
+ b.retry.fire('click');assert.equal(b.widgets.length,1);assert.equal(b.scripts[0].removed,true);b.pass();assert.equal(b.send.disabled,false);
+ const blocked=clientFormBrowser({loaded:false});blocked.scripts[0].fire('error');assert.equal(blocked.retry.hidden,false);blocked.retry.fire('click');assert.equal(blocked.scripts.length,2);assert.equal(blocked.send.disabled,true);
+ blocked.window.turnstile=blocked.api;blocked.scripts[1].fire('load');blocked.pass();assert.equal(blocked.send.disabled,false);
+});

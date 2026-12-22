@@ -21,6 +21,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/ui" playwright-core@1.56.1
       - name: Exercise desktop and mobile in both themes
         run: NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/identity-browser.cjs
+      - name: Exercise client sign-in on desktop and mobile
+        run: NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/client-signin-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
