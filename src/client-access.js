@@ -21,7 +21,7 @@ const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b=>b
 const safeDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(v) ? Date.parse(v) : NaN;
 const accessPath = slug => '/studio/'+slug+'/_access';
 const basePath = slug => '/studio/'+slug;
-const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
+const headers = {'cache-control':'private, no-store','referrer-policy':'same-origin','x-content-type-options':'nosniff'};
 export function privateResponse(response) {
   const h = new Headers(response.headers);
   for (const [k,v] of Object.entries(headers)) h.set(k,v);
