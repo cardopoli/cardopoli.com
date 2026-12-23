@@ -716,3 +716,13 @@ Enrico: lab can wait, urgent UI first. Read-only walk through Rosamond's side (s
 - Owner-only links moved off the client's buttons into one dashed strip marked "Only you see this:" (‹ Clients page, Client folder / Finished files / Project in Dropbox), so the preview stays the client's page.
 - Forms: when Enrico opens a client's form the note says "<Client>'s answers…", not "Your answers"; the unsent-draft note no longer says "you". Assets 20261223-owner-note.
 134/134 tests. Undo: revert this commit.
+
+## 23 December 2026 - Clients page simplified around the steps; sign-in emails and enquiries on the page
+
+Enrico: the whole journey from contact to finished files must be clear for him and the client, and the UX was still chaotic: simplify UI and UX as far as possible. Owner pages rebuilt around one idea: each thing has its steps and one Next button.
+- List page: each client shows its state (No sign-in email / About them: not answered / N projects). Enquiries have Read (the enquiry as a board, same engine as View answers; server reads only LEADS/_inbox/*.md) and Make client. Dropbox links and Help moved to a quiet footer; search only appears past 8 clients.
+- Make client asks for the email address (prefilled from the enquiry): that address is written to access.json, so new clients can sign in without touching Dropbox.
+- Client page, top to bottom: Sign-in (who signs in; Change adds or removes an address; Copy page link), About them (Answered <date> with View answers, or Copy link as the primary action; Form), Projects. Each project: steps Brief › In progress › Finished files, then one Next button: Copy brief link (or fill it in yourself on a call) / Finished files in Dropbox / Copy files link; quiet links below (Brief answers, Brief form, Project in Dropbox). The At a glance block, jump bar and the separate Share section are gone: each link now sits next to its step, once. Write email stays at the top.
+- Sign-in changes (POST do=access): add or remove one address; removing sets revokedAt (never deleted); before every change the previous access.json is copied to the client's _access-history/ folder.
+- Help and How it works rewritten to the same steps and words.
+134/134 tests; page script syntax-checked; rendered locally (three project states, sign-in panel, list) at 1000 and 390 px with no script errors. Undo: revert this commit.
