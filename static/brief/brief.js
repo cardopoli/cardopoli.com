@@ -6,6 +6,10 @@
 (function () {
   'use strict';
 
+  // Version of this script as loaded (from ?v= on its tag). A page left open for days keeps running the
+  // version it loaded; before sending we compare it with the page as served now (see checkFresh).
+  var loadedVersion = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || '';
+
   var params = new URLSearchParams(location.search);
   // the address names client and project:
   //   /studio/<client>/profile           the client's profile (form 'profile', saved as <client>/profile.md)
@@ -386,6 +390,31 @@
     return missing;
   }
 
+  function checkFresh() {
+    if (!loadedVersion || !window.fetch) return Promise.resolve(true);
+    var check = fetch(location.pathname + location.search, { cache: 'no-store', redirect: 'manual', credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok) return true;
+        return r.text().then(function (html) {
+          var now = (html.match(/brief\.js\?v=([^"'&#\s>]+)/) || [])[1];
+          return !now || now === loadedVersion;
+        });
+      })
+      .catch(function () { return true; });
+    var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(true); }, 5000); });
+    return Promise.race([check, timeout]);
+  }
+  function showStale() {
+    var err = document.getElementById('error');
+    if (!err) return;
+    err.textContent = 'This form has been updated since you opened it. Your answers are saved: reload the page, check them, then press Send again.';
+    var again = el('button', { type: 'button', class: 'primary', text: 'Reload the page' });
+    again.addEventListener('click', function () { location.reload(); });
+    var row = el('p', null, [again]);
+    row.style.marginTop = '12px';
+    err.appendChild(row);
+  }
+
   function submit(e) {
     e.preventDefault();
     var a = read();
@@ -426,6 +455,13 @@
       store(false, read()); btn.disabled = false; btn.textContent = 'Send';
       resetChallenge(); securityMessage(message);
     }
+    // Before sending: if the form has been updated since this page was opened, stop and ask for a reload
+    // (the draft stays). If the check itself fails, send as usual: it must never block a send by mistake.
+    checkFresh().then(function (fresh) {
+      if (!fresh) { store(false, read()); btn.disabled = false; btn.textContent = 'Send'; showStale(); return; }
+      post();
+    });
+    function post() {
     fetch(endpoint, { method: 'POST', redirect:'manual', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) {
         if (fromPath && (r.status === 401 || r.status === 403)) {
@@ -449,6 +485,7 @@
         if (!fromPath && security !== 'off') retain('Delivery could not be confirmed. Your draft is saved. Please contact info@cardopoli.com before sending again.');
         else finish(false);
       });
+    }
   }
 
   fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache', redirect:'manual' })
