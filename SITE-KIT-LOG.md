@@ -768,3 +768,7 @@ Enrico found "fill it in yourself" (a link inside the Next sentence) and "Brief 
 ## 23 December 2026 - Rename project
 
 Approved: "the name can wait" (Help) had no way to add a name later. Project cards show "Rename project" only while nothing has gone out: no brief and nothing in deliverables. It opens the New project panel prefilled (kind, name, month, year) with the new number previewed and the warning "If you have already sent its brief link, that link will stop working." The server (renameProject in src/projects.js, POST do=rename) re-checks the safe window, keeps the running number unless the month changes, and moves the folder with files/move_v2 (no autorename: a clash is refused). After a brief or finished files exist the way is Cancel project and a new one. 135/135 tests. Undo: revert this commit.
+
+## 23 December 2026 - Rename project: live check
+
+Live on TEST (owner browser): the sample project (has a finished file) shows no Rename, and the server refused a rename ("It already has finished files..."). A throwaway TEST project PRO-TEST-PH-RENAME-CHECK_DEC26_02 was made, renamed to PRO-TEST-PH-RENAMED-CHECK_DEC26_02 (number kept, address renamed-check), then cancelled (kept in Dropbox, hidden). Rosamond's New classes shows the new Next buttons (Copy brief link, Fill in the brief yourself) and Rename project; nothing of hers was changed.
