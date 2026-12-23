@@ -756,3 +756,7 @@ Live (owner browser): Past clients opens with 77 past jobs to sort (plus the fol
 ## 23 December 2026 - Cancel project
 
 Enrico asked whether a project can be cancelled from the admin; approved the design. Each project card gains a quiet "Cancel project" (with a check). It writes status.txt ("cancelled") into the project folder; nothing is moved or deleted and the project number stays used. On the Clients page cancelled projects fold into "Cancelled (n)" with Restore (status.txt then says "active"). For the client a cancelled project disappears from their list, and its page, files, ZIP, brief, saved answers and sending all answer Not found; Enrico still sees everything. The check runs only after sign-in (a signed-out request never reaches Dropbox); results are cached 60 s per worker instance and cleared when Enrico cancels or restores. New code: projectStatus / cancelledFor / forgetCancelled in src/projects.js; check in src/worker.js; her list in src/studio.js; POST do=status in src/links.js. New test for the closed project; 135/135 tests. Undo: revert this commit (status.txt files then do nothing).
+
+## 23 December 2026 - Cancel project: live check
+
+Live on TEST (owner browser): cancelling PRO-TEST-PH-SAMPLE_DEC26_01 wrote status.txt; the client's list showed no projects and the Clients page flagged it cancelled; Restore set it back to active and it reappeared ("Sample - Brief to fill in"). TEST is left active. Rosamond untouched.
