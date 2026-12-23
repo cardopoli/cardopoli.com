@@ -157,6 +157,29 @@ export async function cancelledFor(env, clientSlug, projectSlug, kinds) {
   return value;
 }
 
+// Rename a project (23 Dec 2026): only while nothing has gone out - no brief and nothing in deliverables. The folder,
+// and with it the project number and the address, change; the running number stays unless the month changes.
+export async function renameProject(env, folder, code, kinds, fromFolder, { kind, name, mon, yy }) {
+  const K = kinds.find(k => k.code === String(kind || '').toUpperCase()) || null;
+  const NAME = slugify(name || '').toUpperCase();
+  if (!K && !NAME) return { error: 'Pick a kind of work or type a name' };
+  mon = String(mon || '').toUpperCase(); yy = String(yy || '');
+  if (!MONTHS.includes(mon) || !/^\d{2}$/.test(yy)) return { error: 'Bad month' };
+  const mine = projects(await listAll(env, folder.path_display) || [], kinds);
+  const cur = mine.find(p => p.folder === fromFolder);
+  if (!cur) return { error: 'No such project' };
+  const [inside, done] = await Promise.all([listAll(env, cur.path), listAll(env, cur.path + '/deliverables')]);
+  if (!inside || inside.some(e => e['.tag'] === 'file' && /^brief(-.+)?\.md$/.test(e.name))) return { error: 'It already has a brief, so its links are out: cancel it and make a new one instead' };
+  if (done === null || done.length) return { error: 'It already has finished files: cancel it and make a new one instead' };
+  const nn = cur.mon === mon && cur.yy === yy ? cur.nn : Math.max(0, ...mine.filter(p => p.mon === mon && p.yy === yy).map(p => p.nn)) + 1;
+  const number = `PRO-${code}${K ? '-' + K.code : ''}${NAME ? '-' + NAME : ''}_${mon}${yy}_${String(nn).padStart(2, '0')}`;
+  if (number === cur.folder) return { ok: true, number, slug: cur.slug, same: true };
+  const r = await api(env, 'files/move_v2', { from_path: cur.path, to_path: `${folder.path_display}/${number}`, autorename: false });
+  if (!r.ok) return { error: r.status === 409 ? 'A project with that number already exists' : 'Dropbox would not rename the folder' };
+  const p = projects(await listAll(env, folder.path_display) || [], kinds).find(x => x.folder === number);
+  return { ok: true, number, slug: p ? p.slug : '' };
+}
+
 // a client folder from the address part (rosamond-martin finds "ROSAMOND MARTIN")
 export async function findClient(env, slug) {
   const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');

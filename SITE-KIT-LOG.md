@@ -764,3 +764,7 @@ Live on TEST (owner browser): cancelling PRO-TEST-PH-SAMPLE_DEC26_01 wrote statu
 ## 23 December 2026 - project card: brief buttons say what they do
 
 Enrico found "fill it in yourself" (a link inside the Next sentence) and "Brief form" unclear. Next at the Brief step now has two buttons: Copy brief link (primary) and Fill in the brief yourself ↗, with "Send <name> the link, or fill it in yourself on a call." Once a brief exists, the quiet links read Brief answers / Edit brief ↗ (opens the form with the answers filled in). Label only. Undo: revert this commit.
+
+## 23 December 2026 - Rename project
+
+Approved: "the name can wait" (Help) had no way to add a name later. Project cards show "Rename project" only while nothing has gone out: no brief and nothing in deliverables. It opens the New project panel prefilled (kind, name, month, year) with the new number previewed and the warning "If you have already sent its brief link, that link will stop working." The server (renameProject in src/projects.js, POST do=rename) re-checks the safe window, keeps the running number unless the month changes, and moves the folder with files/move_v2 (no autorename: a clash is refused). After a brief or finished files exist the way is Cancel project and a new one. 135/135 tests. Undo: revert this commit.

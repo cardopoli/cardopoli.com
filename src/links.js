@@ -10,7 +10,7 @@ import { passcode } from './gate.js';
 import { clientSigninMode } from './client-mode.js';
 import { commissionJobs, COMMISSIONS } from './sheet.js';
 import { read as readJson, write as writeJson } from './tasker.js';
-import { settings, projects, projectStatus, forgetCancelled, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
+import { settings, projects, projectStatus, forgetCancelled, renameProject, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
@@ -98,7 +98,7 @@ export async function links(request, env, url) {
       const [delivered, inside] = await Promise.all([listAll(env, p.path + '/deliverables'), listAll(env, p.path)]);
       const cancelled = !!inside && inside.some(e => e['.tag'] === 'file' && e.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled';
       return { folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
-        briefs: documents(inside, 'brief'), delivered: delivered ? delivered.length : null, cancelled };
+        kind: p.kind ? p.kind.code : '', name: p.name || '', briefs: documents(inside, 'brief'), delivered: delivered ? delivered.length : null, cancelled };
     }));
     const signinMode=clientSigninMode(env,clientSlug(c.name));
     // Addresses that can sign in (owner page only). Missing or unreadable access.json means none.
@@ -199,6 +199,17 @@ export async function links(request, env, url) {
     if (!codeSet) return json({ error: 'Give this client a code first' }, 400);
     const made = await makeProject(env, c, code, set.kinds, body);
     return made.ok ? json(made) : json(made, 400);
+  }
+
+  // ---- rename a project (only before a brief or finished files exist)
+  if (request.method === 'POST' && doing === 'rename') {
+    const c = bySlug(String(body.client || ''));
+    if (!c) return json({ error: 'No such client' }, 404);
+    const { code, set: codeSet } = await clientCode(env, c);
+    if (!codeSet) return json({ error: 'Give this client a code first' }, 400);
+    const done = await renameProject(env, c, code, set.kinds, String(body.project || ''), body);
+    forgetCancelled();
+    return done.ok ? json(done) : json(done, 400);
   }
 
   // ---- make a client (folder, code.txt, lead files moved in)
@@ -540,7 +551,7 @@ async function client(s){
     return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
      +steps([['Brief',briefIn?'done':'now'],['In progress',stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']])
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
+     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
@@ -551,6 +562,7 @@ async function client(s){
   const setStatus=async(project,status)=>{const x=await post('status',{client:s,project,status});if(x.error)alert(x.error);else client(s)};
   $$('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Cancel '+b.dataset.title+'? '+who+' stops seeing it and its links stop opening. You can restore it.'))setStatus(b.dataset.cancel,'cancelled')});
   $$('[data-restore]').forEach(b=>b.onclick=()=>setStatus(b.dataset.restore,'active'));
+  $$('[data-rename]').forEach(b=>b.onclick=()=>newProject(c,r.projects.find(x=>x.folder===b.dataset.rename)));
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);
 }
@@ -577,20 +589,21 @@ function emailPanel(c){const p=$('#emp'),r=c.r,base=L.origin+'/studio/'+c.slug,k
     if(u.length>1900)$('#emsg',p).textContent='Long message: if your mail app cuts it, use Copy message instead.';location.href=u};
   $('#ecp',p).onclick=()=>navigator.clipboard.writeText(su.value+'\\n\\n'+bo.value).then(()=>{$('#emsg',p).textContent='Copied ✓ (subject on the first line)'});
   $('#ecx',p).onclick=()=>p.innerHTML='';p.scrollIntoView({block:'start',behavior:'smooth'});bo.focus()}
-function newProject(c){const p=$('#npp'),r=c.r;
-  p.innerHTML='<div class="panel"><h3>New project</h3><div class="grid"><label>Kind of work<select class="f" id="k"><option value="">None</option>'+L.kinds.map(k=>'<option value="'+h(k.code)+'">'+h(k.label)+' ('+h(k.code)+')</option>').join('')+'</select></label>'
+function newProject(c,old){const p=$('#npp'),r=c.r;
+  p.innerHTML='<div class="panel"><h3>'+(old?'Rename '+h(old.title):'New project')+'</h3>'+(old?'<p class="note">The project number and its address change. If you have already sent its brief link, that link will stop working.</p>':'')+'<div class="grid"><label>Kind of work<select class="f" id="k"><option value="">None</option>'+L.kinds.map(k=>'<option value="'+h(k.code)+'">'+h(k.label)+' ('+h(k.code)+')</option>').join('')+'</select></label>'
    +'<label>Name (optional)<input class="f" id="n" maxlength="40" placeholder="e.g. Spring classes"></label>'
    +'<label>Month<select class="f" id="m">'+L.months.map((m,i)=>'<option'+(i===L.now.m?' selected':'')+'>'+m+'</option>').join('')+'</select></label>'
    +'<label>Year<select class="f" id="y">'+[L.now.yy-1,L.now.yy,L.now.yy+1].map(y=>'<option'+(y===L.now.yy?' selected':'')+'>'+String(y).padStart(2,'0')+'</option>').join('')+'</select></label></div>'
    +'<div class="preview"><small>Project number (folder name and invoice)</small><span id="pv">Pick a kind of work or type a name</span></div>'
-   +'<div class="pacts"><button class="btn primary" id="go" disabled>Create project</button><button class="btn" id="cx">Cancel</button><span class="note" id="msg"></span></div></div>';
+   +'<div class="pacts"><button class="btn primary" id="go" disabled>'+(old?'Rename':'Create project')+'</button><button class="btn" id="cx">Cancel</button><span class="note" id="msg"></span></div></div>';
+  if(old){$('#k',p).value=old.kind;$('#n',p).value=old.name?old.title:'';$('#m',p).value=old.mon;$('#y',p).value=old.yy}
   const v=()=>{const k=$('#k',p).value,n=slug($('#n',p).value).toUpperCase(),m=$('#m',p).value,y=$('#y',p).value;
     if(!k&&!n){$('#pv',p).textContent='Pick a kind of work or type a name';$('#go',p).disabled=true;return}
-    const nn=Math.max(0,...r.projects.filter(x=>x.mon===m&&x.yy===y).map(x=>x.nn))+1;
+    const nn=old&&old.mon===m&&old.yy===y?old.nn:Math.max(0,...r.projects.filter(x=>x.mon===m&&x.yy===y).map(x=>x.nn))+1;
     $('#pv',p).textContent='PRO-'+r.code+(k?'-'+k:'')+(n?'-'+n:'')+'_'+m+y+'_'+String(nn).padStart(2,'0');$('#go',p).disabled=false};
-  $$('select,input',p).forEach(e=>e.addEventListener('input',v));$('#cx',p).onclick=()=>p.innerHTML='';$('#k',p).focus();
-  $('#go',p).onclick=async()=>{const m=$('#msg',p);$('#go',p).disabled=true;m.className='note';m.textContent='Creating…';
-    const x=await post('project',{client:c.slug,kind:$('#k',p).value,name:$('#n',p).value,mon:$('#m',p).value,yy:$('#y',p).value});
+  $$('select,input',p).forEach(e=>e.addEventListener('input',v));$('#cx',p).onclick=()=>p.innerHTML='';$('#k',p).focus();if(old){v();p.scrollIntoView({block:'start',behavior:'smooth'})}
+  $('#go',p).onclick=async()=>{const m=$('#msg',p);$('#go',p).disabled=true;m.className='note';m.textContent=old?'Renaming…':'Creating…';
+    const x=await post(old?'rename':'project',{client:c.slug,project:old?old.folder:'',kind:$('#k',p).value,name:$('#n',p).value,mon:$('#m',p).value,yy:$('#y',p).value});
     if(x.error){m.className='note bad';m.textContent=x.error;$('#go',p).disabled=false;return}client(c.slug)}}
 
 // the address decides the view, so Back and Forward work
