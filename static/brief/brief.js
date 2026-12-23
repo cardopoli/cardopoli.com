@@ -156,6 +156,26 @@
     return !!builders[q.type];
   }
 
+  // Breadcrumb on private forms: where this form sits and the way back. The current page is the last item, not a link.
+  function crumbs() {
+    var owner = context.viewer === 'owner', client = encodeURIComponent(context.client || ''), project = encodeURIComponent(context.project || '');
+    var trail = owner
+      ? [['Clients', '/studio/links'], [context.clientName, '/studio/links#' + client]]
+      : [['Your projects', '/studio/' + client]];
+    if (!isProfile) trail.push([context.projectTitle, owner ? '/studio/links#' + client : '/studio/' + client + '/' + project]);
+    trail.push([isProfile ? 'Questionnaire' : 'Brief', '']);
+    var nav = el('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }), list = el('ol');
+    trail.forEach(function (t, i) {
+      var li = el('li');
+      if (t[1]) li.appendChild(el('a', { href: t[1], text: (i === 0 ? '‹ ' : '') + t[0] }));
+      else { var cur = el('span', { text: t[0] }); cur.setAttribute('aria-current', 'page'); li.appendChild(cur); }
+      list.appendChild(li);
+    });
+    nav.appendChild(list);
+    var header = document.querySelector('#brief header');
+    header.parentNode.insertBefore(nav, header);
+  }
+
   function build() {
     config.sections = (config.sections || []).map(function (s) { s.questions = (s.questions || []).filter(usable); return s; })
       .filter(function (s) { return s.questions.length; });
@@ -173,6 +193,7 @@
       heading.textContent = isProfile ? config.title : context.projectTitle;
       heading.hidden = !heading.textContent;
       document.title = context.clientName + ' · ' + (isProfile ? config.title : context.projectTitle);
+      crumbs();
     }
     document.getElementById('intro').textContent = config.intro || '';
     config.sections.forEach(function (s, i) {

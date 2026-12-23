@@ -99,3 +99,5 @@ button.primary { background: var(--ink); color: var(--bg); border-color: var(--i
 
 /* 23 Dec 2026 - note above a private form that opened with saved answers or an unsent draft */
 .saved-note{margin:0 0 24px;padding:12px 14px;border:1px solid currentColor;font-size:15px;line-height:1.5}
+/* 23 Dec 2026 - breadcrumb on private forms (owner: Clients > client; client: Your projects) */
+.crumbs{margin:0 0 20px;font-size:14px}.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px}.crumbs li{display:flex;gap:8px;align-items:center}.crumbs li+li::before{content:'›';opacity:.5}.crumbs a{color:inherit;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}.crumbs [aria-current]{opacity:.65}

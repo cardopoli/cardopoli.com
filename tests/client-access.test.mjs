@@ -214,16 +214,16 @@ test('form identity is scoped to the same authenticated folder, owner and client
  await mocked(f,async()=>{
   const out=await worker.fetch(get('/studio/test/profile?saved=1',sessionCookie),f.env);
   assert.equal(out.status,200);assert.match(out.headers.get('cache-control'),/no-store/);
-  const identity=await out.json();assert.deepEqual(identity,{clientName:'Test',projectTitle:'',saved:null});
+  const identity=await out.json();assert.deepEqual(identity,{clientName:'Test',projectTitle:'',saved:null,viewer:'client',client:'test',project:''});
   const ownerCookie='cp_links='+await hash(owner);
-  assert.deepEqual(await (await worker.fetch(get('/studio/test/profile?saved=1',ownerCookie),f.env)).json(),identity);
-  assert.deepEqual(await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json(),{clientName:'Test',projectTitle:'Sample',saved:null});
+  assert.deepEqual(await (await worker.fetch(get('/studio/test/profile?saved=1',ownerCookie),f.env)).json(),{...identity,viewer:'owner'});
+  assert.deepEqual(await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json(),{clientName:'Test',projectTitle:'Sample',saved:null,viewer:'client',client:'test',project:'sample'});
   assert.equal((await worker.fetch(get('/studio/test/profile?saved=1'),f.env)).status,403);
   assert.equal((await worker.fetch(get('/studio/other/profile?saved=1',sessionCookie),f.env)).status,403);
   const code=await passcode(f.env,'other'),proof=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('client-ok:'+code))).toString('hex');
   const legacy='cp_c_other='+proof;
   assert.equal((await worker.fetch(get('/studio/test/profile?saved=1',legacy),f.env)).status,403);
-  assert.deepEqual(await (await worker.fetch(get('/studio/other/profile?saved=1',legacy),f.env)).json(),{clientName:'Other',projectTitle:'',saved:null});
+  assert.deepEqual(await (await worker.fetch(get('/studio/other/profile?saved=1',legacy),f.env)).json(),{clientName:'Other',projectTitle:'',saved:null,viewer:'client',client:'other',project:''});
   assert.equal(f.files.length,0);
  });
 });

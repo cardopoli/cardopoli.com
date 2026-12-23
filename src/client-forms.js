@@ -20,7 +20,7 @@ async function latestSaved(env, folderPath, entries, type) {
 const displayName = name => name === name.toUpperCase()
   ? name.toLowerCase().replace(/(^|[ -])([a-z])/g,(_,space,c)=>space+c.toUpperCase()) : name;
 
-export async function formContext(env, origin, scope) {
+export async function formContext(env, origin, scope, owner = false) {
   const folder = scope.folder || await resolveAccessClient(env, scope.client);
   if (!folder) return json({error:'Private page not available.'},404);
   const clientName = displayName(folder.name);
@@ -37,5 +37,6 @@ export async function formContext(env, origin, scope) {
     if (project) saved = await latestSaved(env, project.path, await listAll(env, project.path), 'brief');
   }
   // saved: the newest answers already in the folder, so the form can open filled in. Same authorisation as sending.
-  return json({clientName,projectTitle,saved});
+  // viewer: who is looking, so the page can offer the right way back (owner: Clients page; client: their own page).
+  return json({clientName,projectTitle,saved,viewer:owner?'owner':'client',client:scope.client,project:scope.project||''});
 }

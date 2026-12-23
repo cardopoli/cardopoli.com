@@ -184,7 +184,7 @@ export default {
         const scope = {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})};
         if (readForm) {
           if (url.origin !== CLIENT_ORIGIN) return privateResponse(Response.json({error:'Private page not available.'},{status:403}));
-          return await formContext(env,url.origin,scope);
+          return await formContext(env,url.origin,scope,owner);
         }
         return await inbox(request, env, scope);
       }
