@@ -635,3 +635,27 @@ After fix 068df2f, Enrico requested a code in a private window at 13:53:31 UTC; 
 Approved by Enrico after the first real TEST sign-in and Claude's same-origin fix. The initial request and Request another code use the same form: Send starts disabled as One moment…, enables only after an explicit managed-widget pass, and disables as Sending… on submission. Expiry, timeout, error, unsupported browser and blocked/slow script clear the pass and offer Try again without losing the typed address. A returned page must obtain a new pass. Guard keyboard/programmatic requestSubmit and double submission; the server still independently requires the exact Origin, live assignment, Siteverify and rate limits. The existing client cookie, private access, passcode fallback, widget site key and email-login action are unchanged. Keep both pilot switches and the TEST Dropbox fixture as they are; no other tenant, secrets, billing or DNS change.
 
 Verification before push: 112 local Studio, inbox, mail and client-access tests passed; new tests execute the shipped form script with simulated callbacks and verify fail-closed markup, fresh passes, duplicate prevention, retry, expiry and resend. Module and browser-test syntax checked. Local Chromium executable is unavailable, so CI includes a real browser check at 1440px and 390px using the actual rendered form with intercepted provider and POST (no live email). Check the build and browser workflow after push and the real widget readiness on the TEST page before claiming the fix live. No real code sent by these tests. Rollback: revert this isolated commit to restore the previous form without changing the runtime flags, client fixture or shared service.
+
+## 23 December 2026 - Phase 3 acceptance checks for client email sign-in (TEST only, by Claude)
+
+Run 15:30-15:53 UTC in a Chrome without the owner cookie (it saw Rosamond's page as private and /studio/links as signed out), so every check ran as a client. Codes were read from cardopoli@gmail.com. Only TEST was touched; no other client, tenant or setting changed except the brief rollback flip below.
+
+| Check | Result |
+| --- | --- |
+| Send waits for the sign-in check (fix 01e799b) | Pass: button "One moment…" disabled, then "Send code" |
+| Wrong code, five guesses | Pass: five wrong codes refused (401), then the correct code A also refused |
+| Code from an earlier request | Pass: refused on the new request |
+| Correct code | Pass: signed in (303); chooser lists TEST only; Sign out works |
+| Reused code | Pass: the same code again refused |
+| Expired code | Pass: correct code C entered 32 s after its 10-minute expiry refused |
+| Hourly limit (3 per address per hour) | Pass: fourth request at 15:44 sent no email |
+| Unassigned address (cardopoli+nobody@gmail.com) | Pass: no email; same neutral page as an assigned address (no enumeration) |
+| Pages and files when signed in | Pass: client page, project page, file 200, range bytes=0-9 206 (10 bytes, content-range 0-9/384), whole ZIP and Extras ZIP valid; all private, no-store; streamed by the Worker, no Dropbox redirect |
+| Other clients and private areas | Pass: Rosamond and Fabric still show the passcode page; /studio/TEST 404; working/ folder, encoded traversal and access.json give the Not found page; /studio/links asks for owner sign-in; /studio/leads 404; a form sent as Rosamond refused 403 |
+| Address removed | Pass: within 4 s the signed-in browser lost the client page, project (401), file and ZIP (403) |
+| Address re-added | Pass: the old sign-in stays refused; a fresh code signs in again |
+| Rollback | Pass: CLIENT_SIGNIN_MODE=passcode at 15:51:08 brought back the passcode page for TEST and closed /studio/test/_access (404); pilot restored at 15:51:51, TEST back on email, Rosamond still passcode, enquiry protection still on |
+
+Test fixture: a second test address cardopoli+pilot@gmail.com (Gmail delivers it to the same inbox; the site treats it as a separate person with its own limits) was assigned 15:34, removed 15:47, re-added 15:48 and removed again at 15:52. Final TEST/access.json: only cardopoli@gmail.com active, pilot entries kept as revoked records. Every earlier access.json is kept in TEST/_access-history/ (nothing deleted). Seven code emails were sent, all to Enrico's own inbox.
+
+Not covered: a real phone (Chrome window could not go below 614 px; CI browser checks at 390 px passed); owner access while email mode is on (this browser has no owner cookie; the code lets the owner cookie through before the client check, worker.js lines 177-179). Minor: the Not found page for refused file paths returns status 200 instead of 404; nothing leaks, worth tidying. State left: pilot on (TEST email, other clients passcode). Switching all clients to email sign-in waits for Enrico's approval.
