@@ -80,6 +80,8 @@ export function page(title, body, extraHead = '') {
 .st-action:focus-visible,.st-view button:focus-visible,.st-view a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .st-head .st-meta{margin-bottom:18px}.st-jump{margin:0 0 24px}.st-bottom{margin-top:32px}
 .st-crumb a{display:inline-block;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.st-owner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-18px 0 26px;padding:8px 0;border-top:1px dashed var(--cp-dim,#777);font-size:13px;color:var(--cp-dim,#666)}.st-owner a{color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}.st-owner a:hover{color:var(--cp-ink,#111)}
+.st-todo{font-weight:500;color:var(--cp-ink,#111)}
 .st-view{z-index:2147483100;background:var(--cp-paper,#fff);color:var(--cp-ink,#111);height:100dvh}
 .st-view[hidden]{display:none!important}
 .st-view .st-view-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
@@ -118,14 +120,17 @@ export async function studio(request, env, url, access=null) {
   const cname = client.name.toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
   const base = `/studio/${encodeURIComponent(code)}`;
   const owner = !!(await isOwner(request, env));
-  const folderLink = (path,label) => `<a class="st-action" href="${esc(dbxFolder(path))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
   const sessionControls = access ? `<a class="st-action" href="${base}/_access">Switch client / sign out</a>` : '';
-  const manage = owner ? `<a class="st-action" href="/studio/links#${encodeURIComponent(code)}">Manage client</a>` : '';
+  // Only Enrico sees this strip: it says so, so the preview stays the client's page.
+  const ownerStrip = (...links) => owner ? `<p class="st-owner"><span>Only you see this:</span><a href="/studio/links#${encodeURIComponent(code)}">‹ Clients page</a>${links.join('')}</p>` : '';
+  const ownerLink = (path,label) => `<a href="${esc(dbxFolder(path))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 
   // ---- the client's projects
   if (parts.length === 2) {
-    const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${esc(p.folder)}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
-    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Client actions"><a class="st-action" href="${base}/profile">Client profile</a>${owner ? folderLink(client.path_display, "Open client folder in Dropbox") : ""}${manage}${sessionControls}</nav></div>
+    const briefMissing = await Promise.all(projs.map(async p => { const e = await list(env, p.path); return !!e && !e.some(f => f['.tag'] === 'file' && /^brief(-.+)?\.md$/.test(f.name)); }));
+    const waiting = new Set(projs.filter((p, i) => briefMissing[i]).map(p => p.slug));
+    const items = projs.slice().reverse().map(p => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${esc(p.folder)}${waiting.has(p.slug) ? ' · <b class="st-todo">brief to fill in</b>' : ''}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
+    return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Your pages"><a class="st-action" href="${base}/profile">About you (questionnaire)</a>${sessionControls}</nav>${ownerStrip(ownerLink(client.path_display, 'Client folder in Dropbox'))}</div>
       ${items ? `<ul class="st-list">${items}</ul>` : '<p class="st-empty">No projects yet.</p>'}`);
   }
 
@@ -213,7 +218,7 @@ export async function studio(request, env, url, access=null) {
   const count = list => { const p = list.filter(f => IMG.test(f.name)).length, v = list.filter(f => VID.test(f.name)).length, o = list.length - p - v;
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
   const jump = order.length > 1 ? `<nav class="st-jump" aria-label="Deliverable sections">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}</nav>` : '';
-  return page(proj.title, `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">← All projects · ${esc(cname)}</a></nav><h1>${esc(proj.title)}</h1>
-    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Project brief</a>${owner ? folderLink(dRoot,'Open deliverables in Dropbox') + folderLink(proj.path,'Open project folder in Dropbox') : ''}${manage}${sessionControls}</nav></div>
-    ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}<nav class="st-actions st-bottom" aria-label="Project navigation"><a class="st-action" href="${base}">← All projects</a><a class="st-action" href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></nav>`);
+  return page(proj.title, `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">‹ Your projects</a><span aria-hidden="true"> › </span><span aria-current="page">${esc(proj.title)}</span></nav><h1>${esc(proj.title)}</h1>
+    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Brief for this project</a>${sessionControls}</nav>${ownerStrip(ownerLink(dRoot,'Finished files in Dropbox'), ownerLink(proj.path,'Project in Dropbox'))}</div>
+    ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}<nav class="st-actions st-bottom" aria-label="Project navigation"><a class="st-action" href="${base}">‹ Your projects</a><a class="st-action" href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></nav>`);
 }

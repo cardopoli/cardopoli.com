@@ -707,3 +707,12 @@ Enrico: the client page was a mess to navigate, labels unclear, and the wording 
 - All sharing in one Share section: Their page, Questionnaire form, each project's brief form and finished files, Write email. Passcode and message buttons only for passcode clients.
 - List page: one help entry (How it works › More help); Dropbox buttons named Clients in Dropbox / Enquiries in Dropbox. How it works and Help text updated to the new names.
 Wording: Deliverables shown as Finished files (the Dropbox folder keeps its name), Submitted / Not completed became Answered <date> / Not answered yet, Client portal became Their page. 134/134 tests; page script syntax-checked; rendered locally at 1100 and 390 px with no script errors. Undo: revert this commit.
+
+## 23 December 2026 - client side: plain names, same way back, owner strip
+
+Enrico: lab can wait, urgent UI first. Read-only walk through Rosamond's side (sign-in, her page, project page), then:
+- Her page: "Client profile" became "About you (questionnaire)"; each project shows "brief to fill in" when no brief*.md is in its folder.
+- Project page: breadcrumb ‹ Your projects › <project>, the same pattern as the forms; "Project brief" became "Brief for this project"; bottom link ‹ Your projects.
+- Owner-only links moved off the client's buttons into one dashed strip marked "Only you see this:" (‹ Clients page, Client folder / Finished files / Project in Dropbox), so the preview stays the client's page.
+- Forms: when Enrico opens a client's form the note says "<Client>'s answers…", not "Your answers"; the unsent-draft note no longer says "you". Assets 20261223-owner-note.
+134/134 tests. Undo: revert this commit.

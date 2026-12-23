@@ -404,16 +404,17 @@
   function fillOnLoad() {
     var draft = store(true), saved = context && context.saved;
     var when = saved ? longDate(saved.modified) : '';
+    var whose = context && context.viewer === 'owner' ? context.clientName + '’s answers' : 'Your answers';
     if (hasAnswers(draft)) {
       restore(draft);
-      if (saved) savedNote('Showing the changes you have not sent yet from this browser.' + (when ? ' Your last sent answers are from ' + when + '.' : ''));
+      if (saved) savedNote('Showing the changes not yet sent from this browser.' + (when ? ' The last answers sent are from ' + when + '.' : ''));
       return;
     }
     if (saved && saved.markdown) {
       var a = fromMarkdown(saved.markdown);
       if (hasAnswers(a)) {
         restore(a);
-        savedNote('Your answers' + (when ? ' from ' + when : '') + ' are filled in. Change anything you like, then press Send to save a new version. The earlier one is kept.');
+        savedNote(whose + (when ? ' from ' + when : '') + ' are filled in. Change anything you like, then press Send to save a new version. The earlier one is kept.');
       }
     }
   }
