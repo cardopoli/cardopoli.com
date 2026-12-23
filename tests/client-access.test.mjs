@@ -1,3 +1,4 @@
+import { forgetCancelled } from '../src/projects.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
@@ -21,6 +22,7 @@ const profile={form:'profile',code:'test',project:'',profile:true,markdown:'name
 const issue=(over={})=>({ok:true,email,issuedAt:now,expires:now+30*day,...over});
 const missing=()=>Response.json({error:{'.tag':'path',path:{'.tag':'not_found'}}},{status:409});
 function fixture(){
+ const statuses=new Map();
  const docs=new Map([[testFolder.path_display,document(grant())],[second.path_display,document(grant())],[other.path_display,document(grant('someone@example.test'))]]);
  const folders=[testFolder,second,other];
  const calls=[],sent=[],verified=[],revoked=[],files=[];
@@ -43,6 +45,7 @@ function fixture(){
   }
   if(u.endsWith('/files/download')){
    if(arg.path.endsWith('/access.json')){const doc=docs.get(arg.path.slice(0,-12));return doc?Response.json(doc):missing();}
+   if(arg.path.endsWith('/status.txt'))return statuses.has(arg.path)?new Response(statuses.get(arg.path)):missing();
    files.push({path:arg.path,range:init.headers.range});
    return new Response('mock contents',{status:init.headers.range?206:200,headers:{'content-range':'bytes 0-12/13','content-length':'13'}});
   }
@@ -52,7 +55,7 @@ function fixture(){
   if(u.endsWith('/get_temporary_link'))throw Error('client must not get a temporary link');
   throw Error('unexpected simulated fetch '+u);
  };
- return {env,docs,folders,calls,sent,verified,revoked,files,fetcher,setSession:v=>session=v,setReady:v=>allow=v,setVerify:v=>verifyOK=v};
+ return {env,docs,statuses,folders,calls,sent,verified,revoked,files,fetcher,setSession:v=>session=v,setReady:v=>allow=v,setVerify:v=>verifyOK=v};
 }
 async function mocked(f,fn){const old=globalThis.fetch;globalThis.fetch=f.fetcher;try{await fn()}finally{globalThis.fetch=old}}
 function challengeCookie(r){return r.headers.getSetCookie().find(s=>s.startsWith('__Host-cp_client_challenge=')).split(';')[0];}
@@ -250,5 +253,20 @@ test('saved answers: newest of the right form, from the authorised folder only',
   assert.equal((await worker.fetch(get('/studio/other/profile?saved=1',sessionCookie),f.env)).status,403);
   assert.deepEqual(read,['/04_CLIENTS/TEST/profile.md','/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01/brief-20261220-1200.md']);
   assert.equal(f.files.length,0);
+ });
+});
+
+test('a cancelled project is closed to the client, open to the owner, and checked only after sign-in',async()=>{
+ forgetCancelled();const f=fixture();f.env.CLIENT_SIGNIN_MODE='pilot';
+ f.statuses.set('/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01/status.txt','cancelled\n');
+ await mocked(f,async()=>{
+  const before=f.calls.length;
+  assert.equal((await worker.fetch(get('/studio/test/sample'),f.env)).status,401);
+  assert.ok(!f.calls.slice(before).some(c=>/status\.txt/.test(c)),'no status read before sign-in');
+  for(const path of ['/studio/test/sample','/studio/test/sample/f/photo.jpg','/studio/test/sample/brief','/studio/test/sample/brief?saved=1'])
+   assert.equal((await worker.fetch(get(path,sessionCookie),f.env)).status,404,path);
+  assert.equal((await worker.fetch(jsonPost('/studio/test/sample/brief',{form:'brief',client:'test',project:'sample',answers:{}},sessionCookie),f.env)).status,404);
+  assert.notEqual((await worker.fetch(get('/studio/test/sample','cp_links='+await hash(owner)),f.env)).status,404);
+  assert.equal((await worker.fetch(get('/studio/test/profile',sessionCookie),f.env)).status,200);
  });
 });

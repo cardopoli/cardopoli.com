@@ -22,6 +22,7 @@ import { inbox } from './inbox.js';
 import { formContext } from './client-forms.js';
 import { studio } from './studio.js';
 import { sheet } from './sheet.js';
+import { cancelledFor, settings } from './projects.js';
 import { notes, notePage } from './notes.js';
 import { taskPage } from './tasker.js';
 import { dleBridge } from './dle-bridge.mjs';
@@ -171,6 +172,11 @@ export default {
       if (studioClient==='leads') return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
       if (privateClient && url.pathname===`/studio/${privateClient}/_access`) return await accessEndpoint(request,env,privateClient);
       if (privateClient && /^\/studio\/[^/]+\/_access(?:\/|$)/.test(url.pathname)) return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
+      // A cancelled project is closed to the client (page, files, brief, answers): checked only after sign-in.
+      const projectPath = /^\/studio\/([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})(?:\/|$)/.exec(url.pathname);
+      const closedProject = async () => !!projectPath && projectPath[2] !== 'profile' && projectPath[2] !== '_access' && !reservedClient(projectPath[1]) &&
+        !await isOwner(request, env) && await cancelledFor(env, projectPath[1], projectPath[2], (await settings(env, url.origin)).kinds);
+      const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
       // Same-path JSON submission receives the existing owner or client session.
       const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/brief)\/?$/);
       const readForm = submission && request.method === 'GET' && url.searchParams.get('saved') === '1';
@@ -181,6 +187,7 @@ export default {
         const allowed=!reservedClient(client)&&(owner||(emailRoute?!!access:await clientCanAccess(request,env,client)));
         if (!allowed || emailRoute && !owner && url.origin!==CLIENT_ORIGIN)
           return Response.json({error:'Sign in to your private Studio page first.'},{status:403,headers:{'cache-control':'no-store'}});
+        if (!owner && await closedProject()) return notFound();
         const scope = {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})};
         if (readForm) {
           if (url.origin !== CLIENT_ORIGIN) return privateResponse(Response.json({error:'Private page not available.'},{status:403}));
@@ -207,6 +214,7 @@ export default {
         }
         if (request.method!=='GET'&&request.method!=='HEAD')return new Response('Read only',{status:405,headers:{'cache-control':'no-store'}});
       } else if (!emailRoute && url.pathname.startsWith('/studio/')) { const g = await gate(request, env, url); if (g) return g; }
+      if (await closedProject()) return notFound();
       // /studio/<client>/<project>/brief - the brief page; it reads client and project from the address
       if (/^\/studio\/[^/]+\/(profile|[^/]+\/brief)\/?$/i.test(url.pathname)) {
         const response=await withBar(await env.ASSETS.fetch(new Request(new URL('/brief/', url), request)), request, env);

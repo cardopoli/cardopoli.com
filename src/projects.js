@@ -136,6 +136,27 @@ export async function makeProject(env, folder, code, kinds, { kind, name, mon, y
   return { ok: true, number, slug: p ? p.slug : '', path: base };
 }
 
+// Cancelled projects (23 Dec 2026): status.txt in the project folder says "cancelled". Nothing is moved or deleted;
+// the client stops seeing it, Enrico can restore it (status.txt then says "active"). Its number stays used.
+export async function projectStatus(env, folderPath) {
+  const t = await readText(env, folderPath + '/status.txt');
+  return t && t.trim().toLowerCase() === 'cancelled' ? 'cancelled' : 'active';
+}
+const cancelCache = new Map();   // per worker instance, 60 s: file downloads should not each cost three Dropbox calls
+export const forgetCancelled = () => cancelCache.clear();
+export async function cancelledFor(env, clientSlug, projectSlug, kinds) {
+  const key = clientSlug + '/' + projectSlug, hit = cancelCache.get(key);
+  if (hit && hit.until > Date.now()) return hit.value;
+  let value = false;
+  const c = await findClient(env, clientSlug);
+  if (c) {
+    const p = projects(await listAll(env, c.path_display) || [], kinds).find(x => x.slug === projectSlug);
+    value = !!p && await projectStatus(env, p.path) === 'cancelled';
+  }
+  cancelCache.set(key, { value, until: Date.now() + 60000 });
+  return value;
+}
+
 // a client folder from the address part (rosamond-martin finds "ROSAMOND MARTIN")
 export async function findClient(env, slug) {
   const root = (env.CLIENTS_ROOT || '/Clients').replace(/\/+$/, '');

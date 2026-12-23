@@ -10,7 +10,7 @@ import { passcode } from './gate.js';
 import { clientSigninMode } from './client-mode.js';
 import { commissionJobs, COMMISSIONS } from './sheet.js';
 import { read as readJson, write as writeJson } from './tasker.js';
-import { settings, projects, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
+import { settings, projects, projectStatus, forgetCancelled, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
@@ -95,9 +95,10 @@ export async function links(request, env, url) {
     const list = projects(entries, set.kinds).reverse();
     const profile = documents(entries, 'profile');
     const rows = await Promise.all(list.map(async p => {
-      const delivered = await listAll(env, p.path + '/deliverables');
+      const [delivered, inside] = await Promise.all([listAll(env, p.path + '/deliverables'), listAll(env, p.path)]);
+      const cancelled = !!inside && inside.some(e => e['.tag'] === 'file' && e.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled';
       return { folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
-        briefs: documents(await listAll(env, p.path), 'brief'), delivered: delivered ? delivered.length : null };
+        briefs: documents(inside, 'brief'), delivered: delivered ? delivered.length : null, cancelled };
     }));
     const signinMode=clientSigninMode(env,clientSlug(c.name));
     // Addresses that can sign in (owner page only). Missing or unreadable access.json means none.
@@ -122,6 +123,20 @@ export async function links(request, env, url) {
     const text = await readText(env, folder + '/' + name);
     if (text === null) return json({error:'Could not read document'}, 502);
     return json({text});
+  }
+
+  // ---- cancel or restore a project: status.txt in its folder (nothing moved or deleted)
+  if (request.method === 'POST' && doing === 'status') {
+    const c = bySlug(String(body.client || ''));
+    if (!c) return json({ error: 'No such client' }, 404);
+    const status = body.status === 'cancelled' ? 'cancelled' : 'active';
+    const entries = await listAll(env, c.path_display);
+    const { kinds } = await settings(env, url.origin);
+    const p = entries && projects(entries, kinds).find(x => x.folder === String(body.project || ''));
+    if (!p) return json({ error: 'No such project' }, 404);
+    const r = await writeText(env, p.path + '/status.txt', status + '\n', true);
+    forgetCancelled();
+    return r.ok ? json({ ok: true, status }) : json({ error: 'Dropbox said no' }, 502);
   }
 
   // ---- past clients: the jobs, the tags and the contact details
@@ -326,6 +341,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .pc-profile .grid{margin:14px 0 8px}.pc-notes{display:block;margin:0 0 4px}.pc-notes textarea{width:100%}
 .pc-job{padding:12px 14px}.pc-job.busy{opacity:.5}.pc-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.pc-job[data-path] .pc-strip{grid-template-columns:repeat(4,1fr)}.pc-strip .pc-img{border-radius:6px}.pc-name{width:200px}
 @media(max-width:640px){.pc-strip{grid-template-columns:repeat(3,1fr)}.pc-name{width:100%}}
+.cancel-link{margin-left:auto}.cancelled{margin-top:14px}.cancelled .acc-row{padding:8px 0;border-top:1px solid var(--line)}
 .acc{display:grid;gap:8px;margin-top:6px}.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.acc-row input{flex:1 1 220px}
 @media(max-width:640px){.foot .btn{margin-left:0}.next .btn{flex:1 1 100%}}
 .card.doc-panel{border:1px solid var(--owner-line,var(--line));padding:16px 18px}.card.line-card.doc-panel{padding:14px 18px}
@@ -514,7 +530,8 @@ async function client(s){
    +(about?viewBtn:copy(link+'/profile','Copy link','primary'))+tiny(base+'/profile','Form')+'</div><div class="full">'+answers(r.profile,c,'')+'</div></section>';
   // Projects
   o+='<div class="sec-row"><h2 class="sec">Projects</h2>'+(r.codeSet?'<button class="btn small" id="np">+ New project</button>':'')+'</div><div id="npp"></div>';
-  o+=r.projects.length?r.projects.map(p=>{
+  const live=r.projects.filter(p=>!p.cancelled),gone=r.projects.filter(p=>p.cancelled);
+  o+=live.length?live.map(p=>{
     const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2;
     const next=[
       [copy(plink+'/brief','Copy brief link','primary'),'Send it to '+h(who)+', or '+tiny(path+'/brief','fill it in yourself')+' on a call.'],
@@ -523,13 +540,17 @@ async function client(s){
     return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
      +steps([['Brief',briefIn?'done':'now'],['In progress',stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']])
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+tiny(path+'/brief','Brief form')+tiny(p.dropbox,'Project in Dropbox')+'</p>'
+     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+tiny(path+'/brief','Brief form')+tiny(p.dropbox,'Project in Dropbox')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
-  }).join(''):'<p class="empty">No projects yet.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
+  }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
+  if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
   o+='<p class="foot">'+tiny(r.dropbox,'Client folder in Dropbox')+'<button class="btn small" data-help>Help</button></p>';
   app.innerHTML=o;
   $('#em').onclick=()=>emailPanel(c);
   if($('#acc'))$('#acc').onclick=()=>accessPanel(c);
+  const setStatus=async(project,status)=>{const x=await post('status',{client:s,project,status});if(x.error)alert(x.error);else client(s)};
+  $$('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Cancel '+b.dataset.title+'? '+who+' stops seeing it and its links stop opening. You can restore it.'))setStatus(b.dataset.cancel,'cancelled')});
+  $$('[data-restore]').forEach(b=>b.onclick=()=>setStatus(b.dataset.restore,'active'));
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);
 }

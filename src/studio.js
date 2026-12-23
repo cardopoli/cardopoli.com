@@ -14,7 +14,7 @@ import { accessToken } from './inbox.js';
 import { links } from './links.js';
 import { isOwner } from './owner.js';
 const dbxFolder = path => 'https://www.dropbox.com/home' + path.split('/').map(encodeURIComponent).join('/');
-import { settings, projects as projectList, findClient } from './projects.js';
+import { settings, projects as projectList, findClient, projectStatus } from './projects.js';
 
 const IMG = /\.(jpe?g|png|gif|webp|heic|tiff?)$/i;
 const VID = /\.(mp4|mov|m4v|webm)$/i;
@@ -133,9 +133,10 @@ export async function studio(request, env, url, access=null) {
     // The same steps as Enrico's page: Brief, In progress, Finished files. Her turn is in bold.
     const stage = await Promise.all(projs.map(async p => {
       const [inside, done] = await Promise.all([list(env, p.path), list(env, p.path + '/deliverables')]);
+      if (inside && inside.some(f => f['.tag'] === 'file' && f.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled') return null;
       return !hasBrief(inside) ? '<b class="st-todo">Brief to fill in</b>' : done && done.length ? '<b class="st-todo">Finished files ready</b>' : 'In progress';
     }));
-    const items = projs.map((p, i) => [p, stage[i]]).reverse().map(([p, st]) => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${st}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
+    const items = projs.map((p, i) => [p, stage[i]]).filter(x => x[1] !== null).reverse().map(([p, st]) => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${st}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
     const about = clientEntries.some(f => f['.tag'] === 'file' && f.name === 'profile.md');
     return page(cname, `<div class="st-head"><h1>${esc(cname)}</h1><p class="st-meta">Your projects</p><nav class="st-actions" aria-label="Your pages">${about ? `<a class="st-action" href="${base}/profile">About you ✓</a>` : `<a class="st-action st-primary" href="${base}/profile">Fill in About you</a>`}${sessionControls}</nav>${ownerStrip(ownerLink(client.path_display, 'Client folder in Dropbox'))}</div>
       ${items ? `<ul class="st-list">${items}</ul>` : '<p class="st-empty">No projects yet.</p>'}`);
