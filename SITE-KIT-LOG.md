@@ -734,3 +734,7 @@ Her page: About you is a filled button "Fill in About you" until profile.md exis
 ## 23 December 2026 - live checks of the simplified client flow
 
 Live (owner browser): TEST sign-in add, duplicate refused, bad address refused, remove; two dated copies written to TEST/_access-history/; TEST still signs in with cardopoli@gmail.com only (signed-out request gets the sign-in page, 401). Rosamond: Clients page shows Sign-in, About Rosamond ✓ Answered 23 Dec 2026, New classes at Brief with Next: Copy brief link; her page shows "About you ✓" and "New classes - Brief to fill in"; her project page shows the steps and "Fill in the brief". Fix: the About and project cards lost their outline (older answer-panel style); restored with .card.doc-panel.
+
+## 23 December 2026 - top button renamed, then undone
+
+a675637 renamed the client page's top button "All projects (client view) ↗"; faa59b4 added an All projects list across clients on the Clients list page and moved "Copy all-projects link" to the top of a client. Enrico: just use Client view, remove the rest. Both reverted (da038c7, f9aa0cf): the top button reads Client view ↗ again (it opens the client's list of all their projects, the page to send them), and Copy page link is back in the Sign-in box. Parked: All projects list across clients (hugo-site-kit options.md).
