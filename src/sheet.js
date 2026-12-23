@@ -30,6 +30,17 @@ const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, header
 const safe = p => typeof p === 'string' && p.startsWith('/') && p.length <= 2000 && !/[\x00-\x1f\\]/.test(p) && !p.split('/').slice(1).some(s => !s || s === '.' || s === '..');
 const asciiArg = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
+// every job folder COMMISSIONS/<year>/<job>, newest year first (also used by the Clients page's Past clients)
+export const COMMISSIONS = ROOT;
+export async function commissionJobs(env) {
+  const years = ((await list(env, ROOT, false)) || []).filter(e => e['.tag'] === 'folder' && /^\d{4}$/.test(e.name)).map(e => e.name).sort().reverse();
+  const lists = await Promise.all(years.map(y => list(env, ROOT + '/' + y, false)));
+  const jobs = [];
+  years.forEach((y, i) => { for (const e of lists[i] || []) if (e['.tag'] === 'folder')
+    jobs.push({ year: y, name: e.name, path: e.path_display, site: (ON_SITE.find(([re]) => re.test(e.name)) || [])[1] || '', priv: PRIVATE.test(e.name) }); });
+  return jobs;
+}
+
 export async function sheet(request, env, url) {
   if (!(await isOwner(request, env))) return new Response('Not found', { status: 404 });
   const d = url.searchParams.get('do');
@@ -92,10 +103,7 @@ export async function sheet(request, env, url) {
   }
 
   // ---- the page: every year, every job
-  const years = ((await list(env, ROOT, false)) || []).filter(e => e['.tag'] === 'folder' && /^\d{4}$/.test(e.name)).map(e => e.name).sort().reverse();
-  const jobs = [];
-  for (const y of years) for (const e of (await list(env, ROOT + '/' + y, false)) || [])
-    if (e['.tag'] === 'folder') jobs.push({ year: y, name: e.name, path: e.path_display, site: (ON_SITE.find(([re]) => re.test(e.name)) || [])[1] || '', priv: PRIVATE.test(e.name) });
+  const jobs = await commissionJobs(env);
   let saved = {};
   try {
     const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: {

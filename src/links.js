@@ -8,10 +8,24 @@ import { page, esc } from './studio.js';
 import { hash, isOwner, ownerCookie } from './owner.js';
 import { passcode } from './gate.js';
 import { clientSigninMode } from './client-mode.js';
+import { commissionJobs, COMMISSIONS } from './sheet.js';
+import { read as readJson, write as writeJson } from './tasker.js';
 import { settings, projects, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
+// Past clients (23 Dec 2026): old jobs from Contact Sheet's COMMISSIONS folders, tagged to a client by Enrico, plus
+// contact details. Kept in one private Dropbox file, never in the repository (it holds other people's emails).
+const ARCHIVE = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/client-archive.json';
+const blankArchive = () => ({ version: 1, jobs: {}, clients: {} });
+async function updateArchive(env, change) {
+  for (let i = 0; i < 2; i++) {
+    const { data, rev } = await readJson(env, ARCHIVE, blankArchive());
+    if (!data || typeof data.jobs !== 'object' || typeof data.clients !== 'object') throw Error('client-archive.json is not readable');
+    change(data);
+    try { await writeJson(env, ARCHIVE, data, rev); return data; } catch (e) { if (i) throw e; }
+  }
+}
 const dbxLink = path => 'https://www.dropbox.com/home' + path.split('/').map(encodeURIComponent).join('/');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // access.json (src/client-access.js reads it on every request): who can sign in. Never delete: removing sets revokedAt;
@@ -108,6 +122,29 @@ export async function links(request, env, url) {
     const text = await readText(env, folder + '/' + name);
     if (text === null) return json({error:'Could not read document'}, 502);
     return json({text});
+  }
+
+  // ---- past clients: the jobs, the tags and the contact details
+  if (doing === 'past' && request.method === 'GET') {
+    const [jobs, archive] = await Promise.all([commissionJobs(env), readJson(env, ARCHIVE, blankArchive())]);
+    return json({ jobs, archive: archive.data });
+  }
+  if (request.method === 'POST' && doing === 'past-tag') {
+    const path = String(body.path || ''), client = String(body.client || '').trim().replace(/\s+/g, ' ');
+    if (!path.startsWith(COMMISSIONS + '/') || path.includes('/../')) return json({ error: 'Not a past job' }, 400);
+    if (client.length > 60) return json({ error: 'Name too long' }, 400);
+    const data = await updateArchive(env, a => { if (!client && !body.private) delete a.jobs[path]; else a.jobs[path] = { client, private: !!body.private, tagged: new Date().toISOString() }; });
+    return json({ ok: true, archive: data });
+  }
+  if (request.method === 'POST' && doing === 'past-client') {
+    const name = String(body.name || '').trim(), email = String(body.email || '').trim().toLowerCase();
+    const site = String(body.website || '').trim(), insta = String(body.instagram || '').trim().replace(/^@/, '');
+    if (!name || name.length > 60) return json({ error: 'No name' }, 400);
+    if (email && !EMAIL.test(email)) return json({ error: 'That does not look like an email address' }, 400);
+    if (site && !/^https?:\/\/\S+$/i.test(site)) return json({ error: 'Website must start with https://' }, 400);
+    if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) return json({ error: 'Instagram: just the handle' }, 400);
+    const data = await updateArchive(env, a => { a.clients[name] = { contact: String(body.contact || '').trim().slice(0, 80), email, website: site, instagram: insta, notes: String(body.notes || '').slice(0, 2000), updated: new Date().toISOString() }; });
+    return json({ ok: true, archive: data });
   }
 
   // ---- who can sign in: add or remove one address
@@ -281,6 +318,14 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.more a:hover,.foot a:hover{color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0}.foot .btn{margin-left:auto}
 .lead .row{border-top:1px solid var(--line)}.lead:first-child .row{border-top:0}.lead-board{padding:0 18px 16px}
+.past-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 18px;text-align:left;background:var(--owner-control,#fff);border:1px solid var(--line);border-radius:12px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}.past-toggle b{display:block;font-weight:500}.past-toggle small{display:block;color:var(--dim);font-size:12px;margin-top:2px}.past-toggle[aria-expanded=true] .go{transform:rotate(90deg)}
+#past{margin:12px 0 8px}.past-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.past-bar input{flex:1 1 220px}.past-back{margin:0 0 10px}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.pc-card{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--owner-control,#fff);color:inherit;font:inherit;cursor:pointer}.pc-card:hover{border-color:var(--ink)}
+.pc-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--line)}.pc-img.none{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
+.pc-body{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}.pc-body b{font-weight:500}.pc-body small{font-size:12px;color:var(--dim);overflow-wrap:anywhere}.pc-cur{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;color:var(--ok);vertical-align:middle}.dim{opacity:.7}
+.pc-profile .grid{margin:14px 0 8px}.pc-notes{display:block;margin:0 0 4px}.pc-notes textarea{width:100%}
+.pc-job{padding:12px 14px}.pc-job.busy{opacity:.5}.pc-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.pc-job[data-path] .pc-strip{grid-template-columns:repeat(4,1fr)}.pc-strip .pc-img{border-radius:6px}.pc-name{width:200px}
+@media(max-width:640px){.pc-strip{grid-template-columns:repeat(3,1fr)}.pc-name{width:100%}}
 .acc{display:grid;gap:8px;margin-top:6px}.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.acc-row input{flex:1 1 220px}
 @media(max-width:640px){.foot .btn{margin-left:0}.next .btn{flex:1 1 100%}}
 .card.doc-panel{border:1px solid var(--owner-line,var(--line));padding:16px 18px}.card.line-card.doc-panel{padding:14px 18px}
@@ -360,24 +405,80 @@ function home(){document.title='Clients · cardopoli';
   app.innerHTML='<div class="top"><div><h1>Clients</h1></div><div class="acts"><button class="btn primary" id="nc">+ New client</button></div></div><div id="ncp"></div>'
    +(L.clients.length>8?'<input class="f search" type="search" placeholder="Search clients" aria-label="Search clients">':'')
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
+   +'<button class="row past-toggle" id="pt" aria-expanded="false" aria-controls="past"><span class="who"><b>Past clients</b><small>From your past jobs in Dropbox</small></span><span class="go">›</span></button><div id="past" hidden></div>'
    +'<h2 class="sec">Enquiries</h2>'+(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new enquiries.</p>')
    +'<details class="share-doc"><summary>How it works</summary>'+HOW+'</details>'
    +'<p class="foot"><a href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Clients in Dropbox ↗</a><a href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Enquiries in Dropbox ↗</a><button class="btn small" data-help>Help</button></p>';
   if($('.search'))$('.search').oninput=e=>{const q=e.target.value.toLowerCase().trim();$$('#cl .row').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))};
+  $('#pt').onclick=()=>{const box=$('#past'),open=box.hidden;box.hidden=!open;$('#pt').setAttribute('aria-expanded',String(open));if(open&&!box.dataset.done){box.dataset.done='1';loadPast()}};
   $('#nc').onclick=()=>newClient();$$('[data-lead]').forEach(b=>b.onclick=()=>newClient(L.leads[b.dataset.lead]));
   $$('[data-read]').forEach(b=>b.onclick=async()=>{const l=L.leads[b.dataset.read],box=b.closest('.lead').querySelector('.lead-board');
     box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.textContent=box.hidden?'Read':'Close';if(box.hidden||box.dataset.done)return;
     box.textContent='Loading…';const r=await leadText(l);if(r.error){box.textContent=r.error;return}box.dataset.done='1';
     const form=['start','hello','profile','brief'].includes(l.form)?l.form:'start';if(window.ClientBoard)ClientBoard.render(box,r.text,form);else box.textContent=r.text})}
+// ---------- Past clients: old jobs (Contact Sheet's COMMISSIONS folders) tagged to a client, with contact details
+let PAST=null;
+const thumb=path=>'/studio/sheet?do=t&p='+encodeURIComponent(path);
+const dbxWeb=path=>'https://www.dropbox.com/home'+path.split('/').map(encodeURIComponent).join('/');
+async function loadPast(){const box=$('#past');box.innerHTML='<p class="empty">Loading past jobs…</p>';
+  try{const r=await fetch('/studio/links?do=past',{redirect:'manual'});PAST=await r.json();if(PAST.error)throw Error(PAST.error)}catch(e){box.innerHTML='<p class="empty">Could not load past jobs. Try again later.</p>';return}
+  pastGrid()}
+function pastClients(){const byPath={};PAST.jobs.forEach(j=>byPath[j.path]=j);const out={};
+  Object.entries(PAST.archive.jobs||{}).forEach(([path,t])=>{if(!t.client||t.private||!byPath[path])return;(out[t.client]=out[t.client]||[]).push(byPath[path])});
+  Object.keys(PAST.archive.clients||{}).forEach(n=>{out[n]=out[n]||[]});
+  return Object.entries(out).map(([name,jobs])=>({name,jobs:jobs.sort((a,b)=>b.year.localeCompare(a.year)),info:(PAST.archive.clients||{})[name]||{}})).sort((a,b)=>a.name.localeCompare(b.name))}
+function untagged(){const t=PAST.archive.jobs||{};return PAST.jobs.filter(j=>!t[j.path])}
+// first photograph of a job, loaded only when its card scrolls into view
+const seen=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const img=e.target;
+  try{const r=await fetch('/studio/sheet?do=job&p='+encodeURIComponent(img.dataset.job)+'&offset=0').then(x=>x.json());const f=(r.frames||[])[Number(img.dataset.n||0)];if(f)img.src=thumb(f.path);else img.classList.add('none')}catch(err){img.classList.add('none')}}),{rootMargin:'200px'});
+const lazyImg=(job,n)=>'<img class="pc-img" alt="" data-job="'+h(job)+'" data-n="'+(n||0)+'">';
+function watchImgs(root){$$('img[data-job]:not([src])',root).forEach(i=>seen.observe(i))}
+function pastGrid(q){const box=$('#past'),list=pastClients(),left=untagged(),cur=new Set(L.clients.map(c=>nice(c.name).toLowerCase()));
+  const shown=list.filter(c=>!q||(c.name+' '+(c.info.email||'')+' '+c.jobs.map(j=>j.name).join(' ')).toLowerCase().includes(q));
+  box.innerHTML='<div class="past-bar"><input class="f" type="search" id="pq" placeholder="Search past clients" aria-label="Search past clients" value="'+h(q||'')+'">'
+   +(left.filter(j=>!j.priv).length?'<button class="btn small primary" id="sortgo">Sort past jobs ('+left.filter(j=>!j.priv).length+' left)</button>':'<span class="note">All past jobs sorted</span>')+'</div>'
+   +(shown.length?'<div class="pc-grid">'+shown.map(c=>{const years=c.jobs.map(j=>j.year);const span=years.length?(years[years.length-1]===years[0]?years[0]:years[years.length-1]+'-'+years[0]):'';
+      return '<button class="pc-card" data-pc="'+h(c.name)+'">'+(c.jobs[0]?lazyImg(c.jobs[0].path):'<span class="pc-img none"></span>')+'<span class="pc-body"><b>'+h(c.name)+(cur.has(c.name.toLowerCase())?' <span class="pc-cur">Current</span>':'')+'</b><small>'+h(c.jobs.length+' job'+(c.jobs.length===1?'':'s')+(span?' · '+span:''))+'</small><small>'+(c.info.email?h(c.info.email):'<span class="dim">no email yet</span>')+'</small></span></button>'}).join('')+'</div>'
+     :'<p class="empty">'+(list.length?'Nobody matches.':'No past clients yet. Press Sort past jobs to start: name the client for each job.')+'</p>');
+  $('#pq').oninput=e=>{const v=e.target.value.toLowerCase().trim();pastGrid(v);const i=$('#pq');i.focus();i.setSelectionRange(v.length,v.length)};
+  if($('#sortgo'))$('#sortgo').onclick=()=>pastSort();
+  $$('[data-pc]',box).forEach(b=>b.onclick=()=>pastProfile(b.dataset.pc));watchImgs(box)}
+function pastProfile(name){const box=$('#past'),c=pastClients().find(x=>x.name===name)||{name,jobs:[],info:{}},i=c.info,current=L.clients.find(x=>nice(x.name).toLowerCase()===name.toLowerCase());
+  box.innerHTML='<p class="past-back"><button class="linkish" id="pback">‹ Past clients</button></p><div class="card pc-profile"><div class="proj-head"><div><h3>'+h(name)+'</h3><p class="sub">'+h(c.jobs.length+' past job'+(c.jobs.length===1?'':'s'))+'</p></div>'
+   +(current?'<a class="btn small" href="#'+h(current.slug)+'">Current client ›</a>':'<button class="btn small primary" id="pmake">Make client</button>')+'</div>'
+   +'<div class="grid"><label>Contact name<input class="f" id="pcn" maxlength="80" value="'+h(i.contact||'')+'"></label><label>Email<input class="f" id="pce" type="email" maxlength="254" value="'+h(i.email||'')+'"></label>'
+   +'<label>Website<input class="f" id="pcw" placeholder="https://" value="'+h(i.website||'')+'"></label><label>Instagram<input class="f" id="pci" placeholder="handle" value="'+h(i.instagram||'')+'"></label></div>'
+   +'<label class="pc-notes">Notes<textarea class="f" id="pcx" rows="2" maxlength="2000">'+h(i.notes||'')+'</textarea></label>'
+   +'<div class="pacts"><button class="btn small primary" id="psave">Save</button>'+(i.email?'<a class="btn small" href="mailto:'+h(i.email)+'">Email '+h(name)+' ↗</a>':'')+(i.website?'<a class="btn small" href="'+h(i.website)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(i.instagram?'<a class="btn small" href="https://www.instagram.com/'+h(i.instagram)+'/" target="_blank" rel="noopener">Instagram ↗</a>':'')+'<span class="note" id="pmsg"></span></div></div>'
+   +'<h2 class="sec">Jobs</h2>'+(c.jobs.length?c.jobs.map(j=>'<div class="card pc-job"><div class="proj-head"><div><b>'+h(j.name)+'</b><p class="sub">'+h(j.year)+'</p></div><span class="row-acts">'+(j.site?'<a href="/work/'+h(j.site)+'/" target="_blank" rel="noopener">On the site ↗</a>':'')+'<a href="'+h(dbxWeb(j.path))+'" target="_blank" rel="noopener">In Dropbox ↗</a><button class="linkish" data-retag="'+h(j.path)+'">Not theirs</button></span></div><div class="pc-strip">'+[0,1,2,3,4,5].map(n=>lazyImg(j.path,n)).join('')+'</div></div>').join(''):'<p class="empty">No jobs tagged to this client yet.</p>');
+  $('#pback').onclick=()=>pastGrid();
+  $('#psave').onclick=async()=>{const m=$('#pmsg');m.className='note';m.textContent='Saving…';
+    const r=await post('past-client',{name,contact:$('#pcn').value,email:$('#pce').value,website:$('#pcw').value,instagram:$('#pci').value,notes:$('#pcx').value});
+    if(r.error){m.className='note bad';m.textContent=r.error;return}PAST.archive=r.archive;pastProfile(name)};
+  if($('#pmake'))$('#pmake').onclick=()=>{newClient(null,{name,email:$('#pce').value})};
+  $$('[data-retag]',box).forEach(b=>b.onclick=async()=>{const r=await post('past-tag',{path:b.dataset.retag,client:''});if(!r.error){PAST.archive=r.archive;pastProfile(name)}});
+  watchImgs(box);box.scrollIntoView({block:'start'})}
+function pastSort(){const box=$('#past'),left=untagged(),open=left.filter(j=>!j.priv),priv=left.filter(j=>j.priv),names=pastClients().map(c=>c.name);
+  const row=j=>'<div class="card pc-job" data-path="'+h(j.path)+'"><div class="proj-head"><div><b>'+h(j.name)+'</b><p class="sub">'+h(j.year)+(j.site?' · on the site':'')+'</p></div><span class="row-acts"><input class="f pc-name" list="pcnames" placeholder="Client name" aria-label="Client for '+h(j.name)+'"><button class="btn small primary" data-tag>Save</button><button class="btn small" data-priv>Private</button></span></div><div class="pc-strip">'+[0,1,2,3].map(n=>lazyImg(j.path,n)).join('')+'</div></div>';
+  box.innerHTML='<p class="past-back"><button class="linkish" id="pback">‹ Past clients</button></p><p class="note">Name the client for each job: type a new name or pick one you have used. <b>Private</b> keeps a job out of the database. Leave any you are unsure of.</p>'
+   +'<datalist id="pcnames">'+names.map(n=>'<option value="'+h(n)+'">').join('')+'</datalist>'
+   +(open.map(row).join('')||'<p class="empty">Nothing left to sort.</p>')
+   +(priv.length?'<details class="share-doc"><summary>Looks private ('+priv.length+')</summary>'+priv.map(row).join('')+'</details>':'');
+  $('#pback').onclick=()=>pastGrid();
+  const save=async(card,body)=>{card.classList.add('busy');const r=await post('past-tag',Object.assign({path:card.dataset.path},body));card.classList.remove('busy');
+    if(r.error){alert(r.error);return}PAST.archive=r.archive;card.remove();const dl=$('#pcnames');if(body.client&&![...dl.options].some(o=>o.value===body.client))dl.insertAdjacentHTML('beforeend','<option value="'+h(body.client)+'">')};
+  $$('[data-tag]',box).forEach(b=>{const card=b.closest('.pc-job'),inp=$('.pc-name',card);const go=()=>{const v=inp.value.trim();if(v)save(card,{client:v})};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $$('[data-priv]',box).forEach(b=>b.onclick=()=>save(b.closest('.pc-job'),{client:'',private:true}));
+  watchImgs(box)}
 const leadText=l=>fetch('/studio/links?do=lead&path='+encodeURIComponent(l.path),{redirect:'manual'}).then(r=>r.json()).catch(()=>({error:'Could not read the enquiry'}));
-function newClient(lead){const p=$('#ncp');const name=lead?nice(lead.who):'';
+function newClient(lead,preset){const p=$('#ncp');const name=lead?nice(lead.who):preset?preset.name:'';
   p.innerHTML='<div class="panel"><h3>New client</h3><div class="grid"><label>Full name<input class="f" id="nm" maxlength="40" placeholder="e.g. Rosamond Martin" value="'+h(name)+'"></label>'
    +'<label>Email address (how they sign in)<input class="f" id="ml" type="email" maxlength="254" placeholder="their email"></label>'
    +'<label>Code (2-8 letters, goes on project numbers and invoices)<input class="f" id="cd" maxlength="8" placeholder="e.g. RMAR"></label>'
    +(L.leads.length?'<label>Their enquiry<select class="f" id="ld"><option value="">None</option>'+L.leads.map(l=>'<option value="'+h(l.path)+'"'+(lead&&l.path===lead.path?' selected':'')+'>'+h(l.who+(l.day?' · '+l.day:''))+'</option>').join('')+'</select></label>':'')+'</div>'
    +'<div class="pacts"><button class="btn primary" id="mk">Make client</button><button class="btn" id="cx">Cancel</button><span class="note" id="msg"></span></div></div>';
   const nm=$('#nm',p),cd=$('#cd',p),ml=$('#ml',p);const sug=()=>{if(cd.dataset.typed)return;const w=nm.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').split(' ').filter(Boolean);cd.value=w.length>1?w[0][0]+w[w.length-1].slice(0,3):(w[0]||'').slice(0,4)};
-  sug();nm.oninput=sug;cd.oninput=()=>{cd.dataset.typed=1;cd.value=cd.value.toUpperCase()};nm.focus();
+  sug();nm.oninput=sug;cd.oninput=()=>{cd.dataset.typed=1;cd.value=cd.value.toUpperCase()};nm.focus();if(preset&&preset.email)ml.value=preset.email;
   if(lead)leadText(lead).then(r=>{const m=(r.text||'').split('\\n').find(x=>x.startsWith('email: '));if(m&&!ml.value){try{ml.value=JSON.parse(m.slice(7))}catch(e){}}});
   $('#cx',p).onclick=()=>p.innerHTML='';
   $('#mk',p).onclick=async()=>{const m=$('#msg',p);m.className='note';m.textContent='Making…';const ld=$('#ld',p);

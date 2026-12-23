@@ -738,3 +738,13 @@ Live (owner browser): TEST sign-in add, duplicate refused, bad address refused, 
 ## 23 December 2026 - top button renamed, then undone
 
 a675637 renamed the client page's top button "All projects (client view) ↗"; faa59b4 added an All projects list across clients on the Clients list page and moved "Copy all-projects link" to the top of a client. Enrico: just use Client view, remove the rest. Both reverted (da038c7, f9aa0cf): the top button reads Client view ↗ again (it opens the client's list of all their projects, the page to send them), and Copy page link is back in the Sign-in box. Parked: All projects list across clients (hugo-site-kit options.md).
+
+## 23 December 2026 - Past clients: a client database from past jobs
+
+Enrico wanted a visual client database with emails and links, built from jobs already done, inside Clients. Agreed shape: in Clients, folded away; past clients live in one private Dropbox file, not in /04_CLIENTS (the 5 Dec fresh-start decision holds: old folders are only read, never moved).
+- Clients list: a "Past clients ›" line under the current clients opens the database (loaded only then, so the daily page stays fast).
+- Grid of cards: photo from the client's latest job (Contact Sheet thumbnails, loaded as they scroll into view), name, number of jobs and years, email; search; "Current" marks names that are also current clients.
+- Profile: contact name, email, website, Instagram, notes (Save); Email / Website / Instagram buttons once filled; every job with six thumbnails, In Dropbox ↗, On the site ↗ where a portfolio post exists, and "Not theirs" to untag; Make client opens New client prefilled with name and email.
+- Sort past jobs (N left): every untagged COMMISSIONS job with four thumbnails, a client name box (suggests names already used), Save (or Enter) and Private; shoots that look private (Contact Sheet's list) sit folded under "Looks private".
+- Storage: /03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/client-archive.json ({version, jobs: {path: {client, private, tagged}}, clients: {name: {contact, email, website, instagram, notes, updated}}}), written with Dropbox revision checks (one retry). Never in the repository: it holds other people's emails. Contact Sheet's job listing moved into commissionJobs() in src/sheet.js and is shared.
+134/134 tests; page script syntax-checked; grid, profile and sorting rendered locally with no script errors. Undo: revert this commit (the Dropbox file stays as data).
