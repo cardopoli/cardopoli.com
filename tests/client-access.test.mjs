@@ -214,16 +214,41 @@ test('form identity is scoped to the same authenticated folder, owner and client
  await mocked(f,async()=>{
   const out=await worker.fetch(get('/studio/test/profile?saved=1',sessionCookie),f.env);
   assert.equal(out.status,200);assert.match(out.headers.get('cache-control'),/no-store/);
-  const identity=await out.json();assert.deepEqual(identity,{clientName:'Test',projectTitle:''});
+  const identity=await out.json();assert.deepEqual(identity,{clientName:'Test',projectTitle:'',saved:null});
   const ownerCookie='cp_links='+await hash(owner);
   assert.deepEqual(await (await worker.fetch(get('/studio/test/profile?saved=1',ownerCookie),f.env)).json(),identity);
-  assert.deepEqual(await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json(),{clientName:'Test',projectTitle:'Sample'});
+  assert.deepEqual(await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json(),{clientName:'Test',projectTitle:'Sample',saved:null});
   assert.equal((await worker.fetch(get('/studio/test/profile?saved=1'),f.env)).status,403);
   assert.equal((await worker.fetch(get('/studio/other/profile?saved=1',sessionCookie),f.env)).status,403);
   const code=await passcode(f.env,'other'),proof=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('client-ok:'+code))).toString('hex');
   const legacy='cp_c_other='+proof;
   assert.equal((await worker.fetch(get('/studio/test/profile?saved=1',legacy),f.env)).status,403);
-  assert.deepEqual(await (await worker.fetch(get('/studio/other/profile?saved=1',legacy),f.env)).json(),{clientName:'Other',projectTitle:''});
+  assert.deepEqual(await (await worker.fetch(get('/studio/other/profile?saved=1',legacy),f.env)).json(),{clientName:'Other',projectTitle:'',saved:null});
+  assert.equal(f.files.length,0);
+ });
+});
+
+test('saved answers: newest of the right form, from the authorised folder only',async()=>{
+ const f=fixture();f.env.CLIENT_SIGNIN_MODE='pilot';
+ const at=(name,when,size=40)=>({'.tag':'file',name,size,server_modified:when});
+ const listings={'/04_clients/test':[{'.tag':'folder',name:'PRO-TEST-SAMPLE_DEC26_01',path_display:'/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01'},
+   at('profile-2026-12-01.md','2026-12-22T10:00:00Z'),at('profile.md','2026-12-20T10:00:00Z'),at('profile-big.md','2026-12-23T10:00:00Z',70000),at('notes.md','2026-12-23T11:00:00Z')],
+  '/04_clients/test/pro-test-sample_dec26_01':[at('brief.md','2026-12-10T10:00:00Z'),at('brief-20261220-1200.md','2026-12-20T12:00:00Z'),at('profile.md','2026-12-23T12:00:00Z')]};
+ const read=[],base=f.fetcher;
+ f.fetcher=async(url,init)=>{
+  const u=String(url),arg=init.headers?.['dropbox-api-arg']?JSON.parse(init.headers['dropbox-api-arg']):init.body&&typeof init.body==='string'?JSON.parse(init.body):{};
+  if(u.endsWith('/list_folder')&&listings[arg.path.toLowerCase()]){assert.equal(init.redirect,'manual');return Response.json({entries:listings[arg.path.toLowerCase()],has_more:false});}
+  if(u.endsWith('/files/download')&&/\.md$/.test(arg.path)){assert.equal(init.redirect,'manual');read.push(arg.path);return new Response('saved:'+arg.path.split('/').pop());}
+  return base(url,init);
+ };
+ await mocked(f,async()=>{
+  const p=await (await worker.fetch(get('/studio/test/profile?saved=1',sessionCookie),f.env)).json();
+  assert.equal(p.saved.name,'profile.md');assert.equal(p.saved.markdown,'saved:profile.md');
+  const b=await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json();
+  assert.equal(b.saved.name,'brief-20261220-1200.md');assert.equal(b.projectTitle,'Sample');
+  assert.equal((await worker.fetch(get('/studio/test/profile?saved=1'),f.env)).status,403);
+  assert.equal((await worker.fetch(get('/studio/other/profile?saved=1',sessionCookie),f.env)).status,403);
+  assert.deepEqual(read,['/04_CLIENTS/TEST/profile.md','/04_CLIENTS/TEST/PRO-TEST-SAMPLE_DEC26_01/brief-20261220-1200.md']);
   assert.equal(f.files.length,0);
  });
 });

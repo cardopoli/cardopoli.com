@@ -328,6 +328,75 @@
     });
   }
 
+  // ---- saved answers -> form (the reverse of toMarkdown) ---------------------------
+  // The private page can open filled in with the answers already in the client's folder. The .md is read back with
+  // this form's own questions: a "**Label**" line, then the answer, until the next label or heading.
+  function fromMarkdown(md) {
+    var a = {}, byLabel = {}, text = String(md || '').replace(/\r\n?/g, '\n');
+    allQuestions().forEach(function (q) { if (q.label && !byLabel[q.label]) byLabel[q.label] = q; });
+    if (text.indexOf('---\n') === 0) { var end = text.indexOf('\n---', 4); if (end > -1) text = text.slice(text.indexOf('\n', end + 1) + 1); }
+    var lines = text.split('\n'), q = null, buf = [];
+    function flush() {
+      if (!q) return;
+      while (buf.length && !buf[0].trim()) buf.shift();
+      while (buf.length && !buf[buf.length - 1].trim()) buf.pop();
+      var v = buf.join('\n');
+      if (v && v.trim() !== '_(no answer)_') a[q.id] = valueOf(q, v);
+      q = null; buf = [];
+    }
+    lines.forEach(function (line) {
+      var m = line.match(/^\*\*(.+)\*\*\s*$/);
+      if (m && byLabel[m[1]]) { flush(); q = byLabel[m[1]]; return; }
+      if (/^#{1,2} /.test(line)) { flush(); return; }
+      if (q) buf.push(line);
+    });
+    flush();
+    return a;
+  }
+  function valueOf(q, v) {
+    var items = function () { return v.split('\n').map(function (l) { return l.replace(/^- /, '').trim(); }).filter(Boolean); };
+    if (q.type === 'many') return v.split(/,\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (q.type === 'colours') return v.split(/,\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return /^#[0-9a-f]{3,8}$/i.test(x); });
+    if (q.type === 'rate') {
+      var r = {};
+      items().forEach(function (l) { var i = l.lastIndexOf(': '); if (i > 0) r[l.slice(0, i)] = l.slice(i + 2); });
+      return r;
+    }
+    if (q.type === 'links') return items().map(function (l) { var i = l.indexOf(' - '); return i > -1 ? { url: l.slice(0, i), why: l.slice(i + 3) } : { url: l, why: '' }; });
+    return v;
+  }
+  function hasAnswers(a) {
+    return Object.keys(a || {}).some(function (k) {
+      var v = a[k];
+      return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : !!String(v || '').trim();
+    });
+  }
+  function savedNote(text) {
+    var note = el('p', { class: 'saved-note', role: 'status', text: text });
+    form.parentNode.insertBefore(note, form);
+  }
+  function longDate(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  // A draft typed in this browser and not yet sent wins over the saved file, so nobody loses what they were writing.
+  function fillOnLoad() {
+    var draft = store(true), saved = context && context.saved;
+    var when = saved ? longDate(saved.modified) : '';
+    if (hasAnswers(draft)) {
+      restore(draft);
+      if (saved) savedNote('Showing the changes you have not sent yet from this browser.' + (when ? ' Your last sent answers are from ' + when + '.' : ''));
+      return;
+    }
+    if (saved && saved.markdown) {
+      var a = fromMarkdown(saved.markdown);
+      if (hasAnswers(a)) {
+        restore(a);
+        savedNote('Your answers' + (when ? ' from ' + when : '') + ' are filled in. Change anything you like, then press Send to save a new version. The earlier one is kept.');
+      }
+    }
+  }
+
   var timer;
   function save() { clearTimeout(timer); timer = setTimeout(function () { store(false, read()); }, 300); }
 
@@ -514,7 +583,7 @@
       config = loaded[0]; context = loaded[1];
       build();
       document.getElementById('form-status').hidden = true;
-      restore(store(true));
+      fillOnLoad();
       preselect();
       showSections();
       form.addEventListener('input', save);

@@ -106,7 +106,7 @@ export async function writeText(env, path, text, overwrite) {
 }
 export async function readText(env, path) {
   const t = await accessToken(env);
-  const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: {
+  const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', redirect: 'manual', headers: {
     authorization: 'Bearer ' + t, 'dropbox-api-arg': enc(JSON.stringify({ path })) } });
   return r.ok ? r.text() : null;
 }
