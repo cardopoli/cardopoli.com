@@ -663,3 +663,7 @@ Not covered: a real phone (Chrome window could not go below 614 px; CI browser c
 ## 23 December 2026 - Clients page: questionnaire link always visible
 
 Enrico could not find the link to the profile questionnaire once a profile was submitted: the button switched to View profile and the link sat inside the folded Share section or inside View. Now each document box (Client details, and each project Brief) always shows Open questionnaire / Open brief (opens in a new tab), next to View when there is a submission. Owner Clients page only (src/links.js); nothing changes for clients. 112/112 tests pass. Undo: revert this commit.
+
+## 23 December 2026 - Clients document preview contrast
+
+Enrico approved the isolated preview correction. Read-only owner browser check: View profile for Rosamond returned the complete 2,506-character Markdown document, not an empty response. Clean mode computed #111 text on #666 background because the new Studio surface assigns --soft to the quiet text colour. Use the paired owner panel, ink and line tokens for the document preview (Clean white/dark, Terminal dark/orange). The document endpoint, storage, history and access checks remain unchanged. Added a desktop/mobile Clean and Terminal browser fixture that consumes the actual preview CSS and checks both computed colours and sample text. Source syntax verified locally; CI and live owner verification after deployment outstanding. No client file modified. Undo by reverting this commit.

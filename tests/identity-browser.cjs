@@ -67,6 +67,12 @@ async function exercise(browser,base,fixture,routes,tools){
             assert.match(state.font,theme==='clean'?/Helvetica Neue/:/VT323/);
             if(theme==='terminal')assert.ok(state.fontLoaded);
           }
+          if(route==='/studio/links'){
+            const preview=await p.locator('.doc-text').evaluate(el=>{const css=getComputedStyle(el);return {ink:css.color,paper:css.backgroundColor,text:el.textContent};});
+            assert.equal(preview.text,'Example saved answers');
+            assert.equal(preview.ink,theme==='clean'?'rgb(17, 17, 17)':'rgb(255, 107, 26)');
+            assert.equal(preview.paper,theme==='clean'?'rgb(255, 255, 255)':'rgb(9, 9, 9)');
+          }
           if(route==='/admin/workspace/'){
             const href=await p.locator('a[data-studio-app]').first().getAttribute('href');
             assert.ok(href.endsWith('#studio-theme='+theme));
@@ -112,7 +118,8 @@ async function exercise(browser,base,fixture,routes,tools){
  add('/studio/sheet',await (await sheet(req,env,url)).text(),'posts');
  add('/studio/tasks',renderTasker({tasks:{},batches:{}},'cardopoli.com',new URLSearchParams()),'tasker');
  const example=(title,content)=>'<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/css/backend.css"></head><body><main><div class="top"><h1>'+title+'</h1></div>'+content+'</main></body></html>';
- add('/studio/links',example('Clients','<div class="list"><a class="row" href="#example">Example client</a></div>'),'clients');
+ const docStyle=read('src/links.js').match(/\.doc-text\{[^}]+\}/)[0];
+ add('/studio/links',example('Clients','<style>'+docStyle+'</style><div class="list"><a class="row" href="#example">Example client</a></div><pre class="doc-text">Example saved answers</pre>'),'clients');
  add('/manage/',example('Overview','<div class="tools"><a class="tool" href="/admin/editor/">Editor</a></div>'),'overview');
  add('/manage/terms/',example('Terms','<p>Publishing glossary</p>'),'terms');
  const browser=await chromium.launch({channel:'chrome'});
