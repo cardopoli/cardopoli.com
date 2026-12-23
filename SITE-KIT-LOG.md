@@ -726,3 +726,7 @@ Enrico: the whole journey from contact to finished files must be clear for him a
 - Sign-in changes (POST do=access): add or remove one address; removing sets revokedAt (never deleted); before every change the previous access.json is copied to the client's _access-history/ folder.
 - Help and How it works rewritten to the same steps and words.
 134/134 tests; page script syntax-checked; rendered locally (three project states, sign-in panel, list) at 1000 and 390 px with no script errors. Undo: revert this commit.
+
+## 23 December 2026 - client pages: the same steps as Enrico's
+
+Her page: About you is a filled button "Fill in About you" until profile.md exists, then "About you ✓"; each project shows its step in the same words as the owner page (Brief to fill in / In progress / Finished files ready; her turn in bold). Project page: a steps row Brief › In progress › Finished files with ticks, and "Fill in the brief" as the filled button until a brief exists, then "Brief ✓" (opens it with the answers filled in). Owner strip unchanged. 134/134 tests. Undo: revert this commit.
