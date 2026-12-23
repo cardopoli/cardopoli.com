@@ -47,12 +47,19 @@ export async function links(request, env, url) {
     if (!entries) return json({ error: 'Could not read client folder' }, 502);
     const list = projects(entries, set.kinds).reverse();
     const profile = documents(entries, 'profile');
-    const rows = await Promise.all(list.map(async p => ({
-      folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
-      briefs: documents(await listAll(env, p.path), 'brief')
-    })));
+    const rows = await Promise.all(list.map(async p => {
+      const delivered = await listAll(env, p.path + '/deliverables');
+      return { folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
+        briefs: documents(await listAll(env, p.path), 'brief'), delivered: delivered ? delivered.length : null };
+    }));
     const signinMode=clientSigninMode(env,clientSlug(c.name));
-    return json({ code, codeSet, signinMode, passcode: signinMode==='passcode'?await passcode(env,clientSlug(c.name)):'', dropbox: dbxLink(c.path_display), profile, projects: rows });
+    // Addresses that can sign in (owner page only). Missing or unreadable access.json means none.
+    let emails = [];
+    if (entries.some(e => e['.tag'] === 'file' && e.name === 'access.json')) {
+      try { const doc = JSON.parse(await readText(env, c.path_display + '/access.json') || 'null');
+        emails = (doc && Array.isArray(doc.assignedEmails) ? doc.assignedEmails : []).filter(e => e && e.revokedAt === null).map(e => String(e.email)); } catch (e) { emails = []; }
+    }
+    return json({ code, codeSet, signinMode, emails, passcode: signinMode==='passcode'?await passcode(env,clientSlug(c.name)):'', dropbox: dbxLink(c.path_display), profile, projects: rows });
   }
 
   // Owner-only preview: resolve the document from actual Dropbox entries.
@@ -150,14 +157,14 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>New client</h3><ol>
 <li>An enquiry arrives under <b>Enquiries</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox).</li>
 <li>Press <b>Make client</b> next to it, or <b>+ New client</b>. Give the full name and a short code (3-4 letters; it goes on project numbers and invoices).</li>
-<li>On the client page, expand <b>Share profile questionnaire</b> and copy the prepared message. Their answers arrive in their folder as profile.md and can be read using View profile.</li></ol>
+<li>On the client page: <b>Share</b> › <b>Questionnaire form</b> › Copy link. Their answers arrive in their folder as profile.md; <b>View answers</b> lays them out.</li></ol>
 <h3>New project</h3><ol>
 <li>Client page › <b>+ New project</b>: kind of work, a name if you like, the month › <b>Create project</b>.</li>
 <li>The folder appears in Dropbox with deliverables and working inside. Its name is the project number: <b>Copy project number</b> for the invoice.</li>
-<li>Want a brief? Expand <b>Share project with client</b> and copy the brief questionnaire message. The answers arrive in the project folder as brief.md.</li></ol>
+<li>Want a brief? <b>Share</b> › that project’s <b>brief form</b> › Copy link. The answers arrive in the project folder as brief.md.</li></ol>
 <h3>Delivering</h3><ol>
-<li><b>Open project folder</b> › put finished files in the project's <b>deliverables</b> folder. Each subfolder (Photos, Video, Selects…) becomes a section; loose files show first as Files.</li>
-<li>Use <b>Preview deliverables</b> to check, then expand <b>Share project with client</b> to copy the deliverables message. Adding or removing files later updates the page by itself.</li></ol>
+<li><b>Finished files in Dropbox</b> › put the files there. Each subfolder (Photos, Video, Selects…) becomes a section; loose files show first as Files.</li>
+<li>Check with <b>Client view</b>, then <b>Share</b> › that project’s <b>finished files</b> link. Adding or removing files later updates the page by itself.</li></ol>
 <h3>Good to know</h3><ul>
 <li>Two bookmarks: this page, and <b>Admin</b> (/admin/), where Settings › Client links holds the message wording and kinds of work.</li>
 <li>Clients only see their own pages. The black bar at the top is only shown to you.</li>
@@ -212,6 +219,11 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--owner-panel,#fff);color:var(--owner-ink,#111);border:1px solid var(--owner-line,#e6e6e6);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.doc-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}.doc-views{display:inline-flex;gap:0}.doc-views .btn{border-radius:0}.doc-views .btn:first-child{border-radius:8px 0 0 8px}.doc-views .btn:last-child{border-radius:0 8px 8px 0;margin-left:-1px}.doc-views .btn.on{background:var(--owner-ink,#111);color:var(--owner-panel,#fff);border-color:var(--owner-ink,#111)}.doc-board{color:var(--owner-ink,#111)}.cb-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:12px}.cb-head,.cb-card.wide{grid-column:1/-1}.cb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:2px 0 4px}.cb-head b{font:500 22px/1.2 var(--cp-font)}.cb-head span,.cb-head small{color:var(--dim);font-size:13px}.cb-card{background:var(--owner-panel,#fff);border:1px solid var(--owner-line,#e6e6e6);border-radius:8px;padding:14px 16px;min-width:0}.cb-card h4{font:500 12px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}.cb-q{margin:0 0 14px}.cb-q:last-child{margin:0}.cb-label{display:block;font-size:12px;color:var(--dim);margin:0 0 4px}.cb-long,.cb-short{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.cb-long{max-width:72ch}.cb-link{color:inherit;overflow-wrap:anywhere}.cb-chips{display:flex;flex-wrap:wrap;gap:6px}.cb-chip{border:1px solid var(--owner-line,#ddd);border-radius:999px;padding:5px 11px;font-size:13px}.cb-swatches{display:flex;flex-wrap:wrap;gap:10px}.cb-swatch{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--dim)}.cb-colour{display:block;width:64px;height:64px;border-radius:6px;border:1px solid var(--owner-line,#ddd)}.cb-swatches.avoid .cb-colour{width:36px;height:36px;opacity:.85;background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--owner-panel,#fff) 50%,transparent calc(50% + 1px))!important}.cb-rate{display:grid;gap:12px}.cb-rate h5{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}.cb-rate-group.no{opacity:.55}.cb-specimen{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:6px 0;border-top:1px solid var(--owner-line,#eee)}.cb-sample{font-size:24px;line-height:1.2}.cb-rate-group.no .cb-sample{text-decoration:line-through;text-decoration-thickness:1px}.cb-specimen small{color:var(--dim);font-size:12px}.cb-specimen img{width:120px;height:90px;object-fit:cover;border-radius:4px}.cb-links{display:grid;gap:8px}.cb-ref{border:1px solid var(--owner-line,#eee);border-radius:6px;padding:10px 12px}.cb-ref small{display:block;color:var(--dim);margin-top:4px;font-size:12px}.cb-empty{color:var(--dim)}@media (max-width:700px){.cb-board{grid-template-columns:1fr}}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
 
 /* Client management: information, actions, then communication. */
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px;margin:0 0 14px}.crumb [aria-current],.crumb>span[aria-hidden]{color:var(--dim)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;position:sticky;top:0;z-index:2;background:var(--owner-bg,#fff);padding:8px 0;border-bottom:1px solid var(--line)}.jump a{font-size:13px;padding:6px 10px;min-height:20px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}.jump a:hover{border-color:var(--ink)}
+.status{padding:6px 18px}.st-row{display:grid;grid-template-columns:14px minmax(110px,180px) 1fr;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.st-row:first-child{border-top:0}.st-row:hover b{text-decoration:underline}.st-row span:last-child{color:var(--dim);font-size:14px}.st-dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}.st-row.todo .st-dot{background:#c77c02}.st-row.todo span:last-child{color:var(--ink)}
+.share-how{margin:0 0 8px}.project-card.flash{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:640px){.st-row{grid-template-columns:14px 1fr}.st-row span:last-child{grid-column:2}}
 .client-section{padding:16px 18px}
 .client-section>.doc-panel:first-child,.client-section>.manage-row:first-child{border-top:0;padding-top:0}
 .client-section .doc-top{align-items:flex-start}.doc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -241,27 +253,28 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const fill=(t,o)=>t.replace(/\\{(\\w+)\\}/g,(m,k)=>o[k]??m);
 const nice=n=>n.toLowerCase().replace(/(^|[\\s-])\\S/g,c=>c.toUpperCase());
 const first=n=>nice(n.split(' ')[0]);
+const day=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const post=(d,b)=>fetch('/studio/links?do='+d,{method:'POST',redirect:'manual',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=t;b.classList.remove('done')},1500)})}
   if(e.target.closest('[data-help]'))$('#help').showModal();if(e.target.closest('[data-close]'))$('#help').close()});
 // one shareable page: name, address, View / Copy link / Copy message
 function documentPanel(label,docs,c,project,formPath){
-  const status=docs===null?'Could not check Dropbox - try reloading':docs.length?'Submitted':'Not completed';
+  const status=docs===null?'Could not check Dropbox - try reloading':docs.length?'Answered '+day(docs[0].modified):'Not answered yet';
   const type=project?'brief':'profile';
-  const description=project?'Requirements and creative direction for this project.':'Contact details, preferences and creative requirements.';
+  const description=project?'What this job needs. They fill it in.':'Who they are and what they like. Filled in once.';
   const options=(docs||[]).map(d=>'<option value="'+h(d.name)+'">'+h(d.name+(d.modified?' · '+d.modified.slice(0,10):''))+'</option>').join('');
   return '<section class="doc-panel"><div class="doc-top"><div><b>'+h(label)+'</b><small>'+h(description)+'</small><small class="doc-status">'+h(status)+'</small></div>'
-    +'<div class="doc-acts">'+(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View '+h(type)+'</button>':'')
-    +'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">'+(project?'Open brief':'Open questionnaire')+' ↗</a></div></div>'
-    +(options?'<div class="doc-content" hidden><div class="doc-bar"><label>Submission <select class="f doc-select">'+options+'</select></label><span class="doc-views" role="group" aria-label="Show as"><button class="btn small on" data-doc-view="board" aria-pressed="true">Board</button><button class="btn small" data-doc-view="text" aria-pressed="false">Text</button></span></div><div class="doc-board" data-form="'+(project?'brief':'profile')+'"></div><pre class="doc-text" hidden data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Submit a new '+h(type)+'</a></div>':'')+'</section>';
+    +'<div class="doc-acts">'+(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View answers</button>':'')
+    +'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">'+(project?'Brief form':'Questionnaire form')+' ↗</a></div></div>'
+    +(options?'<div class="doc-content" hidden><div class="doc-bar"><label>Submission <select class="f doc-select">'+options+'</select></label><span class="doc-views" role="group" aria-label="Show as"><button class="btn small on" data-doc-view="board" aria-pressed="true">Board</button><button class="btn small" data-doc-view="text" aria-pressed="false">Text</button></span></div><div class="doc-board" data-form="'+(project?'brief':'profile')+'"></div><pre class="doc-text" hidden data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre></div>':'')+'</section>';
 }
 async function loadDocument(panel){
   const out=$('.doc-text',panel), select=$('.doc-select',panel);out.textContent='Loading…';
   try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const board=$('.doc-board',panel);board.textContent='Loading…';const r=await fetch('/studio/links?'+q,{redirect:'manual'});const data=await r.json();out.textContent=data.error||data.text||'Empty document.';
     if(data.text&&window.ClientBoard)ClientBoard.render(board,data.text,board.dataset.form);else board.textContent=data.error||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';$('.doc-board',panel).textContent=out.textContent;}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View '+($('.doc-text',panel).dataset.project?'brief':'profile'):'Close answers';if(!content.hidden)loadDocument(panel)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?'View answers':'Hide answers';if(!content.hidden)loadDocument(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
 // Board (read-only visual) or the plain text of the same file.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-view]');if(!b)return;const panel=b.closest('.doc-panel'),text=b.dataset.docView==='text';
@@ -273,8 +286,8 @@ function shareItem(label,hint,path,kind,c,project){
   const subject=label.toLowerCase(),legacy=c.r&&c.r.signinMode==='passcode';
   return '<div class="share-item"><b>'+h(label)+'</b><p class="note">'+h(hint)+'</p>'
    +'<div class="share-url">'+h(link)+'</div><div class="pacts">'
-   +'<button class="btn small" data-copy="'+h(link)+'">Copy '+h(subject)+' link</button>'
-   +(legacy?'<button class="btn small" data-copy="'+h(message)+'">Copy '+h(subject)+' message'+(pc?' + passcode':'')+'</button>':'')+'</div></div>';
+   +'<button class="btn small" data-copy="'+h(link)+'">Copy link</button>'
+   +(legacy?'<button class="btn small" data-copy="'+h(message)+'">Copy message'+(pc?' + passcode':'')+'</button>':'')+'</div></div>';
 }
 function shareSection(label,content){
   return '<details class="share-doc share-section"><summary>'+h(label)+'</summary><div class="share-inner">'+content+'</div></details>';
@@ -287,24 +300,24 @@ function actionRow(label,hint,path,action){
 const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">1</span><span>Someone gets in touch: they appear under <b>Enquiries</b> below.</span></li>'
  +'<li><span class="n">2</span><span>Press <b>Make client</b>: their folder is made.</span></li>'
- +'<li><span class="n">3</span><span>Use <b>Share profile questionnaire</b> to copy its link. They fill it in once: who they are, their taste.</span></li></ol>'
- +'<p class="keep">Their own page, to keep: <b>Client portal</b>, an address with their name (e.g. /studio/rosamond-martin). It lists all their jobs with you. Access uses the sign-in method shown on the client page.</p></div>'
+ +'<li><span class="n">3</span><span>On their page: <b>Share</b> › <b>Questionnaire form</b> › Copy link. They fill it in once: who they are, what they like.</span></li></ol>'
+ +'<p class="keep">Their own page, to keep: <b>Their page</b> (e.g. /studio/rosamond-martin) lists all their jobs with you. <b>Client view</b> shows you what they see. They sign in with their email address.</p></div>'
  +'<div><h2>Every new job</h2><ol start="4">'
  +'<li><span class="n">4</span><span>Open the client › <b>+ New project</b>: the folder and the project number (for the invoice) are made.</span></li>'
- +'<li><span class="n">5</span><span>Complete the brief or share its questionnaire under <b>Share project with client</b>.</span></li>'
- +'<li><span class="n">6</span><span>Put the finished files in that project\\'s <b>deliverables</b> folder in Dropbox (Open project folder).</span></li>'
- +'<li><span class="n">7</span><span>Preview deliverables and share their link or prepared message. Done. Next job: back to 4.</span></li></ol>'
- +'<p class="keep">Profile = who they are · Brief = what this job is · Deliverables = here are your files.</p></div></div>';
+ +'<li><span class="n">5</span><span><b>Share</b> › that project’s <b>brief form</b> › Copy link.</span></li>'
+ +'<li><span class="n">6</span><span>Put the finished files in <b>Finished files in Dropbox</b>.</span></li>'
+ +'<li><span class="n">7</span><span>Check them with <b>Client view</b>, then <b>Share</b> › that project’s <b>finished files</b> link. Done. Next job: back to 4.</span></li></ol>'
+ +'<p class="keep">Questionnaire = who they are · Brief = what this job is · Finished files = here are your files.</p></div></div>';
 
 // ---------- Clients
 function home(){document.title='Clients · cardopoli';
   const rows=L.clients.map(c=>c.ok?'<a class="row" href="#'+h(c.slug)+'"><span class="who"><b>'+h(nice(c.name))+'</b></span><span class="go">›</span></a>'
     :'<div class="row"><span class="who"><b>'+h(c.name)+'</b><small>Rename this folder in Dropbox: letters, numbers, spaces and hyphens only</small></span></div>').join('');
   const leads=L.leads.map((l,i)=>'<div class="row"><span class="who"><b>'+h(l.who)+'</b><small>'+h([l.biz,l.form&&('form: '+l.form),l.day].filter(Boolean).join(' · '))+'</small></span><button class="btn small" data-lead="'+i+'"><span class="n">2</span>Make client</button></div>').join('');
-  app.innerHTML='<div class="top"><div><h1>Clients</h1><p class="sub">'+L.clients.length+' client'+(L.clients.length===1?'':'s')+'</p></div><div class="acts"><button class="btn" data-help>Help</button><a class="btn" href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a><button class="btn primary" id="nc">+ New client</button></div></div>'
-   + '<details class="share-doc"><summary>How it works</summary>'+HOW+'</details><div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
+  app.innerHTML='<div class="top"><div><h1>Clients</h1><p class="sub">'+L.clients.length+' client'+(L.clients.length===1?'':'s')+'</p></div><div class="acts"><a class="btn" href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Clients in Dropbox ↗</a><button class="btn primary" id="nc">+ New client</button></div></div>'
+   + '<details class="share-doc"><summary>How it works</summary>'+HOW+'<p class="note"><button class="btn small" data-help>More help</button></p></details><div id="ncp"></div><input class="f search" type="search" placeholder="Search clients">'
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
-   +'<h2 class="sec">Enquiries <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Open in Dropbox ↗</a></h2>'
+   +'<h2 class="sec">Enquiries <a class="btn small" href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Enquiries in Dropbox ↗</a></h2>'
    +(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new leads.</p>');
   $('.search').oninput=e=>{const q=e.target.value.toLowerCase().trim();$$('#cl .row').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))};
   $('#nc').onclick=()=>newClient();$$('[data-lead]').forEach(b=>b.onclick=()=>newClient(L.leads[b.dataset.lead]))}
@@ -321,42 +334,61 @@ function newClient(lead){const p=$('#ncp');const name=lead?nice(lead.who):'';
     if(r.error){m.className='note bad';m.textContent=r.error;return}location.href='/studio/links#'+r.slug;location.reload()};
   p.scrollIntoView({block:'start',behavior:'smooth'})}
 
-// ---------- One client
+// ---------- One client: At a glance, Questionnaire, Projects, Share, Dropbox.
+// Link words say where you land: Client view = their page as they see it; ... form = what they fill in;
+// ... in Dropbox = the folder; View answers = their answers, read only.
 async function client(s){
   const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
-  app.innerHTML='<p class="crumb"><a href="#">‹ All clients</a></p><div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading client…</p></div></div>';
+  const crumb='<nav class="crumb" aria-label="Breadcrumb"><a href="#">‹ Clients</a><span aria-hidden="true">›</span><span aria-current="page">'+h(nice(c.name))+'</span></nav>';
+  app.innerHTML=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading…</p></div></div>';
   let r;
-  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load client. Reload to try again.';return;}
+  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load this client. Reload to try again.';return;}
   if(location.hash.slice(1)!==s)return;
   if(r.error){$('.sub').textContent=r.error;return}c.r=r;
-  const base='/studio/'+s;
-  let o='<p class="crumb"><a href="#">‹ All clients</a></p>'
-   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Client code: '+h(r.code):'No client code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
-   +'<div class="acts">'+(r.codeSet?'<button class="btn primary" id="np">+ New project</button>':'')+'</div></div><div id="npp"></div>';
-  if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(first(c.name))+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
-  o+='<h2 class="sec">Client profile</h2><div class="card client-section">'
-   +documentPanel('Client details',r.profile,c,'',base+'/profile')
-   +shareSection('Share profile questionnaire',shareItem('Profile questionnaire','Ask the client to complete their details. Normally done once per client.',base+'/profile','profile',c))+'</div>';
-  o+='<div class="project-section-head"><h2 class="sec">Projects</h2><a class="btn" href="'+h(base)+'" target="_blank" rel="noopener">Open all projects ↗</a></div>';
+  const base='/studio/'+s,who=first(c.name),email=r.signinMode!=='passcode',emails=r.emails||[];
+  const ext=(href,label)=>'<a class="btn small" href="'+h(href)+'" target="_blank" rel="noopener">'+h(label)+' ↗</a>';
+  const stat=(label,text,state,jump)=>'<a class="st-row '+state+'" href="'+jump+'"><span class="st-dot" aria-hidden="true"></span><b>'+h(label)+'</b><span>'+h(text)+'</span></a>';
+  const briefState=p=>p.briefs===null?'brief: could not check':p.briefs.length?'brief answered':'no brief yet';
+  const fileState=p=>p.delivered===null?'files: could not check':p.delivered?p.delivered+' finished file'+(p.delivered===1?'':'s'):'no finished files yet';
+  let o=crumb
+   +'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code '+h(r.code):'No code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
+   +'<div class="acts">'+ext(base,'Client view')+(r.codeSet?'<button class="btn primary" id="np">+ New project</button>':'')+'</div></div><div id="npp"></div>'
+   +'<nav class="jump" aria-label="On this page"><a href="#c-glance">At a glance</a><a href="#c-profile">Questionnaire</a><a href="#c-projects">Projects</a><a href="#c-share">Share</a><a href="#c-dropbox">Dropbox</a></nav>';
+  if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(who)+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
+  // At a glance: where things stand; each line takes you to its section
+  o+='<h2 class="sec" id="c-glance">At a glance</h2><div class="card status">'
+   +stat('Sign-in',email?(emails.length?'By email: '+emails.join(', '):'No email address yet, so '+who+' can’t sign in'):'Passcode',email&&!emails.length?'todo':'ok','#c-share')
+   +stat('Questionnaire',r.profile===null?'Could not check Dropbox':r.profile.length?'Answered '+day(r.profile[0].modified):'Not answered yet',r.profile&&r.profile.length?'ok':'todo','#c-profile')
+   +r.projects.map(p=>stat(p.title,briefState(p)+' · '+fileState(p),p.briefs&&p.briefs.length&&p.delivered?'ok':'todo','#p-'+p.slug)).join('')
+   +'</div>';
+  // Questionnaire
+  o+='<h2 class="sec" id="c-profile">Questionnaire</h2><div class="card client-section">'+documentPanel('About '+who,r.profile,c,'',base+'/profile')+'</div>';
+  // Projects
+  o+='<h2 class="sec" id="c-projects">Projects</h2>';
   o+=r.projects.length?r.projects.map(p=>{
     const path=base+'/'+p.slug;
-    return '<article class="card client-section project-card"><div class="project-card-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+'</p></div><a class="btn primary" href="'+h(path)+'" target="_blank" rel="noopener">Open project ↗</a></div>'
-     +'<div class="project-ref"><span class="note">Project number</span><span class="project-number">'+h(p.folder)+'</span><button class="btn small" data-copy="'+h(p.folder)+'">Copy project number</button></div>'
+    return '<article class="card client-section project-card" id="p-'+h(p.slug)+'"><div class="project-card-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+'</p></div>'+ext(path,'Client view')+'</div>'
+     +'<div class="project-ref"><span class="note">Project number</span><span class="project-number">'+h(p.folder)+'</span><button class="btn small" data-copy="'+h(p.folder)+'">Copy</button></div>'
      +documentPanel('Brief',p.briefs,c,p.slug,path+'/brief')
-     +actionRow('Project files','Working files and deliverables.',p.dropbox,'Open project folder')
-     +actionRow('Deliverables','Finished files in Dropbox.',p.dropbox+'/deliverables','Open deliverables folder')
-     +shareSection('Share project with client',shareItem('Brief questionnaire','Ask the client to complete the requirements for '+p.title+'.',path+'/brief','brief',c,p.title)+shareItem('Deliverables','Send the client access to the finished files for '+p.title+'.',path,'deliverables',c,p.title))+'</article>';
+     +'<div class="line manage-row"><div class="what"><b>Finished files</b><small>'+h(fileState(p))+'. Whatever you put in the deliverables folder shows on the client view.</small></div><div class="doc-acts">'+ext(p.dropbox+'/deliverables','Finished files in Dropbox')+ext(p.dropbox,'Project in Dropbox')+'</div></div>'
+     +'</article>';
   }).join(''):'<p class="empty">No projects yet.'+(r.codeSet?' Use + New project above.':' Give this client a code first.')+'</p>';
-  o+='<h2 class="sec">Client access &amp; communication</h2><div class="card client-section">'
-   +actionRow('Client portal','The private page listing all this client’s projects.',base,'Open all projects')
-   +shareSection('Share client access',(r.passcode?'<div class="passcode-row"><div><b>Client passcode</b><p class="note">The same passcode opens this client’s portal, questionnaires and deliverables.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy client passcode</button></div>':'')+shareItem('Client portal','Send the private project directory using its access method.',base,'projects',c))
-   +(r.signinMode==='passcode'?'':'<p class="note">Share the portal link with an assigned email address. The client requests a sign-in code on that page.</p>')
-   +'<div class="line manage-row"><div class="what"><b>Email client</b><small>Prepare an editable email with portal access, questionnaires and project delivery links.</small></div><button class="btn small" id="em">Prepare email</button></div><div id="emp"></div></div>'
-   +'<div class="client-footer"><a href="'+h(r.dropbox)+'" target="_blank" rel="noopener">Open client folder in Dropbox ↗</a><button class="btn small" data-help>Client management help</button></div>';
+  // Share: every link they get, in one place
+  o+='<h2 class="sec" id="c-share">Share with '+h(who)+'</h2><div class="card client-section">'
+   +(email?'<p class="note share-how">'+(emails.length?'They sign in with '+h(emails.join(', '))+': open any link, type that address, and a code arrives by email.':'Nobody can sign in yet: their email address needs adding to access.json in their Dropbox folder.')+'</p>'
+     :(r.passcode?'<div class="passcode-row"><div><b>Passcode</b><p class="note">Opens all of '+h(who)+'’s pages.</p><span class="badge">'+h(r.passcode)+'</span></div><button class="btn small" data-copy="'+h(r.passcode)+'">Copy passcode</button></div>':''))
+   +shareItem('Their page','All their projects and files. The one link worth bookmarking.',base,'projects',c)
+   +shareItem('Questionnaire form','Who they are and what they like. Once per client.',base+'/profile','profile',c)
+   +r.projects.map(p=>shareItem(p.title+': brief form','What this job needs.',base+'/'+p.slug+'/brief','brief',c,p.title)+shareItem(p.title+': finished files','The files for this job, ready to download.',base+'/'+p.slug,'deliverables',c,p.title)).join('')
+   +'<div class="line manage-row"><div class="what"><b>Email '+h(who)+'</b><small>One email with their page and every link above, for you to edit.</small></div><button class="btn small" id="em">Write email</button></div><div id="emp"></div></div>';
+  // Dropbox and help
+  o+='<div class="client-footer" id="c-dropbox">'+ext(r.dropbox,'Client folder in Dropbox')+'<button class="btn small" data-help>Help</button></div>';
   app.innerHTML=o;
   if($('#em'))$('#em').onclick=()=>emailPanel(c);
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);
+  // in-page jumps must not change the address (the address picks the client)
+  $$('.jump a,.st-row',app).forEach(a=>a.onclick=e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({block:'start',behavior:'smooth'});if(t.matches('.project-card')){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1200)}});
 }
 // ---------- one email with everything: their page, passcode, what to do, every job with its links (wording in Sveltia > Settings > Client links)
 function emailPanel(c){const p=$('#emp'),r=c.r,base=L.origin+'/studio/'+c.slug,key='cp-mail-'+c.slug;

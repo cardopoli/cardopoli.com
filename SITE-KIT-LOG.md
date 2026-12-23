@@ -695,3 +695,15 @@ Enrico asked to visualise, not edit, a client's replies, and for the client page
 ## 23 December 2026 - breadcrumb on private forms
 
 Enrico found the questionnaire a dead end (only the Studio bar led back). Private questionnaire and brief pages now open with a location breadcrumb (NN/g pattern: each level a link, the current page last and not a link). Owner: ‹ Clients › <client> › [project ›] Questionnaire/Brief, back to the Clients page and that client's card. Client: ‹ Your projects › [project ›] Questionnaire/Brief, back to their own page and project. The same-path ?saved=1 response adds viewer (owner/client), client and project slugs; authorisation unchanged. Assets 20261223-crumbs. 134/134 tests; checked at 390 px. Undo: revert this commit.
+
+## 23 December 2026 - Clients page: clear navigation and labels
+
+Enrico: the client page was a mess to navigate, labels unclear, and the wording should be plain British English, no American corporate jargon. Read-only review first, then checked against how HoneyBook and Dubsado lay out a client project (overview first, one place per kind of thing, a preview of the client's view) and NN/g breadcrumb guidance. Changes, owner page only:
+- Breadcrumb ‹ Clients › <client>, matching the forms.
+- One rule for link words, so every link says where you land: Client view ↗ (their page as they see it), Questionnaire form / Brief form ↗ (what they fill in), ... in Dropbox ↗ (the folder), View answers (read-only board).
+- Sticky jump bar: At a glance · Questionnaire · Projects · Share · Dropbox. In-page jumps keep the address (the address picks the client).
+- At a glance: sign-in (assigned email addresses read from access.json, or a warning if none), questionnaire answered or not with date, and each project's brief and finished files. Each line jumps to its section.
+- Each project card: Client view, project number with Copy, Brief (View answers / Brief form), Finished files (count; Finished files in Dropbox, Project in Dropbox). The orange Open project button went: it only previewed.
+- All sharing in one Share section: Their page, Questionnaire form, each project's brief form and finished files, Write email. Passcode and message buttons only for passcode clients.
+- List page: one help entry (How it works › More help); Dropbox buttons named Clients in Dropbox / Enquiries in Dropbox. How it works and Help text updated to the new names.
+Wording: Deliverables shown as Finished files (the Dropbox folder keeps its name), Submitted / Not completed became Answered <date> / Not answered yet, Client portal became Their page. 134/134 tests; page script syntax-checked; rendered locally at 1100 and 390 px with no script errors. Undo: revert this commit.
