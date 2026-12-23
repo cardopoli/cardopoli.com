@@ -734,7 +734,3 @@ Her page: About you is a filled button "Fill in About you" until profile.md exis
 ## 23 December 2026 - live checks of the simplified client flow
 
 Live (owner browser): TEST sign-in add, duplicate refused, bad address refused, remove; two dated copies written to TEST/_access-history/; TEST still signs in with cardopoli@gmail.com only (signed-out request gets the sign-in page, 401). Rosamond: Clients page shows Sign-in, About Rosamond ✓ Answered 23 Dec 2026, New classes at Brief with Next: Copy brief link; her page shows "About you ✓" and "New classes - Brief to fill in"; her project page shows the steps and "Fill in the brief". Fix: the About and project cards lost their outline (older answer-panel style); restored with .card.doc-panel.
-
-## 23 December 2026 - client page: top button names what it opens
-
-Enrico could not find an all-projects link: the top button read "Client view", the same as each project's button. Renamed "All projects (client view) ↗"; each project card keeps "Client view ↗". Label only. Undo: revert this commit.
