@@ -748,3 +748,7 @@ Enrico wanted a visual client database with emails and links, built from jobs al
 - Sort past jobs (N left): every untagged COMMISSIONS job with four thumbnails, a client name box (suggests names already used), Save (or Enter) and Private; shoots that look private (Contact Sheet's list) sit folded under "Looks private".
 - Storage: /03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/client-archive.json ({version, jobs: {path: {client, private, tagged}}, clients: {name: {contact, email, website, instagram, notes, updated}}}), written with Dropbox revision checks (one retry). Never in the repository: it holds other people's emails. Contact Sheet's job listing moved into commissionJobs() in src/sheet.js and is shared.
 134/134 tests; page script syntax-checked; grid, profile and sorting rendered locally with no script errors. Undo: revert this commit (the Dropbox file stays as data).
+
+## 23 December 2026 - Past clients: live check
+
+Live (owner browser): Past clients opens with 77 past jobs to sort (plus the folded "Looks private" ones); thumbnails load as they scroll into view. A tag saved to client-archive.json and was removed again (the file now exists with no tags); a path outside COMMISSIONS and a bad email address were refused. No client data entered by Claude.
