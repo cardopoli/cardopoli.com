@@ -400,7 +400,7 @@ async function client(s){
   const copy=(text,label,cls)=>'<button class="btn small'+(cls?' '+cls:'')+'" data-copy="'+h(text)+'">'+h(label)+'</button>';
   const steps=list=>'<ol class="steps">'+list.map(x=>'<li class="'+x[1]+'">'+(x[1]==='done'?'✓ ':'')+h(x[0])+'</li>').join('')+'</ol>';
   let o=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code '+h(r.code):'No code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
-   +'<div class="acts">'+ext(base,'Client view')+'<button class="btn" id="em">Write email</button></div></div><div id="emp"></div>';
+   +'<div class="acts">'+ext(base,'All projects (client view)')+'<button class="btn" id="em">Write email</button></div></div><div id="emp"></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(who)+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   // Sign-in
   const signin=email?(emails.length?'Signs in with '+h(emails.join(', ')):'<span class="warn">No email address yet, so '+h(who)+' can’t sign in</span>'):'Passcode <span class="badge">'+h(r.passcode)+'</span>';
