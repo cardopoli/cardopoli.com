@@ -214,7 +214,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 /* Client management: information, actions, then communication. */
 .client-section{padding:16px 18px}
 .client-section>.doc-panel:first-child,.client-section>.manage-row:first-child{border-top:0;padding-top:0}
-.client-section .doc-top{align-items:flex-start}
+.client-section .doc-top{align-items:flex-start}.doc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .doc-status{font-weight:500;margin-top:8px!important;color:var(--ink)!important}
 .project-ref{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 16px}
 .project-number{overflow-wrap:anywhere;font:12px/1.5 var(--cp-mono,monospace)}
@@ -252,7 +252,8 @@ function documentPanel(label,docs,c,project,formPath){
   const description=project?'Requirements and creative direction for this project.':'Contact details, preferences and creative requirements.';
   const options=(docs||[]).map(d=>'<option value="'+h(d.name)+'">'+h(d.name+(d.modified?' · '+d.modified.slice(0,10):''))+'</option>').join('');
   return '<section class="doc-panel"><div class="doc-top"><div><b>'+h(label)+'</b><small>'+h(description)+'</small><small class="doc-status">'+h(status)+'</small></div>'
-    +(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View '+h(type)+'</button>':'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Complete '+h(type)+'</a>')+'</div>'
+    +'<div class="doc-acts">'+(options?'<button class="btn small" data-doc-toggle aria-expanded="false">View '+h(type)+'</button>':'')
+    +'<a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">'+(project?'Open brief':'Open questionnaire')+' ↗</a></div></div>'
     +(options?'<div class="doc-content" hidden><label>Submission <select class="f doc-select">'+options+'</select></label><pre class="doc-text" data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><a class="btn small" href="'+h(formPath)+'" target="_blank" rel="noopener">Submit a new '+h(type)+'</a></div>':'')+'</section>';
 }
 async function loadDocument(panel){
