@@ -534,13 +534,13 @@ async function client(s){
   o+=live.length?live.map(p=>{
     const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2;
     const next=[
-      [copy(plink+'/brief','Copy brief link','primary'),'Send it to '+h(who)+', or '+tiny(path+'/brief','fill it in yourself')+' on a call.'],
+      [copy(plink+'/brief','Copy brief link','primary')+ext(path+'/brief','Fill in the brief yourself'),'Send '+h(who)+' the link, or fill it in yourself on a call.'],
       [ext(p.dropbox+'/deliverables','Finished files in Dropbox','primary'),'Put the finished files there. They show on the client view straight away.'],
       [copy(plink,'Copy files link','primary'),files+' finished file'+(files===1?'':'s')+'. Send '+h(who)+' the link.']][stage];
     return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
      +steps([['Brief',briefIn?'done':'now'],['In progress',stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']])
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+tiny(path+'/brief','Brief form')+tiny(p.dropbox,'Project in Dropbox')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
+     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';

@@ -760,3 +760,7 @@ Enrico asked whether a project can be cancelled from the admin; approved the des
 ## 23 December 2026 - Cancel project: live check
 
 Live on TEST (owner browser): cancelling PRO-TEST-PH-SAMPLE_DEC26_01 wrote status.txt; the client's list showed no projects and the Clients page flagged it cancelled; Restore set it back to active and it reappeared ("Sample - Brief to fill in"). TEST is left active. Rosamond untouched.
+
+## 23 December 2026 - project card: brief buttons say what they do
+
+Enrico found "fill it in yourself" (a link inside the Next sentence) and "Brief form" unclear. Next at the Brief step now has two buttons: Copy brief link (primary) and Fill in the brief yourself ↗, with "Send <name> the link, or fill it in yourself on a call." Once a brief exists, the quiet links read Brief answers / Edit brief ↗ (opens the form with the answers filled in). Label only. Undo: revert this commit.
