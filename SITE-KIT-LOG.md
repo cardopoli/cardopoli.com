@@ -730,3 +730,7 @@ Enrico: the whole journey from contact to finished files must be clear for him a
 ## 23 December 2026 - client pages: the same steps as Enrico's
 
 Her page: About you is a filled button "Fill in About you" until profile.md exists, then "About you ✓"; each project shows its step in the same words as the owner page (Brief to fill in / In progress / Finished files ready; her turn in bold). Project page: a steps row Brief › In progress › Finished files with ticks, and "Fill in the brief" as the filled button until a brief exists, then "Brief ✓" (opens it with the answers filled in). Owner strip unchanged. 134/134 tests. Undo: revert this commit.
+
+## 23 December 2026 - live checks of the simplified client flow
+
+Live (owner browser): TEST sign-in add, duplicate refused, bad address refused, remove; two dated copies written to TEST/_access-history/; TEST still signs in with cardopoli@gmail.com only (signed-out request gets the sign-in page, 401). Rosamond: Clients page shows Sign-in, About Rosamond ✓ Answered 23 Dec 2026, New classes at Brief with Next: Copy brief link; her page shows "About you ✓" and "New classes - Brief to fill in"; her project page shows the steps and "Fill in the brief". Fix: the About and project cards lost their outline (older answer-panel style); restored with .card.doc-panel.
