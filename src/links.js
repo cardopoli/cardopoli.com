@@ -184,16 +184,8 @@ export async function links(request, env, url) {
     clients: await Promise.all(clients.map(async c => {
       const entries = await listAll(env, c.path_display) || [];
       const { emails } = await readAccess(env, c.path_display, entries);
-      const list = projects(entries, set.kinds);
-      // each project's step for the All projects list: 0 brief, 1 in progress, 2 finished files
-      const steps = await Promise.all(list.map(async p => {
-        const [inside, done] = await Promise.all([listAll(env, p.path), listAll(env, p.path + '/deliverables')]);
-        const brief = !!inside && inside.some(e => e['.tag'] === 'file' && /^brief(-.+)?\.md$/.test(e.name));
-        return !brief ? 0 : done && done.length ? 2 : 1;
-      }));
       return { name: c.name, slug: clientSlug(c.name), ok: okSlug(clientSlug(c.name)), signin: emails.length,
-        about: entries.some(e => e['.tag'] === 'file' && e.name === 'profile.md'), projects: list.length,
-        list: list.map((p, i) => ({ slug: p.slug, title: p.title, when: p.when, order: p.order, step: steps[i] })) };
+        about: entries.some(e => e['.tag'] === 'file' && e.name === 'profile.md'), projects: projects(entries, set.kinds).length };
     })),
   };
   return page('Clients', `<div id="app"></div>${GUIDE}
@@ -289,7 +281,6 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.more a:hover,.foot a:hover{color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0}.foot .btn{margin-left:auto}
 .lead .row{border-top:1px solid var(--line)}.lead:first-child .row{border-top:0}.lead-board{padding:0 18px 16px}
-.step-word{font-size:13px;color:var(--dim)}.project.flash{outline:2px solid var(--ink);outline-offset:2px}
 .acc{display:grid;gap:8px;margin-top:6px}.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.acc-row input{flex:1 1 220px}
 @media(max-width:640px){.foot .btn{margin-left:0}.next .btn{flex:1 1 100%}}
 .card.doc-panel{border:1px solid var(--owner-line,var(--line));padding:16px 18px}.card.line-card.doc-panel{padding:14px 18px}
@@ -369,7 +360,6 @@ function home(){document.title='Clients · cardopoli';
   app.innerHTML='<div class="top"><div><h1>Clients</h1></div><div class="acts"><button class="btn primary" id="nc">+ New client</button></div></div><div id="ncp"></div>'
    +(L.clients.length>8?'<input class="f search" type="search" placeholder="Search clients" aria-label="Search clients">':'')
    +'<div class="list" id="cl">'+(rows||'<div class="row empty">No clients yet. Press + New client.</div>')+'</div>'
-   +allProjects()
    +'<h2 class="sec">Enquiries</h2>'+(leads?'<div class="list">'+leads+'</div>':'<p class="empty">No new enquiries.</p>')
    +'<details class="share-doc"><summary>How it works</summary>'+HOW+'</details>'
    +'<p class="foot"><a href="'+h(L.dropbox)+'" target="_blank" rel="noopener">Clients in Dropbox ↗</a><a href="'+h(L.leadsFolder)+'" target="_blank" rel="noopener">Enquiries in Dropbox ↗</a><button class="btn small" data-help>Help</button></p>';
@@ -379,13 +369,6 @@ function home(){document.title='Clients · cardopoli';
     box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.textContent=box.hidden?'Read':'Close';if(box.hidden||box.dataset.done)return;
     box.textContent='Loading…';const r=await leadText(l);if(r.error){box.textContent=r.error;return}box.dataset.done='1';
     const form=['start','hello','profile','brief'].includes(l.form)?l.form:'start';if(window.ClientBoard)ClientBoard.render(box,r.text,form);else box.textContent=r.text})}
-// every project of every client, newest first; each opens its card on the client page
-function allProjects(){
-  const rows=[].concat(...L.clients.filter(c=>c.ok).map(c=>(c.list||[]).map(p=>Object.assign({client:c},p)))).sort((a,b)=>b.order-a.order);
-  if(!rows.length)return '';
-  const word=['<span class="warn">Brief</span>','In progress','Finished files'];
-  return '<h2 class="sec">All projects</h2><div class="list">'+rows.map(p=>'<a class="row" href="#'+h(p.client.slug)+'/'+h(p.slug)+'"><span class="who"><b>'+h(p.title)+'</b><small>'+h(nice(p.client.name))+' · '+h(p.when)+'</small></span><span class="row-acts"><small class="step-word">'+word[p.step]+'</small><span class="go">›</span></span></a>').join('')+'</div>';
-}
 const leadText=l=>fetch('/studio/links?do=lead&path='+encodeURIComponent(l.path),{redirect:'manual'}).then(r=>r.json()).catch(()=>({error:'Could not read the enquiry'}));
 function newClient(lead){const p=$('#ncp');const name=lead?nice(lead.who):'';
   p.innerHTML='<div class="panel"><h3>New client</h3><div class="grid"><label>Full name<input class="f" id="nm" maxlength="40" placeholder="e.g. Rosamond Martin" value="'+h(name)+'"></label>'
@@ -408,8 +391,8 @@ async function client(s){
   const crumb='<nav class="crumb" aria-label="Breadcrumb"><a href="#">‹ Clients</a><span aria-hidden="true">›</span><span aria-current="page">'+h(nice(c.name))+'</span></nav>';
   app.innerHTML=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading…</p></div></div>';
   let r;
-  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1).split('/')[0]===s)$('.sub').textContent='Could not load this client. Reload to try again.';return;}
-  if(location.hash.slice(1).split('/')[0]!==s)return;
+  try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load this client. Reload to try again.';return;}
+  if(location.hash.slice(1)!==s)return;
   if(r.error){$('.sub').textContent=r.error;return}c.r=r;
   const base='/studio/'+s,link=L.origin+base,who=first(c.name),email=r.signinMode!=='passcode',emails=r.emails||[];
   const ext=(href,label,cls)=>'<a class="btn small'+(cls?' '+cls:'')+'" href="'+h(href)+'" target="_blank" rel="noopener">'+h(label)+' ↗</a>';
@@ -417,13 +400,13 @@ async function client(s){
   const copy=(text,label,cls)=>'<button class="btn small'+(cls?' '+cls:'')+'" data-copy="'+h(text)+'">'+h(label)+'</button>';
   const steps=list=>'<ol class="steps">'+list.map(x=>'<li class="'+x[1]+'">'+(x[1]==='done'?'✓ ':'')+h(x[0])+'</li>').join('')+'</ol>';
   let o=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code '+h(r.code):'No code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
-   +'<div class="acts">'+ext(base,'All projects (client view)')+copy(link,'Copy all-projects link')+'<button class="btn small" id="em">Write email</button></div></div><div id="emp"></div>';
+   +'<div class="acts">'+ext(base,'All projects (client view)')+'<button class="btn" id="em">Write email</button></div></div><div id="emp"></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(who)+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   // Sign-in
   const signin=email?(emails.length?'Signs in with '+h(emails.join(', ')):'<span class="warn">No email address yet, so '+h(who)+' can’t sign in</span>'):'Passcode <span class="badge">'+h(r.passcode)+'</span>';
   o+='<section class="card line-card"><div class="what"><b>Sign-in</b><small>'+signin+'</small></div><div class="row-acts">'
    +(email?'<button class="btn small'+(emails.length?'':' primary')+'" id="acc">'+(emails.length?'Change':'Add email')+'</button>':copy(r.passcode,'Copy passcode'))
-   +'</div><div id="accp" class="full"></div></section>';
+   +copy(link,'Copy page link')+'</div><div id="accp" class="full"></div></section>';
   // About them
   const about=r.profile&&r.profile.length;
   o+='<section class="card line-card doc-panel"><div class="what"><b>About '+h(who)+'</b><small>'+(r.profile===null?'Could not check Dropbox':about?'✓ Answered '+day(r.profile[0].modified):'Not answered yet: send the link')+'</small></div><div class="row-acts">'
@@ -489,7 +472,6 @@ function newProject(c){const p=$('#npp'),r=c.r;
     if(x.error){m.className='note bad';m.textContent=x.error;$('#go',p).disabled=false;return}client(c.slug)}}
 
 // the address decides the view, so Back and Forward work
-const route=async()=>{const parts=decodeURIComponent(location.hash.slice(1)).split('/'),s=parts[0];scrollTo(0,0);if(!s)return home();
-  await client(s);const t=parts[1]&&document.getElementById('p-'+parts[1]);if(t){t.scrollIntoView({block:'start'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1400)}};
+const route=()=>{const s=decodeURIComponent(location.hash.slice(1));scrollTo(0,0);s?client(s):home()};
 addEventListener('hashchange',route);route();
 })();`;

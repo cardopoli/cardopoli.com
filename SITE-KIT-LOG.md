@@ -738,7 +738,3 @@ Live (owner browser): TEST sign-in add, duplicate refused, bad address refused, 
 ## 23 December 2026 - client page: top button names what it opens
 
 Enrico could not find an all-projects link: the top button read "Client view", the same as each project's button. Renamed "All projects (client view) ↗"; each project card keeps "Client view ↗". Label only. Undo: revert this commit.
-
-## 23 December 2026 - All projects list; all-projects link at the top
-
-Enrico wanted a page listing all projects, for himself and to send to a client. Clients list page gains All projects: every project of every client, newest first, with its step (Brief / In progress / Finished files); each row opens that client's page scrolled to the project (address #client/project). On a client's page the all-projects link moved from the Sign-in box to the top: All projects (client view) ↗, Copy all-projects link, Write email. Rendered locally, no script errors; 134/134 tests. Undo: revert this commit.
