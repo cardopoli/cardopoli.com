@@ -19,6 +19,7 @@
 //   All of /studio/<client>/... asks for the client's passcode first (src/gate.js).
 
 import { inbox } from './inbox.js';
+import { formContext } from './client-forms.js';
 import { studio } from './studio.js';
 import { sheet } from './sheet.js';
 import { notes, notePage } from './notes.js';
@@ -172,14 +173,20 @@ export default {
       if (privateClient && /^\/studio\/[^/]+\/_access(?:\/|$)/.test(url.pathname)) return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
       // Same-path JSON submission receives the existing owner or client session.
       const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/brief)\/?$/);
-      if (submission && request.method === 'POST' && /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
+      const readForm = submission && request.method === 'GET' && url.searchParams.get('saved') === '1';
+      if (submission && (readForm || request.method === 'POST' && /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || ''))) {
         const client = submission[1], profile = submission[2] === 'profile';
         const owner=!reservedClient(client)&&await isOwner(request,env);
         const access=!owner&&emailRoute&&mode==='email'?await clientEmailAccess(request,env,client):null;
         const allowed=!reservedClient(client)&&(owner||(emailRoute?!!access:await clientCanAccess(request,env,client)));
         if (!allowed || emailRoute && !owner && url.origin!==CLIENT_ORIGIN)
           return Response.json({error:'Sign in to your private Studio page first.'},{status:403,headers:{'cache-control':'no-store'}});
-        return await inbox(request, env, {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})});
+        const scope = {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})};
+        if (readForm) {
+          if (url.origin !== CLIENT_ORIGIN) return privateResponse(Response.json({error:'Private page not available.'},{status:403}));
+          return await formContext(env,url.origin,scope);
+        }
+        return await inbox(request, env, scope);
       }
       if(studioClient&&reservedClient(studioClient)&&!new RegExp('^/studio/'+studioClient+'/?$').test(url.pathname))return new Response('Not found',{status:404,headers:{'cache-control':'no-store'}});
       // every client page asks for that client's passcode first (src/gate.js); Enrico never gets asked

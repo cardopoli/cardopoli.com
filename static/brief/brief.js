@@ -24,7 +24,7 @@
   var formName = isProfile ? 'profile' : ((params.get('f') || 'brief').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'brief');
   var draftKey = 'brief-draft:' + formName + ':' + (code || 'none') + ':' + (project || '');
   
-  var config = null;
+  var config = null, context = null;
   var form = document.getElementById('form');
   var security = fromPath ? 'off' : 'pending';
   var securityToken = '', widget = null;
@@ -165,6 +165,15 @@
     var tc = document.querySelector('meta[name=theme-color]'); if (tc && config.background) tc.content = config.background;
     document.title = config.title;
     document.getElementById('title').textContent = config.title;
+    if (fromPath && context) {
+      var kind = document.getElementById('form-kind'), heading = document.getElementById('form-context');
+      kind.textContent = isProfile ? 'Client questionnaire' : 'Project brief';
+      kind.hidden = false;
+      document.getElementById('title').textContent = context.clientName;
+      heading.textContent = isProfile ? config.title : context.projectTitle;
+      heading.hidden = !heading.textContent;
+      document.title = context.clientName + ' · ' + (isProfile ? config.title : context.projectTitle);
+    }
     document.getElementById('intro').textContent = config.intro || '';
     config.sections.forEach(function (s, i) {
       var sec = el('div', { class: 'sec', 'data-sec': i });
@@ -488,11 +497,23 @@
     }
   }
 
-  fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache', redirect:'manual' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (c) {
-      config = c;
+  function loadContext() {
+    if (!fromPath) return Promise.resolve(null);
+    var url = location.pathname + '?saved=1';
+    return fetch(url, {cache:'no-store',redirect:'manual',credentials:'same-origin'})
+      .then(function (r) { if (!r.ok) throw Error('Private form unavailable'); return r.json(); })
+      .then(function (data) {
+        if (!data || typeof data.clientName !== 'string' || !data.clientName ||
+            (!isProfile && (typeof data.projectTitle !== 'string' || !data.projectTitle))) throw Error('Missing form identity');
+        return data;
+      });
+  }
+  Promise.all([fetch('/brief/forms/' + formName + '.json', { cache: 'no-cache', redirect:'manual' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), loadContext()])
+    .then(function (loaded) {
+      config = loaded[0]; context = loaded[1];
       build();
+      document.getElementById('form-status').hidden = true;
       restore(store(true));
       preselect();
       showSections();
@@ -501,7 +522,12 @@
       form.addEventListener('submit', submit);
       loadSecurity();
     })
-    .catch(function () { form.textContent = 'The questions could not be loaded. Please try again later.'; });
+    .catch(function () {
+      document.getElementById('form-status').hidden = true;
+      form.textContent = fromPath ? 'Your private form could not be loaded. Sign in again if needed, then reload this page.' : 'The questions could not be loaded. Please try again later.';
+      var retry = el('button', {type:'button',text:'Reload page'});
+      retry.addEventListener('click',function(){location.reload();}); form.appendChild(retry);
+    });
 
   // For testing: window.__brief.markdown() returns the current answers as brief.md
   window.__brief = { markdown: function () { return toMarkdown(read()); } };

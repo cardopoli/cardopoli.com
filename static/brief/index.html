@@ -7,14 +7,17 @@
 <title>Brief</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/brief/brief.css">
+<link rel="stylesheet" href="/brief/brief.css?v=20261223-client-heading">
 </head>
 <body>
 <main id="brief">
   <a class="cp-logo" href="/">cardopoli</a>
   <header>
+    <p id="form-kind" hidden></p>
     <h1 id="title"></h1>
+    <h2 id="form-context" hidden></h2>
     <p id="intro"></p>
+    <p id="form-status" role="status" aria-live="polite">Loading form…</p>
   </header>
   <form id="form" novalidate></form>
   <section id="done" hidden>
@@ -23,7 +26,7 @@
   </section>
   <noscript>This page needs JavaScript.</noscript>
 </main>
-<script src="/brief/brief.js?v=20261223-stale-page-check"></script>
+<script src="/brief/brief.js?v=20261223-client-heading"></script>
 <script src="/js/palette.js" defer></script>
 </body>
 </html>

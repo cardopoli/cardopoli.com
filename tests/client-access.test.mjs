@@ -208,3 +208,22 @@ test('slow or blocked Turnstile script offers retry without trusting a late resp
  const blocked=clientFormBrowser({loaded:false});blocked.scripts[0].fire('error');assert.equal(blocked.retry.hidden,false);blocked.retry.fire('click');assert.equal(blocked.scripts.length,2);assert.equal(blocked.send.disabled,true);
  blocked.window.turnstile=blocked.api;blocked.scripts[1].fire('load');blocked.pass();assert.equal(blocked.send.disabled,false);
 });
+
+test('form identity is scoped to the same authenticated folder, owner and client agree',async()=>{
+ const f=fixture();f.env.CLIENT_SIGNIN_MODE='pilot';
+ await mocked(f,async()=>{
+  const out=await worker.fetch(get('/studio/test/profile?saved=1',sessionCookie),f.env);
+  assert.equal(out.status,200);assert.match(out.headers.get('cache-control'),/no-store/);
+  const identity=await out.json();assert.deepEqual(identity,{clientName:'Test',projectTitle:''});
+  const ownerCookie='cp_links='+await hash(owner);
+  assert.deepEqual(await (await worker.fetch(get('/studio/test/profile?saved=1',ownerCookie),f.env)).json(),identity);
+  assert.deepEqual(await (await worker.fetch(get('/studio/test/sample/brief?saved=1',sessionCookie),f.env)).json(),{clientName:'Test',projectTitle:'Sample'});
+  assert.equal((await worker.fetch(get('/studio/test/profile?saved=1'),f.env)).status,403);
+  assert.equal((await worker.fetch(get('/studio/other/profile?saved=1',sessionCookie),f.env)).status,403);
+  const code=await passcode(f.env,'other'),proof=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('client-ok:'+code))).toString('hex');
+  const legacy='cp_c_other='+proof;
+  assert.equal((await worker.fetch(get('/studio/test/profile?saved=1',legacy),f.env)).status,403);
+  assert.deepEqual(await (await worker.fetch(get('/studio/other/profile?saved=1',legacy),f.env)).json(),{clientName:'Other',projectTitle:''});
+  assert.equal(f.files.length,0);
+ });
+});
