@@ -792,3 +792,7 @@ Merged black-texture-film, modular-film into modular-identity. Source posts reta
 ## 2026-12-24 - Studio editor save
 
 Owner saved re-thinkable-festival (published). Existing unknown metadata retained. Build verification pending.
+
+## 24 December 2026 - Tasker batch e92b7d9c, task 1 of 3: 12 photos added to Unit London
+
+Task portfolio:b753f1e1e0e3f0e760e48afae513eed073c1a585cfc30420dc6f9c9df3755923, revision 6fca29926e2191d1983833a3927a642b1626832252d1713cc4f4c5308131e379 (prepared, exact match). Approved by Enrico 06:56. The 12 selected JPEGs (COMMISSIONS/2018/UNIT: FINAL _DSC7922, _DSC7819, _DSC7964; UNIT_25_07_18/EVENT _DSC8759, _DSC8734, _DSC8655, _R022485, _R022244, _DSC8940; Unit Event Will Martyr _DSC0037, _R025688, _R025682) copied to Dropbox Cardopoli.com/Photos/Portfolio as unit-london-add-01..12-<original>.jpg (originals unchanged) and appended in that order to content/work/unit-london project_media. Post stays published; cover, text, credits and existing 11 photos unchanged; no captions written. No TIFF, no unselected photos. Build and live check: see next entry.
