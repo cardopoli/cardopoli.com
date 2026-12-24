@@ -1,16 +1,22 @@
 ---
+draft: false
+date: 2018-01-01
+home: true
+feature_on_links: false
 title: MARSHES - FABRIC
 subtitle: ''
-date: 2018-01-01
+client: fabric
 cover: Portfolio/marshes-fabric-01-_DSC4639.jpg
-columns: overview
+project_media: []
+columns: masonry
+text_layout: panel
+media_in_gallery: false
 projects:
   - commissions
 discipline:
   - photography
-client: fabric
-project: ''
 tags: []
+project: ''
 credits:
   - role: Year
     name: '2018'
@@ -18,11 +24,11 @@ credits:
     source: Dropbox commission folder year; precise shoot date not established
 background: ''
 ink: '#111111'
+link: ''
+link_label: ''
 description: ''
 outputs:
   - html
-home: true
-draft: false
 ---
 
 ![](Portfolio/marshes-fabric-01-_DSC4639.jpg)
