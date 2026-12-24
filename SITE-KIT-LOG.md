@@ -780,3 +780,7 @@ Enrico sorted all past jobs (90 tagged, 11 private, 38 clients) and needs to cor
 ## 24 December 2026 - Post Manager merge: media with the executable flag
 
 Enrico's merge stopped at "Unsupported media file mode: 02.mp4". 38 media files in the repository (16 gif, 15 webp, 7 mp4) are stored as mode 100755 (an upload set the executable flag); the merge accepted only 100644. It now also accepts 100755 and copies merged media as 100644; anything else (links, folders) is still refused. The page imports the module with ?v=20261224 so browsers pick up the change. New test; 136/136. Not done: clearing the flag on the 38 originals (harmless for Hugo; a repository-wide metadata change, held for Enrico). Undo: revert this commit.
+
+## 24 December 2026 - media files: executable flag cleared
+
+Approved: the 38 media files stored as mode 100755 (16 gif, 15 webp, 7 mp4 under content/ and static/) set to 100644 with git update-index --chmod=-x. Mode only: no content change, nothing visible. Kit note: uploads from some machines set the flag; tools reading the repository tree should treat 100644 and 100755 alike. Undo: revert this commit.
