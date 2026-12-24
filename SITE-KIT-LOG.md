@@ -772,3 +772,7 @@ Approved: "the name can wait" (Help) had no way to add a name later. Project car
 ## 23 December 2026 - Rename project: live check
 
 Live on TEST (owner browser): the sample project (has a finished file) shows no Rename, and the server refused a rename ("It already has finished files..."). A throwaway TEST project PRO-TEST-PH-RENAME-CHECK_DEC26_02 was made, renamed to PRO-TEST-PH-RENAMED-CHECK_DEC26_02 (number kept, address renamed-check), then cancelled (kept in Dropbox, hidden). Rosamond's New classes shows the new Next buttons (Copy brief link, Fill in the brief yourself) and Rename project; nothing of hers was changed.
+
+## 24 December 2026 - Past clients: fix names
+
+Enrico sorted all past jobs (90 tagged, 11 private, 38 clients) and needs to correct some. Profile: "Rename" changes the client name on all their jobs (an existing name merges the two; contact details combine, blanks filled from the old record). Each job carries its client name in a box: change it (Enter or leave the box) to move that job to another client; "Back to sorting" untags it. Grid: "Marked private (n)" lists private jobs with "Not private" (back to sorting). Server: POST do=past-rename. 135/135 tests. Undo: revert this commit.

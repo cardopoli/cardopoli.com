@@ -151,6 +151,16 @@ export async function links(request, env, url) {
     const data = await updateArchive(env, a => { if (!client && !body.private) delete a.jobs[path]; else a.jobs[path] = { client, private: !!body.private, tagged: new Date().toISOString() }; });
     return json({ ok: true, archive: data });
   }
+  if (request.method === 'POST' && doing === 'past-rename') {
+    const from = String(body.from || '').trim(), to = String(body.to || '').trim().replace(/\s+/g, ' ');
+    if (!from || !to || to.length > 60) return json({ error: 'Type the new name' }, 400);
+    const data = await updateArchive(env, a => {
+      for (const t of Object.values(a.jobs)) if (t.client === from) t.client = to;
+      const old = a.clients[from], keep = a.clients[to];
+      if (old) { a.clients[to] = keep ? Object.fromEntries(Object.entries(keep).map(([k, v]) => [k, v || old[k] || v])) : old; delete a.clients[from]; }
+    });
+    return json({ ok: true, archive: data });
+  }
   if (request.method === 'POST' && doing === 'past-client') {
     const name = String(body.name || '').trim(), email = String(body.email || '').trim().toLowerCase();
     const site = String(body.website || '').trim(), insta = String(body.instagram || '').trim().replace(/^@/, '');
@@ -349,7 +359,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.pc-card{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--owner-control,#fff);color:inherit;font:inherit;cursor:pointer}.pc-card:hover{border-color:var(--ink)}
 .pc-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--line)}.pc-img.none{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
 .pc-body{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}.pc-body b{font-weight:500}.pc-body small{font-size:12px;color:var(--dim);overflow-wrap:anywhere}.pc-cur{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;color:var(--ok);vertical-align:middle}.dim{opacity:.7}
-.pc-profile .grid{margin:14px 0 8px}.pc-notes{display:block;margin:0 0 4px}.pc-notes textarea{width:100%}
+.pc-profile .grid{margin:14px 0 8px}#prenbox .acc-row{margin-top:8px}.pc-job .pc-name{width:180px}.pc-private{margin:0 0 12px}.pc-notes{display:block;margin:0 0 4px}.pc-notes textarea{width:100%}
 .pc-job{padding:12px 14px}.pc-job.busy{opacity:.5}.pc-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.pc-job[data-path] .pc-strip{grid-template-columns:repeat(4,1fr)}.pc-strip .pc-img{border-radius:6px}.pc-name{width:200px}
 @media(max-width:640px){.pc-strip{grid-template-columns:repeat(3,1fr)}.pc-name{width:100%}}
 .cancel-link{margin-left:auto}.cancelled{margin-top:14px}.cancelled .acc-row{padding:8px 0;border-top:1px solid var(--line)}
@@ -464,25 +474,34 @@ function pastGrid(q){const box=$('#past'),list=pastClients(),left=untagged(),cur
   const shown=list.filter(c=>!q||(c.name+' '+(c.info.email||'')+' '+c.jobs.map(j=>j.name).join(' ')).toLowerCase().includes(q));
   box.innerHTML='<div class="past-bar"><input class="f" type="search" id="pq" placeholder="Search past clients" aria-label="Search past clients" value="'+h(q||'')+'">'
    +(left.filter(j=>!j.priv).length?'<button class="btn small primary" id="sortgo">Sort past jobs ('+left.filter(j=>!j.priv).length+' left)</button>':'<span class="note">All past jobs sorted</span>')+'</div>'
+   +(()=>{const t=PAST.archive.jobs||{},priv=PAST.jobs.filter(j=>t[j.path]&&t[j.path].private);return priv.length?'<details class="share-doc pc-private"><summary>Marked private ('+priv.length+')</summary>'+priv.map(j=>'<div class="acc-row"><span>'+h(j.name)+' <span class="dim">'+h(j.year)+'</span></span><button class="btn small" data-unpriv="'+h(j.path)+'">Not private</button></div>').join('')+'</details>':''})()
    +(shown.length?'<div class="pc-grid">'+shown.map(c=>{const years=c.jobs.map(j=>j.year);const span=years.length?(years[years.length-1]===years[0]?years[0]:years[years.length-1]+'-'+years[0]):'';
       return '<button class="pc-card" data-pc="'+h(c.name)+'">'+(c.jobs[0]?lazyImg(c.jobs[0].path):'<span class="pc-img none"></span>')+'<span class="pc-body"><b>'+h(c.name)+(cur.has(c.name.toLowerCase())?' <span class="pc-cur">Current</span>':'')+'</b><small>'+h(c.jobs.length+' job'+(c.jobs.length===1?'':'s')+(span?' · '+span:''))+'</small><small>'+(c.info.email?h(c.info.email):'<span class="dim">no email yet</span>')+'</small></span></button>'}).join('')+'</div>'
      :'<p class="empty">'+(list.length?'Nobody matches.':'No past clients yet. Press Sort past jobs to start: name the client for each job.')+'</p>');
   $('#pq').oninput=e=>{const v=e.target.value.toLowerCase().trim();pastGrid(v);const i=$('#pq');i.focus();i.setSelectionRange(v.length,v.length)};
   if($('#sortgo'))$('#sortgo').onclick=()=>pastSort();
+  $$('[data-unpriv]',box).forEach(b=>b.onclick=async()=>{const r=await post('past-tag',{path:b.dataset.unpriv,client:''});if(!r.error){PAST.archive=r.archive;pastGrid(q)}});
   $$('[data-pc]',box).forEach(b=>b.onclick=()=>pastProfile(b.dataset.pc));watchImgs(box)}
 function pastProfile(name){const box=$('#past'),c=pastClients().find(x=>x.name===name)||{name,jobs:[],info:{}},i=c.info,current=L.clients.find(x=>nice(x.name).toLowerCase()===name.toLowerCase());
-  box.innerHTML='<p class="past-back"><button class="linkish" id="pback">‹ Past clients</button></p><div class="card pc-profile"><div class="proj-head"><div><h3>'+h(name)+'</h3><p class="sub">'+h(c.jobs.length+' past job'+(c.jobs.length===1?'':'s'))+'</p></div>'
+  const names=pastClients().map(x=>x.name);
+  box.innerHTML='<p class="past-back"><button class="linkish" id="pback">‹ Past clients</button></p><datalist id="pcnames">'+names.map(n=>'<option value="'+h(n)+'">').join('')+'</datalist><div class="card pc-profile"><div class="proj-head"><div><h3>'+h(name)+' <button class="linkish" id="pren">Rename</button></h3><p class="sub">'+h(c.jobs.length+' past job'+(c.jobs.length===1?'':'s'))+'</p><div id="prenbox"></div></div>'
    +(current?'<a class="btn small" href="#'+h(current.slug)+'">Current client ›</a>':'<button class="btn small primary" id="pmake">Make client</button>')+'</div>'
    +'<div class="grid"><label>Contact name<input class="f" id="pcn" maxlength="80" value="'+h(i.contact||'')+'"></label><label>Email<input class="f" id="pce" type="email" maxlength="254" value="'+h(i.email||'')+'"></label>'
    +'<label>Website<input class="f" id="pcw" placeholder="https://" value="'+h(i.website||'')+'"></label><label>Instagram<input class="f" id="pci" placeholder="handle" value="'+h(i.instagram||'')+'"></label></div>'
    +'<label class="pc-notes">Notes<textarea class="f" id="pcx" rows="2" maxlength="2000">'+h(i.notes||'')+'</textarea></label>'
    +'<div class="pacts"><button class="btn small primary" id="psave">Save</button>'+(i.email?'<a class="btn small" href="mailto:'+h(i.email)+'">Email '+h(name)+' ↗</a>':'')+(i.website?'<a class="btn small" href="'+h(i.website)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(i.instagram?'<a class="btn small" href="https://www.instagram.com/'+h(i.instagram)+'/" target="_blank" rel="noopener">Instagram ↗</a>':'')+'<span class="note" id="pmsg"></span></div></div>'
-   +'<h2 class="sec">Jobs</h2>'+(c.jobs.length?c.jobs.map(j=>'<div class="card pc-job"><div class="proj-head"><div><b>'+h(j.name)+'</b><p class="sub">'+h(j.year)+'</p></div><span class="row-acts">'+(j.site?'<a href="/work/'+h(j.site)+'/" target="_blank" rel="noopener">On the site ↗</a>':'')+'<a href="'+h(dbxWeb(j.path))+'" target="_blank" rel="noopener">In Dropbox ↗</a><button class="linkish" data-retag="'+h(j.path)+'">Not theirs</button></span></div><div class="pc-strip">'+[0,1,2,3,4,5].map(n=>lazyImg(j.path,n)).join('')+'</div></div>').join(''):'<p class="empty">No jobs tagged to this client yet.</p>');
+   +'<h2 class="sec">Jobs</h2>'+(c.jobs.length?c.jobs.map(j=>'<div class="card pc-job"><div class="proj-head"><div><b>'+h(j.name)+'</b><p class="sub">'+h(j.year)+'</p></div><span class="row-acts">'+(j.site?'<a href="/work/'+h(j.site)+'/" target="_blank" rel="noopener">On the site ↗</a>':'')+'<a href="'+h(dbxWeb(j.path))+'" target="_blank" rel="noopener">In Dropbox ↗</a><input class="f pc-name" list="pcnames" value="'+h(name)+'" aria-label="Client for '+h(j.name)+'" data-move="'+h(j.path)+'"><button class="linkish" data-retag="'+h(j.path)+'">Back to sorting</button></span></div><div class="pc-strip">'+[0,1,2,3,4,5].map(n=>lazyImg(j.path,n)).join('')+'</div></div>').join(''):'<p class="empty">No jobs tagged to this client yet.</p>');
   $('#pback').onclick=()=>pastGrid();
   $('#psave').onclick=async()=>{const m=$('#pmsg');m.className='note';m.textContent='Saving…';
     const r=await post('past-client',{name,contact:$('#pcn').value,email:$('#pce').value,website:$('#pcw').value,instagram:$('#pci').value,notes:$('#pcx').value});
     if(r.error){m.className='note bad';m.textContent=r.error;return}PAST.archive=r.archive;pastProfile(name)};
   if($('#pmake'))$('#pmake').onclick=()=>{newClient(null,{name,email:$('#pce').value})};
+  $('#pren').onclick=()=>{const b=$('#prenbox');if(b.innerHTML){b.innerHTML='';return}
+    b.innerHTML='<div class="acc-row"><input class="f" id="prento" list="pcnames" value="'+h(name)+'" aria-label="New name"><button class="btn small primary" id="prengo">Rename</button></div><p class="note">Changes the name on all '+c.jobs.length+' jobs. Pick an existing name to merge the two.</p>';
+    const i=$('#prento');i.focus();i.select();const go=async()=>{const to=i.value.trim();if(!to||to===name)return;const r=await post('past-rename',{from:name,to});if(r.error){alert(r.error);return}PAST.archive=r.archive;pastProfile(to)};
+    $('#prengo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}};
+  $$('[data-move]',box).forEach(i=>{const go=async()=>{const to=i.value.trim();if(!to||to===name)return;i.disabled=true;const r=await post('past-tag',{path:i.dataset.move,client:to});if(r.error){alert(r.error);i.disabled=false;return}PAST.archive=r.archive;pastProfile(name)};
+    i.onchange=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}});
   $$('[data-retag]',box).forEach(b=>b.onclick=async()=>{const r=await post('past-tag',{path:b.dataset.retag,client:''});if(!r.error){PAST.archive=r.archive;pastProfile(name)}});
   watchImgs(box);box.scrollIntoView({block:'start'})}
 function pastSort(){const box=$('#past'),left=untagged(),open=left.filter(j=>!j.priv),priv=left.filter(j=>j.priv),names=pastClients().map(c=>c.name);
