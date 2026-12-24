@@ -806,3 +806,7 @@ Task 2: portfolio:4cf854795a13c4c6fcb724cdde9de5bef697525c6bdab002280266aa31d2e5
 
 Task 2 (commit 8a23ffeedb538a962dbac5e408f103683e6680c6) verified: Workers Build succeeded 07:03:50 UTC; the live page lists unit-london-add-13 and -14 after the 12 from task 1 and the panorama file answers 200.
 Task 3: portfolio:6302a2db5e6243c110084aefd80e529ffb4d31805815c6d739fef1bf246d2daa, revision b1ed864d531453ce40d363c80180799e32fd23d85521be5b322a3009be2a482a (prepared, exact match). COMMISSIONS/2018/UNIT INTERIORS/Selection/RECEPTION "Unit Interiors + Exhibition0085.jpg" copied unchanged (10.4 MB) to Photos/Portfolio as unit-london-add-15-Unit-Interiors-Exhibition0085.jpg (spaces and + replaced; original unchanged) and appended last to project_media. Build and live check: next entry.
+
+## 24 December 2026 - Tasker batch e92b7d9c: task 3 verified, batch complete
+
+Task 3 (commit 69d31434dc085ab87ba079120c141580567ab030) verified: Workers Build succeeded 07:07:44 UTC; the live /work/unit-london/ page lists all 15 added photos in order (01-12, panoramas 13-14, reception 15). All three tasks verified; results receipt given to Enrico for Tasker Import verified results. Kit note: shrink very large originals (here 36 MB panoramas) before they go into Photos/Portfolio; 6000 px long side is plenty.
