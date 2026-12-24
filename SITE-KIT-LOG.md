@@ -801,3 +801,8 @@ Task portfolio:b753f1e1e0e3f0e760e48afae513eed073c1a585cfc30420dc6f9c9df3755923,
 
 Task 1 (commit bbe321efbd02cee70d13ff68a10a36b5b7712fc9) verified: Workers Build succeeded 07:00:44 UTC; the live /work/unit-london/ page lists all 12 added photos in order and the files answer 200.
 Task 2: portfolio:4cf854795a13c4c6fcb724cdde9de5bef697525c6bdab002280266aa31d2e59f, revision c05ac31c0d63da0e89de034f4c1fb64413f25b037da48d95b4c733dfe4ebd0cc (prepared, exact match). COMMISSIONS/2018/UNIT INTERIORS/Selection/MAIN Untitled_Panorama3 and Untitled_Panorama2. At Enrico's request the panoramas were shrunk (originals 14051x6116 / 15616x7036, about 36 MB each) to 6000 px on the long side, JPEG quality 88, about 3 MB each, and uploaded to Photos/Portfolio as unit-london-add-13-Untitled_Panorama3.jpg and unit-london-add-14-Untitled_Panorama2.jpg; originals unchanged. Appended in that order to project_media. Build and live check: next entry.
+
+## 24 December 2026 - task 2 verified; task 3 of 3: reception photo added to Unit London
+
+Task 2 (commit 8a23ffeedb538a962dbac5e408f103683e6680c6) verified: Workers Build succeeded 07:03:50 UTC; the live page lists unit-london-add-13 and -14 after the 12 from task 1 and the panorama file answers 200.
+Task 3: portfolio:6302a2db5e6243c110084aefd80e529ffb4d31805815c6d739fef1bf246d2daa, revision b1ed864d531453ce40d363c80180799e32fd23d85521be5b322a3009be2a482a (prepared, exact match). COMMISSIONS/2018/UNIT INTERIORS/Selection/RECEPTION "Unit Interiors + Exhibition0085.jpg" copied unchanged (10.4 MB) to Photos/Portfolio as unit-london-add-15-Unit-Interiors-Exhibition0085.jpg (spaces and + replaced; original unchanged) and appended last to project_media. Build and live check: next entry.
