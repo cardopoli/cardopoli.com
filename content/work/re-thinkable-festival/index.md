@@ -1,5 +1,5 @@
 ---
-title: "RE THINKABLE FESTIVAL"
+title: "RETHINKABLE FESTIVAL"
 date: 2026-02-01T16:57:00
 projects: ["creative-direction"]
 discipline: ["creative-direction"]

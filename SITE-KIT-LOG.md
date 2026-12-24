@@ -788,3 +788,7 @@ Approved: the 38 media files stored as mode 100755 (16 gif, 15 webp, 7 mp4 under
 ## 2026-12-24 - Post merge
 
 Merged black-texture-film, modular-film into modular-identity. Source posts retained as drafts; aliases and legacy mapping updated. Build verification pending.
+
+## 2026-12-24 - Studio editor save
+
+Owner saved re-thinkable-festival (published). Existing unknown metadata retained. Build verification pending.
