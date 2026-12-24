@@ -810,3 +810,7 @@ Task 3: portfolio:6302a2db5e6243c110084aefd80e529ffb4d31805815c6d739fef1bf246d2d
 ## 24 December 2026 - Tasker batch e92b7d9c: task 3 verified, batch complete
 
 Task 3 (commit 69d31434dc085ab87ba079120c141580567ab030) verified: Workers Build succeeded 07:07:44 UTC; the live /work/unit-london/ page lists all 15 added photos in order (01-12, panoramas 13-14, reception 15). All three tasks verified; results receipt given to Enrico for Tasker Import verified results. Kit note: shrink very large originals (here 36 MB panoramas) before they go into Photos/Portfolio; 6000 px long side is plenty.
+
+## 24 December 2026 - Tasker Apply documented; live state
+
+docs/tasker.md describes Apply. Live: cardopoli build ce0e442 and website-services build 14d5ed0 succeeded (07:17 and 07:13 UTC). Not checked by Claude: the Apply button and dialog in a signed-in browser (this Chrome has no Sveltia sign-in and Claude does not type passwords). Safe first check for Enrico: on the Unit London batch, Apply should report all photos already on the post and add nothing.
