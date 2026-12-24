@@ -784,3 +784,7 @@ Enrico's merge stopped at "Unsupported media file mode: 02.mp4". 38 media files 
 ## 24 December 2026 - media files: executable flag cleared
 
 Approved: the 38 media files stored as mode 100755 (16 gif, 15 webp, 7 mp4 under content/ and static/) set to 100644 with git update-index --chmod=-x. Mode only: no content change, nothing visible. Kit note: uploads from some machines set the flag; tools reading the repository tree should treat 100644 and 100755 alike. Undo: revert this commit.
+
+## 2026-12-24 - Post merge
+
+Merged black-texture-film, modular-film into modular-identity. Source posts retained as drafts; aliases and legacy mapping updated. Build verification pending.

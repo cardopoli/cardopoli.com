@@ -2,9 +2,9 @@
 aliases:
   - /post/805635697999593472/
   - /work/commissions-2025-01-3/
-draft: false
+draft: true
 date: 2025-01-01T14:21:00
-home: true
+home: false
 feature_on_links: false
 title: MODULAR - FILM
 subtitle: ''
@@ -36,4 +36,5 @@ description: ''
 outputs:
   - html
 tumblr_id: '805635697999593472'
+merged_into: "modular-identity"
 ---
