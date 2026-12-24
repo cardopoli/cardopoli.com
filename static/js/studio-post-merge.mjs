@@ -7,13 +7,14 @@ export function planAssets(records,tree){
  if(!ref||/^https?:\/\//i.test(ref)||ref.startsWith('/'))return ref;
  if(!/^[^?#\\]+$/.test(ref)||ref.split('/').some(x=>!x||x==='.'||x==='..'||/%/.test(x)))throw Error('Unsupported local media address: '+ref);
  const from=record.path.slice(0,-'index.md'.length),blob=blobs.get(from+ref);
- if(blob&&blob.mode!=='100644')throw Error('Unsupported media file mode: '+ref);
+ // 100755 is an ordinary file with the executable flag (some uploads set it); for media it means nothing.
+ if(blob&&blob.mode!=='100644'&&blob.mode!=='100755')throw Error('Unsupported media file mode: '+ref);
  const out=blob&&from!==target?'merged-media/'+record.slug+'/'+ref:ref;
  const destination=target+out,existing=blobs.get(destination),key=blob?'git:'+blob.sha:'library:'+ref;
  if(existing&&(!blob||existing.sha!==blob.sha))throw Error('Media name collision: '+out);
  if(claims.has(out)&&claims.get(out)!==key)throw Error('Media name collision: '+out);
  claims.set(out,key);
- if(blob&&from!==target&&!existing&&!copies.some(x=>x.path===destination))copies.push({path:destination,mode:blob.mode,type:'blob',sha:blob.sha});
+ if(blob&&from!==target&&!existing&&!copies.some(x=>x.path===destination))copies.push({path:destination,mode:'100644',type:'blob',sha:blob.sha});
  return out;
  };
  return {remap,copies};

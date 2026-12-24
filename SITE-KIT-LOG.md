@@ -776,3 +776,7 @@ Live on TEST (owner browser): the sample project (has a finished file) shows no 
 ## 24 December 2026 - Past clients: fix names
 
 Enrico sorted all past jobs (90 tagged, 11 private, 38 clients) and needs to correct some. Profile: "Rename" changes the client name on all their jobs (an existing name merges the two; contact details combine, blanks filled from the old record). Each job carries its client name in a box: change it (Enter or leave the box) to move that job to another client; "Back to sorting" untags it. Grid: "Marked private (n)" lists private jobs with "Not private" (back to sorting). Server: POST do=past-rename. 135/135 tests. Undo: revert this commit.
+
+## 24 December 2026 - Post Manager merge: media with the executable flag
+
+Enrico's merge stopped at "Unsupported media file mode: 02.mp4". 38 media files in the repository (16 gif, 15 webp, 7 mp4) are stored as mode 100755 (an upload set the executable flag); the merge accepted only 100644. It now also accepts 100755 and copies merged media as 100644; anything else (links, folders) is still refused. The page imports the module with ?v=20261224 so browsers pick up the change. New test; 136/136. Not done: clearing the flag on the 38 originals (harmless for Hugo; a repository-wide metadata change, held for Enrico). Undo: revert this commit.
