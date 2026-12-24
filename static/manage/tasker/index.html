@@ -10,5 +10,6 @@ if(canonical)location.replace(canonical);else try {
  if(!header||!main)throw Error('Unexpected task service response.');
  document.getElementById('tasker-stage').replaceChildren(importTasker(header),importTasker(main));
  await import('/js/tasker-native.mjs');
+ await import('/js/tasker-apply.mjs?v=20261224');
 } catch(e){const status=document.getElementById('tasker-loading');if(status)status.textContent=e.message;else{const p=document.createElement('p');p.textContent=e.message;document.getElementById('tasker-stage').prepend(p)}document.getElementById('tasker-help').hidden=false}
 </script></body></html>

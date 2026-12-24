@@ -14,6 +14,8 @@ const ROOT = '/00_Images/00_Photos/COMMISSIONS';
 const PICKS = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/portfolio-picks.json';   // website folder, not the photo folders (those get shared with clients)
 const IMG = /\.(jpe?g|png|gif|webp|tiff?)$/i;
 const SAMPLE = 50;
+const PORTFOLIO = '/03_PROJECTS/ZZ_Websites/Cardopoli.com/Photos/Portfolio';   // the folder the build reads Portfolio/<name> from
+const APPLY_MAX = 25 * 1024 * 1024;
 
 // jobs already on cardopoli.com (folder name -> post), so the sheet can say "on the site"
 const ON_SITE = [
@@ -44,6 +46,34 @@ export async function commissionJobs(env) {
 export async function sheet(request, env, url) {
   if (!(await isOwner(request, env))) return new Response('Not found', { status: 404 });
   const d = url.searchParams.get('do');
+
+  // Apply (24 Dec 2026): copy an approved task's photos into the site's Photos/Portfolio folder, named
+  // <post>-<task tag>-NN-<original>.jpg. Originals are never touched. Re-running finds the copies already made.
+  // Very large files are refused (shrink them first): the build has to process every photo it uses.
+  if(d==='apply-copy'){
+    if(request.method!=='POST'||request.headers.get('origin')!==url.origin)return json({error:'Invalid request origin or method'},403);
+    let b;try{b=await request.json();}catch{return json({error:'Bad request'},400);}
+    const site=String(b.site||''),tag=String(b.tag||''),frames=Array.isArray(b.frames)?b.frames:[];
+    if(!/^[a-z0-9][a-z0-9-]{0,80}$/.test(site)||!/^[a-f0-9]{6,12}$/.test(tag))return json({error:'Bad post or task'},400);
+    if(!frames.length||frames.length>100||frames.some(f=>!safe(f)||!/\.(jpe?g|png|gif|webp)$/i.test(f)))return json({error:'Only JPEG, PNG, GIF or WebP photos (no TIFF)'},400);
+    const metas=await Promise.all(frames.map(async f=>{const r=await dbx(env,'files/get_metadata',{path:f});return r.ok?r.json():null;}));
+    const missing=frames.filter((f,i)=>!metas[i]||metas[i]['.tag']!=='file');
+    if(missing.length)return json({error:'Not found in Dropbox',missing},400);
+    const tooBig=frames.filter((f,i)=>metas[i].size>APPLY_MAX);
+    if(tooBig.length)return json({error:'Too large to add as they are (over 25 MB): shrink them first',tooBig},400);
+    const files=[];
+    for(let i=0;i<frames.length;i++){
+      const base=frames[i].split('/').pop().replace(/[^A-Za-z0-9._-]+/g,'-').replace(/-+/g,'-');
+      const name=site+'-'+tag+'-'+String(i+1).padStart(2,'0')+'-'+base,to=PORTFOLIO+'/'+name;
+      const r=await dbx(env,'files/copy_v2',{from_path:frames[i],to_path:to,autorename:false});
+      if(!r.ok){
+        const have=await dbx(env,'files/get_metadata',{path:to});const h=have.ok?await have.json():null;
+        if(!h||h.size!==metas[i].size)return json({error:'Dropbox would not copy '+frames[i].split('/').pop(),done:files},502);
+      }
+      files.push(name);
+    }
+    return json({ok:true,files});
+  }
 
   const projectFile='/03_PROJECTS/ZZ_Websites/Cardopoli.com/Back end/project-picks.json';
   if(d==='projects'){
