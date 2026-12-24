@@ -814,3 +814,7 @@ Task 3 (commit 69d31434dc085ab87ba079120c141580567ab030) verified: Workers Build
 ## 24 December 2026 - Tasker Apply documented; live state
 
 docs/tasker.md describes Apply. Live: cardopoli build ce0e442 and website-services build 14d5ed0 succeeded (07:17 and 07:13 UTC). Not checked by Claude: the Apply button and dialog in a signed-in browser (this Chrome has no Sveltia sign-in and Claude does not type passwords). Safe first check for Enrico: on the Unit London batch, Apply should report all photos already on the post and add nothing.
+
+## 24 December 2026 - one rules file: AGENTS.md
+
+Enrico approved: AGENTS.md is the only rules file for assistants; CLAUDE.md is now the one line `@AGENTS.md`, which makes Claude Code read AGENTS.md (it reads CLAUDE.md, not AGENTS.md, when both exist; the import works on every version). Edit AGENTS.md only. Undo: revert this commit.
