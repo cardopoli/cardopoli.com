@@ -851,3 +851,7 @@ Enrico said yes to the sketch. Each project now has one row each for Brief, Prop
 ## 26 December 2026 - Introduction above the proposals, and price tables
 
 Enrico asked for proposals to open with a recap of the questionnaire and the client's positioning. `introduction.md` in the proposals folder now shows full width above the choices: hidden until ticked like the rest, shown only with at least one ticked proposal, never something a client can choose. Plain Markdown tables are drawn as tables (built as page elements, never as HTML from the file). Long proposals stack in one readable column. Tests cover the hidden and not-a-choice cases.
+
+## 26 December 2026 - Client system interface pass
+
+Enrico asked for a decent interface everywhere in the client system. Three commits, each can be undone alone; addresses, saved answers and sign-in unchanged. Clients page: sign-in and About them use the same rows as the projects, one filled button on the front page, square corners and one typeface throughout, a readable project-number box (dark grey text on dark grey before), How it works moved into Help, Write email starts with the sign-in address. Client pages and sign-in: full width (they shrank to fit, and sat indented on a phone), steps shown as plain text instead of button-like pills, clearer titles, Back to top only where there are files. Forms: larger fields and choices on a phone, clearer remove buttons. Admin: Client links says which wording is used and which is not.

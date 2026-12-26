@@ -302,7 +302,7 @@ collections:
         label: Client links
         file: static/client-settings.json
         format: json
-        description: "Kinds of work for project numbers, and the messages on the link page (/studio/links)"
+        description: "Kinds of work for project numbers, and the wording of the emails you start from the Clients page (/studio/links)"
         fields:
           - name: kinds
             label: Kinds of work
@@ -316,16 +316,16 @@ collections:
           - name: messages
             label: Messages
             widget: object
-            hint: "{name} = the client's first name, {project} = the project, {link} = the link. Keep {link} in each."
+            hint: "{name} = the client's first name, {project} = the project, {link} = the link. Keep {link} in each message that is sent."
             fields:
-              - { name: profile, label: Profile form, widget: text }
-              - { name: brief, label: Brief, widget: text }
-              - { name: deliverables, label: Deliverables, widget: text }
-              - { name: projects, label: All their projects, widget: text }
+              - { name: profile, label: "About them: the message with the link", widget: text, required: false, hint: "Not used at the moment: the Clients page copies the plain link." }
+              - { name: brief, label: Brief, widget: text, required: false, hint: "Not used at the moment: the Clients page copies the plain link." }
+              - { name: deliverables, label: Finished files, widget: text, required: false, hint: "Not used at the moment: the Clients page copies the plain link." }
+              - { name: projects, label: All their projects, widget: text, required: false, hint: "Not used at the moment: the Clients page copies the plain link." }
               - { name: proposals_subject, label: "Proposals email: subject", widget: string, required: false }
               - { name: proposals, label: "Proposals email: message", widget: text, required: false, hint: "Empty = only the link. You can still change it before each send." }
-              - { name: email_subject, label: "Email: subject", widget: string, required: false }
-              - { name: email, label: "Email: everything in one (the Email button on a client)", widget: text, required: false, hint: "Also {passcode} = their passcode, {profile} = their profile form, {projects} = the list of their jobs with links (filled in for you)." }
+              - { name: email_subject, label: "Write email: subject", widget: string, required: false }
+              - { name: email, label: "Write email: message", widget: text, required: false, hint: "Only used for passcode sign-in. With email sign-in, Write email starts with just the links. {passcode} = their passcode, {profile} = their profile form, {projects} = the list of their jobs with links (filled in for you)." }
       - name: studio
         label: Tools
         file: static/tools/studio.json
