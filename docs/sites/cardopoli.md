@@ -77,6 +77,8 @@ Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at 
   `start` form with that service ticked. The form's sections follow the choice (`selector: needs`, sections with
   `when`). Answers go to `/04_CLIENTS/LEADS/_inbox/` (funnel setting `client: leads`).
 - Question wording is a stand-in (Claude's, from Enrico's list of services) - Enrico to rewrite in his words.
+- Proposals: optional `proposals/` folder per project, one `.md` or `.txt` file each (`# title` first). Shown at
+  `/studio/<client>/<project>/proposals`; answers are saved as `proposals-answer*.md` beside `brief.md`, newest counts.
 - Deliverables stay generic: one `deliverables/` folder per project; Enrico adds subfolders (Photos, Design,
   Files...) when a job needs them, and the deliverables page will show each as a section.
 

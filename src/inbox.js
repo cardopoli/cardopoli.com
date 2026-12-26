@@ -30,16 +30,17 @@ export async function alert(env, saved, text, form) {
   const email = field('email');
   const needs = (text.match(/^needs: (\[.*\])$/m) || [])[1];
   let parsedNeeds=[];try{const value=JSON.parse(needs||'[]');if(Array.isArray(value))parsedNeeds=value;}catch{}
-  const kind = { start: 'New lead', profile: 'Profile', brief: 'Project brief' }[form] || 'Form: ' + form;
+  const kind = { start: 'New lead', profile: 'Profile', brief: 'Project brief', proposals: 'Proposal answer' }[form] || 'Form: ' + form;
   const lines = [
     `${kind} from ${who}${what ? ' (' + what + ')' : ''}.`,
+    form === 'proposals' ? 'Chose: ' + (field('choice_title') || 'none yet') : '',
     parsedNeeds.length ? 'Needs: ' + parsedNeeds.join(', ') : '',
     email ? 'Email: ' + email + ' (reply to this email to answer them)' : '',
     '',
     'Saved in Dropbox: ' + saved,
     'Open: https://www.dropbox.com/home' + encodeURI(saved.split('/').slice(0, -1).join('/')),
     'Clients page: https://cardopoli.com/studio/links',
-  ].filter((l, i) => l || i === 3);
+  ].filter((l, i) => l || i === 4);
   const from = env.ALERT_FROM || 'info@cardopoli.com';
   const subject = `${kind}: ${who}${what ? ' - ' + what : ''}`.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);
   const replyTo = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : undefined;

@@ -1,6 +1,7 @@
 // Client pages, read live from Dropbox (the inbox app's read access):
 //   /studio/<client>                      the client's projects
 //   /studio/<client>/<project>            one project: number, brief date, deliverables
+//   /studio/<client>/<project>/proposals  proposals to compare and choose from (src/proposals.js)
 //   /studio/<client>/<project>/f/<path>   a deliverable: ?v=thumb (picture), otherwise the file itself
 // <client> is the folder name in CLIENTS_ROOT (lower case, hyphens for spaces); <project> is the name typed in the
 // brief link (the NAME part of PRO-<CLIENT>-<NAME>_<MON><YY>_<NN>; the newest such folder wins).
@@ -14,6 +15,7 @@ import { accessToken } from './inbox.js';
 import { links } from './links.js';
 import { isOwner } from './owner.js';
 const dbxFolder = path => 'https://www.dropbox.com/home' + path.split('/').map(encodeURIComponent).join('/');
+import { proposalsPage, proposalState } from './proposals.js';
 import { settings, projects as projectList, findClient, projectStatus } from './projects.js';
 
 const IMG = /\.(jpe?g|png|gif|webp|heic|tiff?)$/i;
@@ -120,6 +122,7 @@ export async function studio(request, env, url, access=null) {
   const clientEntries = await list(env, client.path_display) || [];
   const projs = projectList(clientEntries, kinds);
   const hasBrief = entries => !!entries && entries.some(f => f['.tag'] === 'file' && /^brief(-.+)?\.md$/.test(f.name));
+  const waiting = s => !!s.count && !s.answer?.choice;   // proposals shown, none chosen yet
   const cname = client.name.toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
   const base = `/studio/${encodeURIComponent(code)}`;
   const owner = !!(await isOwner(request, env));
@@ -134,7 +137,8 @@ export async function studio(request, env, url, access=null) {
     const stage = await Promise.all(projs.map(async p => {
       const [inside, done] = await Promise.all([list(env, p.path), list(env, p.path + '/deliverables')]);
       if (inside && inside.some(f => f['.tag'] === 'file' && f.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled') return null;
-      return !hasBrief(inside) ? '<b class="st-todo">Brief to fill in</b>' : done && done.length ? '<b class="st-todo">Finished files ready</b>' : 'In progress';
+      return !hasBrief(inside) ? '<b class="st-todo">Brief to fill in</b>' : done && done.length ? '<b class="st-todo">Finished files ready</b>'
+        : waiting(await proposalState(env, p.path, inside)) ? '<b class="st-todo">Proposals to choose from</b>' : 'In progress';
     }));
     const items = projs.map((p, i) => [p, stage[i]]).filter(x => x[1] !== null).reverse().map(([p, st]) => `<li><a href="${base}/${encodeURIComponent(p.slug)}"><span class="st-t">${esc(p.title)}<small>${st}</small></span><span>${esc(p.when)}</span></a></li>`).join('');
     const about = clientEntries.some(f => f['.tag'] === 'file' && f.name === 'profile.md');
@@ -200,10 +204,13 @@ export async function studio(request, env, url, access=null) {
     return Response.redirect(link, 302);
   }
 
+  if (parts[3] === 'proposals' && parts.length === 4) return proposalsPage(env, { base, proj, ownerStrip: ownerStrip(ownerLink(proj.path, 'Project in Dropbox'), '<span>An answer sent from here is saved as yours.</span>') });
+
   // ---- the project page
   if (parts.length !== 3) return notFound();
   const files = (await list(env, dRoot, true) || []).filter(e => e['.tag'] === 'file' && !e.name.startsWith('.'));
-  const briefIn = hasBrief(await list(env, proj.path));
+  const inside = await list(env, proj.path), briefIn = hasBrief(inside);
+  const offers = await proposalState(env, proj.path, inside), choose = waiting(offers) && !files.length;
   const sections = new Map();
   for (const f of files) {
     const rel = f.path_display.slice(dRoot.length + 1);
@@ -228,6 +235,6 @@ export async function studio(request, env, url, access=null) {
     return [p && `${p} picture${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`, o && `${o} file${o > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
   const jump = order.length > 1 ? `<nav class="st-jump" aria-label="Deliverable sections">${order.map((sec, n) => `<a href="#s${n}">${esc(sec || 'Files')}<b>${sections.get(sec).length}</b></a>`).join('')}</nav>` : '';
   return page(proj.title, `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">‹ Your projects</a><span aria-hidden="true"> › </span><span aria-current="page">${esc(proj.title)}</span></nav><h1>${esc(proj.title)}</h1>
-    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><ol class="st-steps" aria-label="Steps"><li class="${briefIn ? 'done' : 'now'}">${briefIn ? '✓ ' : ''}Brief</li><li class="${!briefIn ? '' : files.length ? 'done' : 'now'}">${briefIn && files.length ? '✓ ' : ''}In progress</li><li class="${files.length ? 'now' : ''}">Finished files</li></ol><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}${briefIn ? `<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Brief ✓</a>` : `<a class="st-action st-primary" href="${base}/${encodeURIComponent(slug)}/brief">Fill in the brief</a>`}${sessionControls}</nav>${ownerStrip(ownerLink(dRoot,'Finished files in Dropbox'), ownerLink(proj.path,'Project in Dropbox'))}</div>
+    <p class="st-meta">${esc(proj.folder)} · ${esc(proj.when)}${files.length ? ' · ' + count(files) : ''}</p><ol class="st-steps" aria-label="Steps"><li class="${briefIn ? 'done' : 'now'}">${briefIn ? '✓ ' : ''}Brief</li>${offers.count ? `<li class="${choose ? (briefIn ? 'now' : '') : 'done'}">${choose ? '' : '✓ '}Proposals</li>` : ''}<li class="${!briefIn || choose ? '' : files.length ? 'done' : 'now'}">${briefIn && files.length ? '✓ ' : ''}In progress</li><li class="${files.length ? 'now' : ''}">Finished files</li></ol><nav class="st-actions" aria-label="Project actions">${files.length ? `<a class="st-action st-primary" href="${zip('')}">Download all files (ZIP)</a>` : ''}${offers.count ? `<a class="st-action${choose ? ' st-primary' : ''}" href="${base}/${encodeURIComponent(slug)}/proposals">${offers.answer?.choice ? 'Proposals ✓' : 'See the proposals'}</a>` : ''}${briefIn ? `<a class="st-action" href="${base}/${encodeURIComponent(slug)}/brief">Brief ✓</a>` : `<a class="st-action st-primary" href="${base}/${encodeURIComponent(slug)}/brief">Fill in the brief</a>`}${sessionControls}</nav>${ownerStrip(ownerLink(dRoot,'Finished files in Dropbox'), ownerLink(proj.path,'Project in Dropbox'))}</div>
     ${jump}${body || '<p class="st-empty">Nothing here yet - your files will appear on this page as soon as they are ready.</p>'}<nav class="st-actions st-bottom" aria-label="Project navigation"><a class="st-action" href="${base}">‹ Your projects</a><a class="st-action" href="#top" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></nav>`);
 }

@@ -11,6 +11,7 @@ import { clientSigninMode } from './client-mode.js';
 import { commissionJobs, COMMISSIONS } from './sheet.js';
 import { read as readJson, write as writeJson } from './tasker.js';
 import { settings, projects, projectStatus, forgetCancelled, renameProject, listAll, api, writeText, readText, clientCode, makeProject, clientSlug, MONTHS } from './projects.js';
+import { proposalState } from './proposals.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okSlug = s => /^[a-z0-9-]{1,40}$/.test(s);
@@ -98,7 +99,7 @@ export async function links(request, env, url) {
       const [delivered, inside] = await Promise.all([listAll(env, p.path + '/deliverables'), listAll(env, p.path)]);
       const cancelled = !!inside && inside.some(e => e['.tag'] === 'file' && e.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled';
       return { folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
-        kind: p.kind ? p.kind.code : '', name: p.name || '', briefs: documents(inside, 'brief'), delivered: delivered ? delivered.length : null, cancelled };
+        kind: p.kind ? p.kind.code : '', name: p.name || '', briefs: documents(inside, 'brief'), proposals: await proposalState(env, p.path, inside), delivered: delivered ? delivered.length : null, cancelled };
     }));
     const signinMode=clientSigninMode(env,clientSlug(c.name));
     // Addresses that can sign in (owner page only). Missing or unreadable access.json means none.
@@ -147,6 +148,16 @@ export async function links(request, env, url) {
     const r = await writeText(env, p.path + '/status.txt', status + '\n', true);
     forgetCancelled();
     return r.ok ? json({ ok: true, status }) : json({ error: 'Dropbox said no' }, 502);
+  }
+
+  // ---- start a project's proposals: makes its proposals folder (already there is fine)
+  if (request.method === 'POST' && doing === 'proposals') {
+    const c = bySlug(String(body.client || ''));
+    const entries = c && await listAll(env, c.path_display);
+    const p = entries && projects(entries, set.kinds).find(x => x.folder === String(body.project || ''));
+    if (!p) return json({ error: 'No such project' }, 404);
+    const r = await api(env, 'files/create_folder_v2', { path: p.path + '/proposals', autorename: false });
+    return r.ok || r.status === 409 ? json({ ok: true }) : json({ error: 'Dropbox would not make the folder' }, 502);
   }
 
   // ---- past clients: the jobs, the tags and the contact details
@@ -297,6 +308,7 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>Each job</h3><ol>
 <li><b>+ New project</b>: kind of work, the month, a name if you have one.</li>
 <li>The project shows its steps (Brief › In progress › Finished files) and one <b>Next</b> button: copy the brief link, or fill the brief in yourself on a call.</li>
+<li>To offer a choice first, press <b>Add proposals</b> and put one text file per proposal (.md or .txt) in the folder it makes, with # and the title on the first line. The client compares them, chooses one and can comment; the answer shows on the project. A file shows as soon as it is there, so keep drafts in working.</li>
 <li>Put the finished files in <b>Finished files in Dropbox</b>. Subfolders (Photos, Video…) become sections on their page.</li>
 <li><b>Copy files link</b> and send it. Adding or removing files later updates their page by itself.</li></ol>
 <h3>Good to know</h3><ul>
@@ -361,6 +373,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:14px 0}.steps li{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}.steps li.done{color:var(--ok);border-color:currentColor}.steps li.now{color:var(--owner-panel,#fff);background:var(--ink);border-color:var(--ink)}
 .next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.next-label{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.next .note a{color:inherit}
 .more{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.prop-answer{padding:12px 0;border-top:1px solid var(--line)}.prop-answer b{font-weight:500}.prop-answer small{display:block;color:var(--dim);font-size:13px;margin-top:2px}.prop-answer p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.more a:hover,.foot a:hover{color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0}.foot .btn{margin-left:auto}
 .lead .row{border-top:1px solid var(--line)}.lead:first-child .row{border-top:0}.lead-board{padding:0 18px 16px}
@@ -582,15 +595,17 @@ async function client(s){
   o+='<div class="sec-row"><h2 class="sec">Projects</h2>'+(r.codeSet?'<button class="btn small" id="np">+ New project</button>':'')+'</div><div id="npp"></div>';
   const live=r.projects.filter(p=>!p.cancelled),gone=r.projects.filter(p=>p.cancelled);
   o+=live.length?live.map(p=>{
-    const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2;
-    const next=[
+    const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2,o=p.proposals||{},ans=o.answer,offering=o.folder&&stage===1&&!(ans&&ans.choice);
+    const propFolder=p.dropbox+'/proposals';
+    const next=offering?(o.count?[copy(plink+'/proposals','Copy proposals link','primary'),'Send '+h(who)+' the link to choose from '+o.count+' proposal'+(o.count===1?'':'s')+'.']:o.count===null?['','Could not check the proposals in Dropbox. Reload to try again.']:[ext(propFolder,'Proposals folder in Dropbox','primary'),'One text file per proposal (.md or .txt), with # and the title on the first line. They show on the client view straight away.']):[
       [copy(plink+'/brief','Copy brief link','primary')+ext(path+'/brief','Fill in the brief yourself'),'Send '+h(who)+' the link, or fill it in yourself on a call.'],
       [ext(p.dropbox+'/deliverables','Finished files in Dropbox','primary'),'Put the finished files there. They show on the client view straight away.'],
       [copy(plink,'Copy files link','primary'),files+' finished file'+(files===1?'':'s')+'. Send '+h(who)+' the link.']][stage];
     return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
-     +steps([['Brief',briefIn?'done':'now'],['In progress',stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']])
+     +steps([['Brief',briefIn?'done':'now']].concat(o.folder?[['Proposals',offering?'now':ans&&ans.choice||stage===2?'done':'later']]:[],[['In progress',offering?'later':stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']]))
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +'<p class="more">'+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
+     +(ans?'<div class="prop-answer"><b>'+(ans.unreadable?'Could not read the answer to the proposals':ans.choice?'Chose: '+h(ans.title):'Proposals: comment, none chosen yet')+'</b><small>'+h([day(ans.at),ans.by==='owner'?'sent from your browser':''].filter(Boolean).join(' · '))+(ans.changed?' <span class="warn">That proposal has changed since.</span>':'')+'</small>'+(ans.comment?'<p>'+h(ans.comment)+'</p>':'')+'</div>':'')
+     +'<p class="more">'+(o.count?tiny(path+'/proposals','Proposals ('+o.count+')'):'')+(o.folder?(offering&&!o.count?'':tiny(propFolder,'Proposals in Dropbox')):'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!o.count?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
@@ -601,6 +616,7 @@ async function client(s){
   const setStatus=async(project,status)=>{const x=await post('status',{client:s,project,status});if(x.error)alert(x.error);else client(s)};
   $$('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Cancel '+b.dataset.title+'? '+who+' stops seeing it and its links stop opening. You can restore it.'))setStatus(b.dataset.cancel,'cancelled')});
   $$('[data-restore]').forEach(b=>b.onclick=()=>setStatus(b.dataset.restore,'active'));
+  $$('[data-propose]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await post('proposals',{client:s,project:b.dataset.propose});if(x.error){alert(x.error);b.disabled=false}else client(s)});
   $$('[data-rename]').forEach(b=>b.onclick=()=>newProject(c,r.projects.find(x=>x.folder===b.dataset.rename)));
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);

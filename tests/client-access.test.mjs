@@ -304,3 +304,58 @@ test('analysis.md: owner Clients page only, next to the right answers, never on 
   assert.deepEqual(writes,[]);
  });
 });
+
+test('proposals: signed-in client compares, chooses and comments; every answer kept; only that client and project',async()=>{
+ forgetCancelled();const f=fixture();const base='/04_CLIENTS/TEST',proj=base+'/PRO-TEST-SAMPLE_DEC26_01',p='/studio/test/sample/proposals';
+ const file=(name,at,size=40)=>({'.tag':'file',name,size,server_modified:at}),dir=(name,path)=>({'.tag':'folder',name,path_display:path});
+ const T='2026-12-26T10:00:00Z',lists={[base]:[dir('PRO-TEST-SAMPLE_DEC26_01',proj)],[proj]:[file('brief.md',T),dir('working',proj+'/working')],[proj+'/proposals']:[]};
+ const texts={[proj+'/proposals/10-last.md']:'Plain last',[proj+'/proposals/2-second.md']:'# Second <b>\n\nTwo & <script>bad()</script>',[proj+'/proposals/1-first.txt']:'# First way\r\n\r\nOne',[proj+'/working/draft.md']:'SECRET DRAFT'};
+ const mails=[],folders=[];f.env.WEBSITE_MAIL={available:async()=>true,sendLead:async m=>{mails.push(m);return {accepted:true}}};
+ let clock=0;const fallback=f.fetcher;
+ f.fetcher=async(url,init)=>{const u=String(url);
+  if(u.endsWith('/list_folder')){const l=lists[JSON.parse(init.body).path];if(l)return Response.json({entries:l,has_more:false});}
+  if(u.endsWith('/create_folder_v2')){folders.push(JSON.parse(init.body).path);return Response.json({});}
+  if(u.endsWith('/files/download')){const t=texts[JSON.parse(init.headers['dropbox-api-arg']).path];if(t!==undefined)return new Response(t);}
+  if(u.endsWith('/upload')){const a=JSON.parse(init.headers['dropbox-api-arg']);assert.equal(a.mode,'add');assert.equal(a.autorename,true);while(texts[a.path]!==undefined)a.path=a.path.replace(/\.md$/,' (1).md');
+   texts[a.path]=new TextDecoder().decode(init.body);lists[proj].push(file(a.path.split('/').pop(),'2026-12-27T10:00:0'+(++clock)+'Z'));return Response.json({});}
+  return fallback(url,init);};
+ const own='cp_links='+await hash(owner),page=async(path,c=sessionCookie)=>(await worker.fetch(get(path,c),f.env)).text();
+ const send=(body,c=sessionCookie,path=p)=>worker.fetch(jsonPost(path,body,c),f.env);
+ const state=async()=>(await (await worker.fetch(get('/studio/links?do=client&c=test',own),f.env)).json()).projects[0].proposals;
+ await mocked(f,async()=>{
+  assert.doesNotMatch(await page('/studio/test/sample'),/Proposals/);assert.deepEqual(await state(),{folder:false,count:0,answer:null});
+  assert.equal((await send({choice:'',comment:'hi'})).status,404);
+  // the owner makes the folder; nobody else can
+  const make=c=>worker.fetch(jsonPost('/studio/links?do=proposals',{client:'test',project:'PRO-TEST-SAMPLE_DEC26_01'},c),f.env);
+  await make(sessionCookie);assert.deepEqual(folders,[]);assert.equal((await make(own)).status,200);assert.deepEqual(folders,[proj+'/proposals']);
+  lists[proj].push(dir('proposals',proj+'/proposals'));
+  assert.match(await page(p),/No proposals here yet/);
+  lists[proj+'/proposals'].push(file('10-last.md',T),file('2-second.md',T),file('1-first.txt',T),file('.hidden.md',T),file('price.pdf',T));
+  // page: in number order, file text never becomes HTML, drafts stay private
+  const html=await page(p);assert.deepEqual([...html.matchAll(/Proposal \d<\/span>([^<]*)/g)].map(m=>m[1]),['First way','Second &lt;b&gt;','last']);
+  assert.ok(html.includes('&lt;script&gt;bad()'));assert.doesNotMatch(html,/<script>bad|SECRET DRAFT|hidden\.md|price\.pdf|Only you see this/);
+  assert.match(await page('/studio/test/sample'),/See the proposals/);assert.match(await page('/studio/test'),/Proposals to choose from/);
+  // refused: signed out, another client, another site, no answer, unknown or changed file
+  assert.equal((await worker.fetch(get(p),f.env)).status,401);
+  const pick={choice:'1-first.txt',saved:T,comment:'Can we start in January?\n\n**Comment**\n\n"quoted"'};
+  assert.equal((await send(pick,'')).status,403);assert.equal((await send(pick,sessionCookie,'/studio/other/sample/proposals')).status,403);
+  assert.equal((await worker.fetch(new Request(site+p,{method:'POST',headers:{origin:'https://elsewhere.test',cookie:sessionCookie,'content-type':'application/json'},body:JSON.stringify(pick)}),f.env)).status,403);
+  assert.equal((await send({choice:'',comment:'  '})).status,400);assert.equal((await send({choice:'',comment:'x'.repeat(5001)})).status,400);assert.equal((await send({choice:'',comment:'x'.repeat(40000)})).status,400);
+  for(const choice of ['nope.md','../working/draft.md'])assert.equal((await send({...pick,choice})).status,409);
+  assert.equal((await send({...pick,saved:'2026-12-01T00:00:00Z'})).status,409);
+  assert.equal(clock,0);assert.equal(mails.length,0);
+  // a comment without a choice, then a choice: both kept, the newest counts
+  assert.equal((await send({choice:'',comment:'Not sure'})).status,200);
+  assert.match(texts[proj+'/proposals-answer.md'],/^choice: ""$/m);assert.match(await page('/studio/test'),/Proposals to choose from/);
+  assert.equal((await send(pick)).status,200);assert.equal(clock,2);
+  const s=await state();assert.equal(s.count,3);assert.equal(s.answer.title,'First way');assert.equal(s.answer.comment,pick.comment);assert.equal(s.answer.by,'client');assert.equal(s.answer.changed,false);
+  assert.match(mails[1].text,/Proposal answer from TEST[\s\S]*Chose: First way/);assert.equal(mails[1].replyTo,email);
+  assert.match(await page(p),/You chose: First way/);assert.match(await page('/studio/test/sample'),/Proposals ✓/);assert.doesNotMatch(await page('/studio/test'),/Proposals to choose from/);
+  lists[proj+'/proposals'].find(e=>e.name==='1-first.txt').server_modified='2026-12-28T10:00:00Z';
+  assert.equal((await state()).answer.changed,true);assert.match(await page(p),/has changed since you chose it/);
+  // the owner's own answer is marked as such; a cancelled project is closed
+  assert.equal((await send({choice:'',comment:'On a call'},own)).status,200);assert.equal((await state()).answer.by,'owner');
+  forgetCancelled();lists[proj].push(file('status.txt',T));f.statuses.set(proj+'/status.txt','cancelled\n');
+  assert.equal((await worker.fetch(get(p,sessionCookie),f.env)).status,404);assert.equal((await send(pick)).status,404);
+ });forgetCancelled();
+});

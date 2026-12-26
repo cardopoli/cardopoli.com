@@ -20,6 +20,7 @@
 
 import { inbox } from './inbox.js';
 import { formContext } from './client-forms.js';
+import { answerProposals } from './proposals.js';
 import { studio } from './studio.js';
 import { sheet } from './sheet.js';
 import { cancelledFor, settings } from './projects.js';
@@ -178,8 +179,8 @@ export default {
         !await isOwner(request, env) && await cancelledFor(env, projectPath[1], projectPath[2], (await settings(env, url.origin)).kinds);
       const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
       // Same-path JSON submission receives the existing owner or client session.
-      const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/brief)\/?$/);
-      const readForm = submission && request.method === 'GET' && url.searchParams.get('saved') === '1';
+      const submission = url.pathname.match(/^\/studio\/([a-z0-9-]{1,40})\/(profile|([a-z0-9-]{1,40})\/(brief|proposals))\/?$/);
+      const readForm = submission && submission[4] !== 'proposals' && request.method === 'GET' && url.searchParams.get('saved') === '1';
       if (submission && (readForm || request.method === 'POST' && /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || ''))) {
         const client = submission[1], profile = submission[2] === 'profile';
         const owner=!reservedClient(client)&&await isOwner(request,env);
@@ -189,6 +190,7 @@ export default {
           return Response.json({error:'Sign in to your private Studio page first.'},{status:403,headers:{'cache-control':'no-store'}});
         if (!owner && await closedProject()) return notFound();
         const scope = {client, profile, project:submission[3] || '', ...(access?{folder:access.folder}:{})};
+        if (submission[4] === 'proposals') return privateResponse(await answerProposals(request, env, scope, {owner:!!owner, email:access?.session.email || ''}));
         if (readForm) {
           if (url.origin !== CLIENT_ORIGIN) return privateResponse(Response.json({error:'Private page not available.'},{status:403}));
           return await formContext(env,url.origin,scope,owner);

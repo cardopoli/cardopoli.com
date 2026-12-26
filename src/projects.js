@@ -170,6 +170,7 @@ export async function renameProject(env, folder, code, kinds, fromFolder, { kind
   if (!cur) return { error: 'No such project' };
   const [inside, done] = await Promise.all([listAll(env, cur.path), listAll(env, cur.path + '/deliverables')]);
   if (!inside || inside.some(e => e['.tag'] === 'file' && /^brief(-.+)?\.md$/.test(e.name))) return { error: 'It already has a brief, so its links are out: cancel it and make a new one instead' };
+  if (inside.some(e => e['.tag'] === 'folder' && e.name.toLowerCase() === 'proposals') && (await listAll(env, cur.path + '/proposals') || [1]).length) return { error: 'It already has proposals: cancel it and make a new one instead' };
   if (done === null || done.length) return { error: 'It already has finished files: cancel it and make a new one instead' };
   const nn = cur.mon === mon && cur.yy === yy ? cur.nn : Math.max(0, ...mine.filter(p => p.mon === mon && p.yy === yy).map(p => p.nn)) + 1;
   const number = `PRO-${code}${K ? '-' + K.code : ''}${NAME ? '-' + NAME : ''}_${mon}${yy}_${String(nn).padStart(2, '0')}`;
