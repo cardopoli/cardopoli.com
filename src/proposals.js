@@ -62,7 +62,7 @@ async function latestAnswer(env, projectPath, inside) {
 }
 
 // For the project steps: is there a folder, how many are offered, what was answered. owner = true (Clients page only)
-// adds every proposal's title with its tick, and when the last email went out.
+// adds every proposal in full with its tick, and when the last email went out.
 export async function proposalState(env, projectPath, inside, owner = false) {
   const folder = !!inside && inside.some(e => e['.tag'] === 'folder' && e.name.toLowerCase() === 'proposals');
   if (!folder) return { folder: false, count: 0, answer: null };
@@ -75,7 +75,7 @@ export async function proposalState(env, projectPath, inside, owner = false) {
   if (!owner) return state;
   const mail = newest(inside.filter(isEmail));
   const [texts, sent] = await Promise.all([Promise.all((files || []).map(f => f.size > MAX_TEXT ? null : readText(env, f.path))), mail ? readText(env, projectPath + '/' + mail.name) : null]);
-  state.files = (files || []).map((f, i) => ({ file: f.file, title: parseProposal(f.file, texts[i] || '').title, on: names.includes(f.file), tooLong: f.size > MAX_TEXT }));
+  state.files = (files || []).map((f, i) => ({ file: f.file, ...parseProposal(f.file, texts[i] || ''), unread: texts[i] === null, on: names.includes(f.file), tooLong: f.size > MAX_TEXT }));
   state.sent = mail ? { at: frontMatter(sent || '', 'date') || mail.server_modified || '', to: frontMatter(sent || '', 'to') } : null;
   return state;
 }

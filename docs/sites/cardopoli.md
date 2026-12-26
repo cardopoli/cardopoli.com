@@ -79,7 +79,8 @@ Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at 
 - Question wording is a stand-in (Claude's, from Enrico's list of services) - Enrico to rewrite in his words.
 - Proposals: optional `proposals/` folder per project, one `.md` or `.txt` file each (`# title` first). Shown at
   `/studio/<client>/<project>/proposals`; answers are saved as `proposals-answer*.md` beside `brief.md`, newest counts.
-  Only files ticked on the Clients page show (`proposals-offered.json`). Email these sends the link from this Worker's
+  Enrico's own page, `/studio/links#<client>/<project>`, shows every proposal in full with a tick and an Edit link to
+  Dropbox. Only ticked files show to the client (`proposals-offered.json`). Email these sends the link from this Worker's
   EMAIL binding when Enrico confirms; a copy is kept as `proposals-email-*.md`.
 - Deliverables stay generic: one `deliverables/` folder per project; Enrico adds subfolders (Photos, Design,
   Files...) when a job needs them, and the deliverables page will show each as a section.

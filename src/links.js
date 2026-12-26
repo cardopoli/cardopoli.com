@@ -323,7 +323,7 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>Each job</h3><ol>
 <li><b>+ New project</b>: kind of work, the month, a name if you have one.</li>
 <li>The project shows its steps (Brief › In progress › Finished files) and one <b>Next</b> button: copy the brief link, or fill the brief in yourself on a call.</li>
-<li>To offer a choice first, press <b>Add proposals</b> and put one text file per proposal (.md or .txt) in the folder it makes, with # and the title on the first line. <b>Tick</b> the ones the client should see: the rest stay hidden. <b>Email these</b> opens an email with the link; it goes only when you press Send, to the client's sign-in address, with a copy to you. The client compares, chooses one and can comment; the answer shows on the project.</li>
+<li>To offer a choice first, press <b>Add proposals</b> and put one text file per proposal (.md or .txt) in the folder it makes, with # and the title on the first line. Press <b>Proposals</b> on the project to read them all and <b>tick</b> the ones the client should see: the rest stay hidden. <b>Email these</b> opens an email with the link; it goes only when you press Send, to the client's sign-in address, with a copy to you. The client compares, chooses one and can comment; the answer shows on the project.</li>
 <li>Put the finished files in <b>Finished files in Dropbox</b>. Subfolders (Photos, Video…) become sections on their page.</li>
 <li><b>Copy files link</b> and send it. Adding or removing files later updates their page by itself.</li></ol>
 <h3>Good to know</h3><ul>
@@ -388,7 +388,11 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:14px 0}.steps li{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}.steps li.done{color:var(--ok);border-color:currentColor}.steps li.now{color:var(--owner-panel,#fff);background:var(--ink);border-color:var(--ink)}
 .next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.next-label{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.next .note a{color:inherit}
 .more{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.offer,.to{border:0;margin:0;min-width:0;padding:12px 0}.offer{border-top:1px solid var(--line)}.offer legend,.to legend{float:left;width:100%;padding:0;margin:0 0 6px;font-weight:500}.offer legend+*,.to legend+*{clear:both}.to legend{font-weight:400;font-size:13px}.offer label,.grid .to label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:36px;font-size:15px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}.offer input,.to input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--ink)}.offer .note{margin:6px 0 0}.offer .btn{margin-top:10px}.offer-mail .panel{margin:4px 0 12px}.offer-mail textarea{width:100%;box-sizing:border-box}
+.to{border:0;margin:0;min-width:0;padding:12px 0}.to legend{float:left;width:100%;padding:0;margin:0 0 6px;font-size:13px}.to legend+*{clear:both}.grid .to label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:36px;font-size:15px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}.to input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--ink)}.offer-mail .panel{margin:12px 0}.offer-mail textarea{width:100%;box-sizing:border-box}
+.st-wrap:has(>#app.wide){width:100%;max-width:1280px;box-sizing:border-box}#app.wide{max-width:1200px}.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:0 0 20px;align-items:start}.pv{border:1px solid var(--line);background:var(--owner-panel,#fff);min-width:0}.pv.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:14px}.pv-top label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--dim)}.pv.on .pv-top label{color:var(--ink);font-weight:500}.pv-top input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink)}.pv-top a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:8px 0}
+.pv h2{font:500 19px/1.3 var(--cp-font);margin:16px 16px 0;overflow-wrap:anywhere}.pv .cb-notes{border:0;padding:10px 16px 16px;background:none}
+.pv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--ink);background:var(--owner-panel,#fff);padding:14px 16px}.pv-say{flex:1 1 260px;font-weight:500}.pv-say.bad{color:var(--bad)}#app.wide .project{padding:0;border:0}#app.wide .prop-answer{border:1px solid var(--line);padding:14px 16px;margin:0 0 16px}
 .prop-answer{padding:12px 0;border-top:1px solid var(--line)}.prop-answer b{font-weight:500}.prop-answer small{display:block;color:var(--dim);font-size:13px;margin-top:2px}.prop-answer p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.more a:hover,.foot a:hover{color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0}.foot .btn{margin-left:auto}
@@ -490,7 +494,7 @@ const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">7</span><span><b>Copy files link</b> and send it. Done.</span></li></ol></div></div>';
 
 // ---------- Clients
-function home(){document.title='Clients · cardopoli';
+function home(){app.className='';document.title='Clients · cardopoli';
   const state=c=>!c.signin?'<span class="warn">No sign-in email</span>':!c.about?'About them: not answered':c.projects+' project'+(c.projects===1?'':'s');
   const rows=L.clients.map(c=>c.ok?'<a class="row" href="#'+h(c.slug)+'"><span class="who"><b>'+h(nice(c.name))+'</b><small>'+state(c)+'</small></span><span class="go">›</span></a>'
     :'<div class="row"><span class="who"><b>'+h(c.name)+'</b><small>Rename this folder in Dropbox: letters, numbers, spaces and hyphens only</small></span></div>').join('');
@@ -589,10 +593,10 @@ function newClient(lead,preset){const p=$('#ncp');const name=lead?nice(lead.who)
   p.scrollIntoView({block:'start',behavior:'smooth'})}
 
 // ---------- One client: sign-in, about them, projects. Each project: its steps and one Next button.
-async function client(s,quiet){const keep=scrollY;
+async function client(s){app.className='';
   const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
   const crumb='<nav class="crumb" aria-label="Breadcrumb"><a href="#">‹ Clients</a><span aria-hidden="true">›</span><span aria-current="page">'+h(nice(c.name))+'</span></nav>';
-  if(!quiet)app.innerHTML=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading…</p></div></div>';
+  app.innerHTML=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">Loading…</p></div></div>';
   let r;
   try{const response=await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'});r=await response.json();if(!response.ok&&!r.error)throw Error('Could not load client');}catch(e){if(location.hash.slice(1)===s)$('.sub').textContent='Could not load this client. Reload to try again.';return;}
   if(location.hash.slice(1)!==s)return;
@@ -619,39 +623,64 @@ async function client(s,quiet){const keep=scrollY;
   const live=r.projects.filter(p=>!p.cancelled),gone=r.projects.filter(p=>p.cancelled);
   o+=live.length?live.map(p=>{
     const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2,o=p.proposals||{},ans=o.answer,offering=o.folder&&stage===1&&!(ans&&ans.choice);
-    const propFolder=p.dropbox+'/proposals';
-    const list=o.files||[],canMail=email&&emails.length&&o.count,mailBtn=cls=>canMail?'<button class="btn small'+cls+'" data-offermail="'+h(p.folder)+'">'+(o.sent?'Email again':'Email these')+'</button>':'';
-    const next=offering?(o.count?[mailBtn(o.sent?'':' primary')+copy(plink+'/proposals','Copy proposals link',canMail?'':'primary'),o.sent?'Emailed. Waiting for '+h(who)+' to choose.':h(who)+' can choose from '+o.count+' proposal'+(o.count===1?'':'s')+'.'+(email&&!emails.length?' Add a sign-in email above to send them from here.':'')]:list.length?['','Tick the proposals '+h(who)+' should see.']:o.count===null?['','Could not check the proposals in Dropbox. Reload to try again.']:[ext(propFolder,'Proposals folder in Dropbox','primary'),'One text file per proposal (.md or .txt), with # and the title on the first line. Then reload and tick the ones to show.']):[
+    const list=o.files||[],open=cls=>'<a class="btn small'+cls+'" href="#'+h(s)+'/'+h(p.slug)+'">Proposals</a>',shown=!list.length?'None written yet.':'You have '+list.length+', '+h(who)+' can see '+(o.count||'none')+'.'+(o.sent?' Emailed '+h(day(o.sent.at))+'.':'');
+    const next=offering?[open(' primary'),o.count===null?'Could not check the proposals in Dropbox. Reload to try again.':shown]:[
       [copy(plink+'/brief','Copy brief link','primary')+ext(path+'/brief','Fill in the brief yourself'),'Send '+h(who)+' the link, or fill it in yourself on a call.'],
       [ext(p.dropbox+'/deliverables','Finished files in Dropbox','primary'),'Put the finished files there. They show on the client view straight away.'],
       [copy(plink,'Copy files link','primary'),files+' finished file'+(files===1?'':'s')+'. Send '+h(who)+' the link.']][stage];
     return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
      +steps([['Brief',briefIn?'done':'now']].concat(o.folder?[['Proposals',offering?'now':ans&&ans.choice||stage===2?'done':'later']]:[],[['In progress',offering?'later':stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']]))
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +(list.length?'<fieldset class="offer" data-offer="'+h(p.folder)+'"><legend>Proposals '+h(who)+' sees</legend>'+list.map(f=>'<label><input type="checkbox" value="'+h(f.file)+'"'+(f.on?' checked':'')+(f.tooLong&&!f.on?' disabled':'')+'><span>'+h(f.title)+(f.tooLong?' <small class="warn">Too long to show</small>':'')+'</span></label>').join('')+'<p class="note" role="status">'+(o.sent?'Emailed '+h(day(o.sent.at))+(o.sent.to?' to '+h(o.sent.to):'')+'.':'Unticked ones stay hidden.')+'</p>'+(offering?'':mailBtn(''))+'</fieldset><div class="offer-mail"></div>':'')
-     +(ans?'<div class="prop-answer"><b>'+(ans.unreadable?'Could not read the answer to the proposals':ans.choice?'Chose: '+h(ans.title):'Proposals: comment, none chosen yet')+'</b><small>'+h([day(ans.at),ans.by==='owner'?'sent from your browser':''].filter(Boolean).join(' · '))+(ans.changed?' <span class="warn">That proposal has changed since.</span>':'')+'</small>'+(ans.comment?'<p>'+h(ans.comment)+'</p>':'')+'</div>':'')
-     +'<p class="more">'+(o.count?tiny(path+'/proposals','Proposals ('+o.count+')'):'')+(o.folder?(offering&&!list.length?'':tiny(propFolder,'Proposals in Dropbox')):'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish')+(p.analysis?analysisBtn.replace('>Analysis','>Brief analysis').replace('btn small','linkish'):''):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!list.length?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
+     +(o.folder&&!offering?'<div class="next">'+open('')+'<span class="note">'+shown+'</span></div>':'')
+     +(ans?answerBox(ans):'')
+     +'<p class="more">'+(o.folder?'':'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish')+(p.analysis?analysisBtn.replace('>Analysis','>Brief analysis').replace('btn small','linkish'):''):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!list.length?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
   o+='<p class="foot">'+tiny(r.dropbox,'Client folder in Dropbox')+'<button class="btn small" data-help>Help</button></p>';
-  app.innerHTML=o;if(quiet)scrollTo(0,keep);
+  app.innerHTML=o;
   $('#em').onclick=()=>emailPanel(c);
   if($('#acc'))$('#acc').onclick=()=>accessPanel(c);
   const setStatus=async(project,status)=>{const x=await post('status',{client:s,project,status});if(x.error)alert(x.error);else client(s)};
   $$('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Cancel '+b.dataset.title+'? '+who+' stops seeing it and its links stop opening. You can restore it.'))setStatus(b.dataset.cancel,'cancelled')});
   $$('[data-restore]').forEach(b=>b.onclick=()=>setStatus(b.dataset.restore,'active'));
-  $$('[data-propose]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await post('proposals',{client:s,project:b.dataset.propose});if(x.error){alert(x.error);b.disabled=false}else client(s)});
-  // Ticks save at once, one change at a time; the page then redraws in place.
-  $$('[data-offer]').forEach(f=>f.onchange=async e=>{const all=$$('input',f),was=e.target,files=all.filter(i=>i.checked).map(i=>i.value),note=$('.note',f);all.forEach(i=>i.disabled=true);$('.offer-mail',f.parentNode).innerHTML='';note.className='note';note.textContent='Saving…';
-    let x;try{x=await post('offer',{client:s,project:f.dataset.offer,files})}catch(err){x={error:'Could not save. Try again.'}}
-    if(x.error){was.checked=!was.checked;all.forEach(i=>i.disabled=false);note.className='note bad';note.textContent=x.error;return}
-    await client(s,true);const again=$$('[data-offer] input').find(i=>i.value===was.value&&i.closest('[data-offer]').dataset.offer===f.dataset.offer);if(again)again.focus({preventScroll:true})});
-  $$('[data-offermail]').forEach(b=>b.onclick=()=>offerMail(c,r.projects.find(x=>x.folder===b.dataset.offermail),b.closest('.project')));
+  $$('[data-propose]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await post('proposals',{client:s,project:b.dataset.propose});if(x.error){alert(x.error);b.disabled=false}else location.hash=s+'/'+r.projects.find(p=>p.folder===b.dataset.propose).slug});
   $$('[data-rename]').forEach(b=>b.onclick=()=>newProject(c,r.projects.find(x=>x.folder===b.dataset.rename)));
   if(!r.codeSet){$('#savecode').onclick=async()=>{const m=$('#cmsg');m.className='note';m.textContent='Saving…';const x=await post('code',{client:s,code:$('#code').value});if(x.error){m.className='note bad';m.textContent=x.error}else client(s)}}
   else $('#np').onclick=()=>newProject(c);
 }
+const answerBox=ans=>'<div class="prop-answer"><b>'+(ans.unreadable?'Could not read the answer to the proposals':ans.choice?'Chose: '+h(ans.title):'Proposals: comment, none chosen yet')+'</b><small>'+h([day(ans.at),ans.by==='owner'?'sent from your browser':''].filter(Boolean).join(' · '))+(ans.changed?' <span class="warn">That proposal has changed since.</span>':'')+'</small>'+(ans.comment?'<p>'+h(ans.comment)+'</p>':'')+'</div>';
+// ---------- Enrico's own page for one project's proposals: every one in full, ticked or not. The client's page only ever
+// shows the ticked ones. Ticks save at once, one at a time; the page then redraws in place.
+async function proposalsView(s,slug,quiet){
+  const here=s+'/'+slug,keep=scrollY,c=L.clients.find(x=>x.slug===s);if(!c)return home();app.className='wide';document.title='Proposals · '+nice(c.name);
+  const top=x=>'<nav class="crumb" aria-label="Breadcrumb"><a href="#">‹ Clients</a><span aria-hidden="true">›</span><a href="#'+h(s)+'">'+h(nice(c.name))+'</a><span aria-hidden="true">›</span><span aria-current="page">'+h(x)+'</span></nav>';
+  if(!quiet)app.innerHTML=top('Proposals')+'<div class="top"><div><h1>Proposals</h1><p class="sub" role="status">Loading…</p></div></div>';
+  const stop=t=>{if(decodeURIComponent(location.hash.slice(1))===here)app.innerHTML=top('Proposals')+'<div class="top"><div><h1>Proposals</h1><p class="sub" role="alert">'+h(t)+'</p></div></div>'};
+  let r;try{r=await(await fetch('/studio/links?do=client&c='+encodeURIComponent(s),{redirect:'manual'})).json()}catch(e){return stop('Could not load the proposals. Reload to try again.')}
+  if(!window.ClientBoard&&document.readyState==='loading')await new Promise(go=>addEventListener('DOMContentLoaded',go,{once:true}));
+  if(decodeURIComponent(location.hash.slice(1))!==here)return;
+  if(r.error)return stop(r.error);c.r=r;
+  const p=r.projects.find(x=>x.slug===slug);if(!p||p.cancelled)return stop(p?'This project is cancelled. Restore it on the client’s page first.':'No such project.');
+  const o=p.proposals||{},list=o.files||[],who=first(c.name),link=L.origin+'/studio/'+s+'/'+slug+'/proposals',folder=p.dropbox+'/proposals',mail=r.signinMode!=='passcode'&&r.emails.length;
+  if(o.count===null)return stop('Could not check the proposals in Dropbox. Reload to try again.');
+  const add=!o.folder?'<button class="btn small" data-make>Add proposals</button>':'<a class="btn small" href="'+h(folder)+'" target="_blank" rel="noopener">Proposals folder in Dropbox ↗</a>';
+  app.innerHTML=top(p.title+': proposals')+'<div class="top"><div><h1>Proposals</h1><p class="sub">'+h(p.title)+' · Only you see this page. Tick the ones '+h(who)+' can see.</p></div><div class="acts">'+add+'</div></div>'
+   +(o.answer?answerBox(o.answer):'')
+   +(list.length?'<div class="pv-grid">'+list.map(f=>'<article class="pv'+(f.on?' on':'')+'"><div class="pv-top"><label><input type="checkbox" value="'+h(f.file)+'" aria-label="Show to '+h(who)+': '+h(f.title)+'"'+(f.on?' checked':'')+(f.tooLong&&!f.on?' disabled':'')+'><span>'+(f.on?h(who)+' can see this':'Hidden from '+h(who))+'</span></label><a href="'+h(folder)+'?preview='+encodeURIComponent(f.file)+'" target="_blank" rel="noopener" aria-label="Edit '+h(f.title)+' in Dropbox">Edit ↗</a></div><h2>'+h(f.title)+'</h2><div class="cb-notes"></div></article>').join('')+'</div>'
+     +'<div class="project"><div class="pv-bar"><span role="status" class="pv-say">'+h(who)+(o.count?' can see '+o.count+' of '+list.length:' can’t see any of these yet')+'. '+(o.sent?'Emailed '+h(day(o.sent.at))+(o.sent.to?' to '+h(o.sent.to):'')+'.':'Not emailed yet.')+(mail?'':' Add a sign-in email on the client’s page to email them from here.')+'</span>'
+      +(o.count?'<a class="btn small" href="'+h(link)+'" target="_blank" rel="noopener">See as client ↗</a><button class="btn small'+(mail?'':' primary')+'" data-copy="'+h(link)+'">Copy link</button>':'')
+      +(mail?'<button class="btn small primary" id="pvmail"'+(o.count?'':' disabled')+'>'+(o.sent?'Email again':'Email these')+'</button>':'')+'</div><div class="offer-mail"></div></div>'
+    :'<p class="empty">No proposals yet. '+(o.folder?'Put one text file per proposal (.md or .txt) in the Dropbox folder, with # and the title on the first line, then reload this page.':'Press Add proposals to make their folder in Dropbox.')+'</p>');
+  $$('.pv .cb-notes',app).forEach((e,i)=>{const f=list[i];if(f.tooLong||f.unread||!f.text)e.textContent=f.tooLong?'Too long to show.':f.unread?'Could not read this file. Reload to try again.':'Only a title so far.';else if(window.ClientBoard&&ClientBoard.notes)ClientBoard.notes(e,f.text);else{e.style.whiteSpace='pre-wrap';e.textContent=f.text}});
+  if(quiet)scrollTo(0,keep);
+  if($('[data-make]'))$('[data-make]').onclick=async e=>{e.target.disabled=true;const x=await post('proposals',{client:s,project:p.folder});if(x.error){alert(x.error);e.target.disabled=false}else proposalsView(s,slug,true)};
+  if($('#pvmail'))$('#pvmail').onclick=()=>offerMail(c,p,$('.project',app));
+  const boxes=$$('.pv input',app);
+  boxes.forEach(b=>b.onchange=async()=>{const files=boxes.filter(i=>i.checked).map(i=>i.value),off=boxes.map(i=>i.disabled),say=$('.pv-say',app);boxes.forEach(i=>i.disabled=true);if($('#pvmail'))$('#pvmail').disabled=true;$('.offer-mail',app).innerHTML='';say.className='pv-say';say.textContent='Saving…';
+    let x;try{x=await post('offer',{client:s,project:p.folder,files})}catch(e){x={error:'Could not save. Try again.'}}
+    if(x.error){b.checked=!b.checked;boxes.forEach((i,n)=>i.disabled=off[n]);if($('#pvmail'))$('#pvmail').disabled=!o.count;say.className='pv-say bad';say.textContent=x.error;return}
+    await proposalsView(s,slug,true);const again=$$('.pv input',app).find(i=>i.value===b.value);if(again)again.focus({preventScroll:true})})}
 // The email with the proposals link. Wording: Admin > Settings > Client links > Messages > Proposals; without it, only the link.
 function offerMail(c,p,card){const box=$('.offer-mail',card),r=c.r,link=L.origin+'/studio/'+c.slug+'/'+p.slug+'/proposals',on=p.proposals.files.filter(f=>f.on),v={name:first(c.name),project:p.title,link};
   if(box.innerHTML){box.innerHTML='';return}
@@ -667,7 +696,7 @@ function offerMail(c,p,card){const box=$('.offer-mail',card),r=c.r,link=L.origin
     go.disabled=true;say('Sending…');let x;
     try{x=await post('offer-send',{client:c.slug,project:p.folder,to,subject:$('.grid input.f',box).value,message:area.value,files:on.map(f=>f.file)})}catch(e){x={error:'The email was not confirmed. Before sending again, check whether a copy reached you.'}}
     if(x.error){say(x.error,true);go.disabled=false;return}
-    if(x.warning)alert(x.warning);client(c.slug,true)};
+    if(x.warning)alert(x.warning);proposalsView(c.slug,p.slug,true)};
   box.scrollIntoView({block:'nearest',behavior:'smooth'});area.focus({preventScroll:true})}
 // who can sign in: add or remove an address (history kept in Dropbox)
 function accessPanel(c){const p=$('#accp'),emails=c.r.emails||[];
@@ -710,6 +739,6 @@ function newProject(c,old){const p=$('#npp'),r=c.r;
     if(x.error){m.className='note bad';m.textContent=x.error;$('#go',p).disabled=false;return}client(c.slug)}}
 
 // the address decides the view, so Back and Forward work
-const route=()=>{const s=decodeURIComponent(location.hash.slice(1));scrollTo(0,0);s?client(s):home()};
+const route=()=>{const [s,p]=decodeURIComponent(location.hash.slice(1)).split('/');scrollTo(0,0);p?proposalsView(s,p):s?client(s):home()};
 addEventListener('hashchange',route);route();
 })();`;

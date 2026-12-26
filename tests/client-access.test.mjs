@@ -339,6 +339,10 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
   await offer(['1-first.txt'],sessionCookie);assert.equal(texts[proj+'/proposals-offered.json'],undefined);
   assert.equal((await offer(['../working/draft.md'])).status,400);assert.equal((await offer(['1-first.txt'])).status,200);
   assert.match(await page(p),/First way/);assert.doesNotMatch(await page(p),/Second/);
+  // the owner reads every proposal in full; the hidden ones never reach a client, on any address
+  assert.deepEqual((await state()).files.map(x=>[x.text.length>0,x.on]),[[true,true],[true,false],[true,false]]);
+  for(const c of [sessionCookie,''])for(const path of [p,'/studio/test','/studio/test/sample','/studio/test/sample/brief?saved=1','/studio/test/sample/f/2-second.md','/studio/test/sample/f/../proposals/2-second.md','/studio/test/sample/proposals/2-second.md','/studio/links?do=client&c=test','/studio/links?do=document&c=test&p=sample&name=2-second.md'])
+   assert.doesNotMatch((await page(path,c)).replaceAll('2-second.md',''),/Second|Two &|Plain last/,path+c);
   assert.equal((await send({choice:'2-second.md',saved:T,comment:''})).status,409);
   assert.equal((await offer(['10-last.md','2-second.md','1-first.txt'])).status,200);
   // page: in number order, file text never becomes HTML, drafts stay private
