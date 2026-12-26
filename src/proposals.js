@@ -132,10 +132,10 @@ export async function sendProposals(env, projectPath, mail, link, allowed) {
 const STYLE = `<style>
 .pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:0 0 28px}
 .pp-grid.long{grid-template-columns:minmax(0,1fr);max-width:760px}
-.pp-intro{max-width:720px;margin:0 0 48px}.pp-intro h2{font:500 24px/1.25 var(--cp-font);margin:0 0 16px;overflow-wrap:anywhere}.pp-intro .pp-text{font-size:17px;line-height:1.6}.pp-intro .pp-text :is(h3,h4){font-size:20px;margin:36px 0 10px}.pp-intro .pp-text h5{font-size:17px;margin:24px 0 8px}.pp-intro .pp-text :is(p,ul,ol){margin-bottom:14px}
+.pp-intro{max-width:720px;margin:0 0 48px}.pp-intro h2{font:500 22px/1.25 var(--cp-font);margin:0 0 16px;overflow-wrap:anywhere}.pp-intro .pp-text{font-size:17px;line-height:1.6}.pp-intro .pp-text :is(h3,h4){font-size:20px;margin:36px 0 10px}.pp-intro .pp-text h5{font-size:17px;margin:24px 0 8px}.pp-intro .pp-text :is(p,ul,ol){margin-bottom:14px}
 .pp-choose{font:500 20px/1.3 var(--cp-font);margin:0 0 16px;padding-top:24px;border-top:1px solid var(--cp-dim,#777)}
 .pp-text .cb-table{overflow-x:auto;margin:0 0 16px}.pp-text table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}.pp-text :is(th,td){text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--cp-line,#ddd);overflow-wrap:normal}.pp-text th{font-weight:500;border-bottom-color:currentColor}
-.pp-card{display:flex;flex-direction:column;border:1px solid var(--cp-dim,#777);border-radius:8px;padding:18px;min-width:0}
+.pp-card{display:flex;flex-direction:column;border:1px solid var(--cp-dim,#777);border-radius:4px;padding:18px;min-width:0}
 .pp-card:has(input:checked){outline:2px solid var(--cp-ink,#111);outline-offset:1px}
 .pp-card h2{font:500 18px/1.3 var(--cp-font);margin:0 0 12px;overflow-wrap:anywhere}.pp-n{display:block;font-size:12px;color:var(--cp-dim,#666);margin:0 0 4px}
 .pp-text{flex:1;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}.pp-text.on{white-space:normal}
@@ -147,8 +147,7 @@ const STYLE = `<style>
 .pp-end textarea{box-sizing:border-box;width:100%;min-height:120px;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--cp-dim,#777);border-radius:4px;background:transparent;color:inherit}
 .pp-end button{margin:14px 0 0;min-height:44px;cursor:pointer}.pp-end button:disabled{opacity:.5;cursor:default}
 .pp-form :focus-visible{outline:2px solid var(--cp-ink,#111);outline-offset:3px}
-.pp-done{border:1px solid var(--cp-ink,#111);border-radius:8px;padding:14px 18px;margin:0 0 28px;max-width:640px}.pp-done p{margin:0 0 6px}.pp-done p:last-child{margin:0}.pp-said{white-space:pre-wrap;overflow-wrap:anywhere}
-.st-wrap{width:100%;box-sizing:border-box}
+.pp-done{border:1px solid var(--cp-ink,#111);border-radius:4px;padding:14px 18px;margin:0 0 28px;max-width:640px}.pp-done p{margin:0 0 6px}.pp-done p:last-child{margin:0}.pp-said{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>`;
 
 const SCRIPT = `<script src="/js/client-board.js?v=20261226-tables"></script><script>(()=>{

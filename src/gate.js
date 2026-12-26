@@ -65,10 +65,10 @@ export async function gate(request, env, url) {
     <label>Passcode<input name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" required autofocus></label>
     ${wrong ? '<p class="bad">That passcode doesn\'t match. Check the message, or ask Enrico.</p>' : ''}
     <button type="submit">Open</button>
-  </form>`, `<style>.st-gate{max-width:360px;margin:16vh 0 0}.st-gate h1{font:500 22px/1.3 var(--cp-font);margin:0 0 8px}
+  </form>`, `<style>.st-gate{max-width:360px;margin:16vh 0 0}.st-gate h1{font:500 26px/1.2 var(--cp-font);margin:0 0 8px}
 .st-gate p{color:var(--cp-dim);margin:0 0 20px}.st-gate label{display:flex;flex-direction:column;gap:6px;font:500 11px/1 var(--cp-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--cp-dim)}
-.st-gate input{font:500 20px/1 var(--cp-mono,monospace);letter-spacing:.2em;text-transform:uppercase;min-height:46px;padding:0 12px;border:1px solid #cfcfcf;border-radius:8px;color:#111}
-.st-gate button{margin-top:14px;min-height:40px;padding:0 18px;border-radius:8px;border:1px solid #111;background:#111;color:#fff;font:500 14px/1 var(--cp-font);cursor:pointer}
+.st-gate input{font:500 20px/1 var(--cp-mono,monospace);letter-spacing:.2em;text-transform:uppercase;min-height:46px;padding:0 12px;border:1px solid #cfcfcf;border-radius:4px;color:#111}
+.st-gate button{margin-top:14px;min-height:40px;padding:0 18px;border-radius:4px;border:1px solid #111;background:#111;color:#fff;font:500 14px/1 var(--cp-font);cursor:pointer}
 .st-gate .bad{color:#b3261e;margin:12px 0 0}</style>`);
   return new Response(r.body, { status: wrong ? 401 : 200, headers: r.headers });
 }

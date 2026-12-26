@@ -101,3 +101,12 @@ button.primary { background: var(--ink); color: var(--bg); border-color: var(--i
 .saved-note{margin:0 0 24px;padding:12px 14px;border:1px solid currentColor;font-size:15px;line-height:1.5}
 /* 23 Dec 2026 - breadcrumb on private forms (owner: Clients > client; client: Your projects) */
 .crumbs{margin:0 0 20px;font-size:14px}.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px}.crumbs li{display:flex;gap:8px;align-items:center}.crumbs li+li::before{content:'›';opacity:.5}.crumbs a{color:inherit;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}.crumbs [aria-current]{opacity:.65}
+
+/* 26 Dec 2026 - easier on a phone: 16px fields (smaller ones make an iPhone zoom in), bigger choices, clearer remove buttons */
+::placeholder { color: var(--mute); opacity: 1; }
+.swatch button { width: 26px; height: 26px; top: -9px; right: -9px; background: var(--bg); border-color: var(--ink); color: var(--ink); }
+@media (max-width: 640px) {
+  input[type=text], input[type=email], input[type=url], input[type=date], textarea { font-size: 16px; }
+  .choices { gap: 8px; }
+  .choices span, .rate .choices span { padding: 8px 14px; font-size: 15px; }
+}
