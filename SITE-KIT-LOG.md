@@ -818,3 +818,8 @@ docs/tasker.md describes Apply. Live: cardopoli build ce0e442 and website-servic
 ## 24 December 2026 - one rules file: AGENTS.md
 
 Enrico approved: AGENTS.md is the only rules file for assistants; CLAUDE.md is now the one line `@AGENTS.md`, which makes Claude Code read AGENTS.md (it reads CLAUDE.md, not AGENTS.md, when both exist; the import works on every version). Edit AGENTS.md only. Undo: revert this commit.
+
+## 26 December 2026 - Clients page: Analysis beside Board and Text
+
+Enrico asked for a client's analysis to sit with their board, and chose "Only me" (owner only, not on the client's pages). View answers and Brief answers gain a third button, Analysis. It shows analysis.md from the same private Dropbox folder as the answers (client folder for the questionnaire, project folder for a brief), read only, with the date it was saved and a warning if the client has answered again since. No file yet: it says so and links to the folder. GET do=analysis in src/links.js, behind the same owner check as do=document; drawn by ClientBoard.notes in static/js/client-board.js (headings, lists, bold and web links as text nodes, never as HTML; #a1b2c3 gets a small swatch). Name the file analysis.md, never profile-*.md or brief-*.md: those are read as the client's own answers. No analysis or client answers go in this public repository.
+117/117 Studio, inbox, mail and client-access tests, including a new one: signed-out and signed-in client requests never read or show the file, and nothing is written. Browser check of the real worker against a pretend Dropbox at 1100 and 390 px, Clean and Terminal: no script errors, no overflow, HTML in the file shown as plain text. Undo: revert this commit (analysis.md files stay in Dropbox, unused).

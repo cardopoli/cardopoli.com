@@ -270,3 +270,37 @@ test('a cancelled project is closed to the client, open to the owner, and checke
   assert.equal((await worker.fetch(get('/studio/test/profile',sessionCookie),f.env)).status,200);
  });
 });
+
+test('analysis.md: owner Clients page only, next to the right answers, never on a client page',async()=>{
+ const f=fixture();const base='/04_CLIENTS/TEST',proj=base+'/PRO-TEST-SAMPLE_DEC26_01';
+ const file=(name,at)=>({'.tag':'file',name,size:20,server_modified:at});
+ const lists={[base]:[{'.tag':'folder',name:'PRO-TEST-SAMPLE_DEC26_01',path_display:proj},file('profile.md','2026-12-26T19:00:00Z'),file('analysis.md','2026-12-26T18:00:00Z')],[proj]:[file('brief.md','2026-12-20T10:00:00Z')]};
+ const texts={[base+'/analysis.md']:'# Private reading',[base+'/profile.md']:'answers'};const read=[],writes=[];const fallback=f.fetcher;
+ f.fetcher=async(url,init)=>{const u=String(url);
+  if(u.endsWith('/upload')||/files\/(move|delete|create)/.test(u))writes.push(u);
+  if(u.endsWith('/list_folder')){const p=JSON.parse(init.body).path;if(lists[p])return Response.json({entries:lists[p],has_more:false});}
+  if(u.endsWith('/files/download')){const p=JSON.parse(init.headers['dropbox-api-arg']).path;if(texts[p]){read.push(p);return new Response(texts[p]);}}
+  return fallback(url,init);};
+ const own='cp_links='+await hash(owner),ask=(q,c)=>worker.fetch(get('/studio/links?do=analysis&'+q,c),f.env);
+ await mocked(f,async()=>{
+  assert.deepEqual(await (await ask('c=test',own)).json(),{text:'# Private reading',modified:'2026-12-26T18:00:00Z',newer:true});
+  lists[base][2].server_modified='2026-12-26T20:00:00Z';
+  assert.equal((await (await ask('c=test',own)).json()).newer,false);
+  const none=await (await ask('c=test&p=sample',own)).json();
+  assert.equal(none.text,null);assert.match(none.folder,/PRO-TEST-SAMPLE_DEC26_01$/);
+  lists[proj].push(file('analysis.md','2026-12-21T10:00:00Z'));texts[proj+'/analysis.md']='Project reading';
+  assert.equal((await (await ask('c=test&p=sample',own)).json()).text,'Project reading');
+  assert.equal((await ask('c=nobody',own)).status,404);assert.equal((await ask('c=test&p=nothing',own)).status,404);
+  read.length=0;
+  for(const cookie of ['',sessionCookie]){
+   const r=await ask('c=test',cookie),body=await r.text();
+   assert.ok(!body.includes('Private reading'));assert.match(body,/lk-login/);
+   for(const path of ['/studio/test','/studio/test/profile?saved=1','/studio/test/analysis.md','/studio/test/sample','/studio/test/sample/f/analysis.md','/studio/test/sample/f/../analysis.md']){
+    const page=await (await worker.fetch(get(path,cookie),f.env)).text();
+    assert.ok(!/Private reading|Project reading/.test(page),path);
+   }
+  }
+  assert.ok(!read.some(p=>p.endsWith('analysis.md')));
+  assert.deepEqual(writes,[]);
+ });
+});

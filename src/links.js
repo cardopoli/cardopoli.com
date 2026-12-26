@@ -106,8 +106,9 @@ export async function links(request, env, url) {
     return json({ code, codeSet, signinMode, emails, passcode: signinMode==='passcode'?await passcode(env,clientSlug(c.name)):'', dropbox: dbxLink(c.path_display), profile, projects: rows });
   }
 
-  // Owner-only preview: resolve the document from actual Dropbox entries.
-  if (doing === 'document' && request.method === 'GET') {
+  // Owner-only preview: resolve the document from actual Dropbox entries. do=analysis reads Enrico's own analysis.md
+  // from the same folder as the answers; the client's pages never show it.
+  if ((doing === 'document' || doing === 'analysis') && request.method === 'GET') {
     const c = bySlug(url.searchParams.get('c') || '');
     if (!c) return json({error:'No such client'}, 404);
     const project = url.searchParams.get('p');
@@ -116,8 +117,17 @@ export async function links(request, env, url) {
     const p = project ? projects(entries, set.kinds).find(x => x.slug === project) : null;
     if (project && !p) return json({error:'No such project'}, 404);
     const folder = p ? p.path : c.path_display;
-    const docs = documents(p ? await listAll(env, folder) : entries, p ? 'brief' : 'profile');
+    const inside = p ? await listAll(env, folder) : entries;
+    const docs = documents(inside, p ? 'brief' : 'profile');
     if (docs === null) return json({error:'Could not read document list'}, 502);
+    if (doing === 'analysis') {
+      const file = inside.find(e => e['.tag'] === 'file' && e.name.toLowerCase() === 'analysis.md');
+      if (!file) return json({text:null, folder:dbxLink(folder)});
+      const text = await readText(env, folder + '/' + file.name);
+      if (text === null) return json({error:'Could not read the analysis'}, 502);
+      const modified = file.server_modified || '';
+      return json({text, modified, newer: !!docs[0] && !!modified && docs[0].modified > modified});
+    }
     const name = url.searchParams.get('name');
     if (!docs.some(d => d.name === name)) return json({error:'Document not found'}, 404);
     const text = await readText(env, folder + '/' + name);
@@ -262,7 +272,7 @@ export async function links(request, env, url) {
     })),
   };
   return page('Clients', `<div id="app"></div>${GUIDE}
-    <script>window.LK=${JSON.stringify(data).replace(/</g, '\\u003c')};</script><script>${SCRIPT}</script><script src="/js/client-board.js?v=20261223-board" defer></script>`, STYLE);
+    <script>window.LK=${JSON.stringify(data).replace(/</g, '\\u003c')};</script><script>${SCRIPT}</script><script src="/js/client-board.js?v=20261226-analysis" defer></script>`, STYLE);
 }
 
 // Current file and dated submissions; null means Dropbox could not be read.
@@ -283,7 +293,7 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>New client</h3><ol>
 <li>An enquiry arrives under <b>Enquiries</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox). <b>Read</b> opens it here.</li>
 <li><b>Make client</b>: full name, their email address (how they sign in) and a short code for project numbers and invoices.</li>
-<li>On their page, <b>About them</b> › <b>Copy link</b>, and send it. Their answers arrive as profile.md; <b>View answers</b> lays them out.</li></ol>
+<li>On their page, <b>About them</b> › <b>Copy link</b>, and send it. Their answers arrive as profile.md; <b>View answers</b> lays them out. <b>Analysis</b>, beside them, shows your own analysis.md from the same folder; the client never sees it.</li></ol>
 <h3>Each job</h3><ol>
 <li><b>+ New project</b>: kind of work, the month, a name if you have one.</li>
 <li>The project shows its steps (Brief › In progress › Finished files) and one <b>Next</b> button: copy the brief link, or fill the brief in yourself on a call.</li>
@@ -341,7 +351,7 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:500 11px/1 var(--cp-font);margin-right:8px;vertical-align:1px}
 .how .n{margin:1px 0 0}.n.inv{background:var(--owner-control,#fff);color:var(--ink)}
 @media(max-width:640px){.how{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.line .what{flex-basis:100%}.line .btn{flex:1;padding:0 8px}.top h1{font-size:22px}}
-.doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--owner-panel,#fff);color:var(--owner-ink,#111);border:1px solid var(--owner-line,#e6e6e6);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.doc-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}.doc-views{display:inline-flex;gap:0}.doc-views .btn{border-radius:0}.doc-views .btn:first-child{border-radius:8px 0 0 8px}.doc-views .btn:last-child{border-radius:0 8px 8px 0;margin-left:-1px}.doc-views .btn.on{background:var(--owner-ink,#111);color:var(--owner-panel,#fff);border-color:var(--owner-ink,#111)}.doc-board{color:var(--owner-ink,#111)}.cb-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:12px}.cb-head,.cb-card.wide{grid-column:1/-1}.cb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:2px 0 4px}.cb-head b{font:500 22px/1.2 var(--cp-font)}.cb-head span,.cb-head small{color:var(--dim);font-size:13px}.cb-card{background:var(--owner-panel,#fff);border:1px solid var(--owner-line,#e6e6e6);border-radius:8px;padding:14px 16px;min-width:0}.cb-card h4{font:500 12px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}.cb-q{margin:0 0 14px}.cb-q:last-child{margin:0}.cb-label{display:block;font-size:12px;color:var(--dim);margin:0 0 4px}.cb-long,.cb-short{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.cb-long{max-width:72ch}.cb-link{color:inherit;overflow-wrap:anywhere}.cb-chips{display:flex;flex-wrap:wrap;gap:6px}.cb-chip{border:1px solid var(--owner-line,#ddd);border-radius:999px;padding:5px 11px;font-size:13px}.cb-swatches{display:flex;flex-wrap:wrap;gap:10px}.cb-swatch{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--dim)}.cb-colour{display:block;width:64px;height:64px;border-radius:6px;border:1px solid var(--owner-line,#ddd)}.cb-swatches.avoid .cb-colour{width:36px;height:36px;opacity:.85;background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--owner-panel,#fff) 50%,transparent calc(50% + 1px))!important}.cb-rate{display:grid;gap:12px}.cb-rate h5{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}.cb-rate-group.no{opacity:.55}.cb-specimen{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:6px 0;border-top:1px solid var(--owner-line,#eee)}.cb-sample{font-size:24px;line-height:1.2}.cb-rate-group.no .cb-sample{text-decoration:line-through;text-decoration-thickness:1px}.cb-specimen small{color:var(--dim);font-size:12px}.cb-specimen img{width:120px;height:90px;object-fit:cover;border-radius:4px}.cb-links{display:grid;gap:8px}.cb-ref{border:1px solid var(--owner-line,#eee);border-radius:6px;padding:10px 12px}.cb-ref small{display:block;color:var(--dim);margin-top:4px;font-size:12px}.cb-empty{color:var(--dim)}@media (max-width:700px){.cb-board{grid-template-columns:1fr}}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
+.doc-panel{border-top:1px solid var(--line);padding:14px 0}.doc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.doc-top small{display:block;color:var(--dim);font-size:12px;margin-top:4px}.doc-content{padding:14px 0}.doc-content label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;background:var(--owner-panel,#fff);color:var(--owner-ink,#111);border:1px solid var(--owner-line,#e6e6e6);padding:16px;border-radius:8px;max-height:60vh;overflow:auto}.doc-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}.doc-views{display:inline-flex;gap:0}.doc-views .btn{border-radius:0}.doc-views .btn:first-child{border-radius:8px 0 0 8px}.doc-views .btn:last-child{border-radius:0 8px 8px 0;margin-left:-1px}.doc-views .btn.on{background:var(--owner-ink,#111);color:var(--owner-panel,#fff);border-color:var(--owner-ink,#111)}.doc-board{color:var(--owner-ink,#111)}.cb-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:12px}.cb-head,.cb-card.wide{grid-column:1/-1}.cb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:2px 0 4px}.cb-head b{font:500 22px/1.2 var(--cp-font)}.cb-head span,.cb-head small{color:var(--dim);font-size:13px}.cb-card{background:var(--owner-panel,#fff);border:1px solid var(--owner-line,#e6e6e6);border-radius:8px;padding:14px 16px;min-width:0}.cb-card h4{font:500 12px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}.cb-q{margin:0 0 14px}.cb-q:last-child{margin:0}.cb-label{display:block;font-size:12px;color:var(--dim);margin:0 0 4px}.cb-long,.cb-short{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.cb-long{max-width:72ch}.cb-link{color:inherit;overflow-wrap:anywhere}.cb-chips{display:flex;flex-wrap:wrap;gap:6px}.cb-chip{border:1px solid var(--owner-line,#ddd);border-radius:999px;padding:5px 11px;font-size:13px}.cb-swatches{display:flex;flex-wrap:wrap;gap:10px}.cb-swatch{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--dim)}.cb-colour{display:block;width:64px;height:64px;border-radius:6px;border:1px solid var(--owner-line,#ddd)}.cb-swatches.avoid .cb-colour{width:36px;height:36px;opacity:.85;background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--owner-panel,#fff) 50%,transparent calc(50% + 1px))!important}.cb-rate{display:grid;gap:12px}.cb-rate h5{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}.cb-rate-group.no{opacity:.55}.cb-specimen{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:6px 0;border-top:1px solid var(--owner-line,#eee)}.cb-sample{font-size:24px;line-height:1.2}.cb-rate-group.no .cb-sample{text-decoration:line-through;text-decoration-thickness:1px}.cb-specimen small{color:var(--dim);font-size:12px}.cb-specimen img{width:120px;height:90px;object-fit:cover;border-radius:4px}.cb-links{display:grid;gap:8px}.cb-ref{border:1px solid var(--owner-line,#eee);border-radius:6px;padding:10px 12px}.cb-ref small{display:block;color:var(--dim);margin-top:4px;font-size:12px}.cb-empty{color:var(--dim)}.doc-analysis{color:var(--owner-ink,#111)}.doc-analysis>.note{margin:0 0 12px}.cb-notes{background:var(--owner-panel,#fff);border:1px solid var(--owner-line,#e6e6e6);border-radius:8px;padding:18px 20px;line-height:1.55;overflow-wrap:anywhere}.cb-notes>*{max-width:72ch}.cb-notes h3{font:500 20px/1.3 var(--cp-font);margin:0 0 10px}.cb-notes h4{font:500 16px/1.35 var(--cp-font);margin:22px 0 8px}.cb-notes h5{font:500 14px/1.35 var(--cp-font);margin:16px 0 6px}.cb-notes p{margin:0 0 10px}.cb-notes ul,.cb-notes ol{margin:0 0 12px;padding-left:20px}.cb-notes li{margin:0 0 6px}.cb-notes>:last-child{margin-bottom:0}.cb-dot{display:inline-block;width:.85em;height:.85em;border-radius:3px;border:1px solid var(--owner-line,#ccc);vertical-align:-.08em;margin-right:4px}@media (max-width:700px){.cb-board{grid-template-columns:1fr}}.share-doc{margin:0 0 10px}.share-doc summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.share-doc .line{border:0}
 
 /* Client management: information, actions, then communication. */
 .line-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px}.line-card .what{flex:1 1 220px;min-width:0}.line-card .what b{display:block;font-weight:500}.line-card .what small{display:block;color:var(--dim);font-size:13px;margin-top:3px}.line-card .full{flex:1 1 100%}.line-card .full:empty{display:none}
@@ -409,7 +419,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 function answers(docs,c,project){
   const options=(docs||[]).map(d=>'<option value="'+h(d.name)+'">'+h(d.name+(d.modified?' · '+d.modified.slice(0,10):''))+'</option>').join('');
   if(!options)return '';
-  return '<div class="doc-content" hidden><div class="doc-bar"><label>Version <select class="f doc-select">'+options+'</select></label><span class="doc-views" role="group" aria-label="Show as"><button class="btn small on" data-doc-view="board" aria-pressed="true">Board</button><button class="btn small" data-doc-view="text" aria-pressed="false">Text</button></span></div><div class="doc-board" data-form="'+(project?'brief':'profile')+'"></div><pre class="doc-text" hidden data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre></div>';
+  return '<div class="doc-content" hidden><div class="doc-bar"><label>Version <select class="f doc-select">'+options+'</select></label><span class="doc-views" role="group" aria-label="Show as"><button class="btn small on" data-doc-view="board" aria-pressed="true">Board</button><button class="btn small" data-doc-view="text" aria-pressed="false">Text</button><button class="btn small" data-doc-view="analysis" aria-pressed="false">Analysis</button></span></div><div class="doc-board" data-form="'+(project?'brief':'profile')+'"></div><pre class="doc-text" hidden data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><div class="doc-analysis" hidden></div></div>';
 }
 const viewBtn='<button class="btn small" data-doc-toggle aria-expanded="false">View answers</button>';
 async function loadDocument(panel){
@@ -419,9 +429,19 @@ async function loadDocument(panel){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?(b.dataset.label||'View answers'):'Hide answers';if(!content.hidden)loadDocument(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
-// Board (read-only visual) or the plain text of the same file.
-document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-view]');if(!b)return;const panel=b.closest('.doc-panel'),text=b.dataset.docView==='text';
-  $('.doc-board',panel).hidden=text;$('.doc-text',panel).hidden=!text;$$('[data-doc-view]',panel).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
+// Board (read-only visual), the plain text of the same file, or Enrico's own analysis.md (never on the client's pages).
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-view]');if(!b)return;const panel=b.closest('.doc-panel'),view=b.dataset.docView;
+  $('.doc-board',panel).hidden=view!=='board';$('.doc-text',panel).hidden=view!=='text';$('.doc-analysis',panel).hidden=view!=='analysis';$('.doc-select',panel).disabled=view==='analysis';
+  $$('[data-doc-view]',panel).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(view==='analysis')loadAnalysis(panel)});
+async function loadAnalysis(panel){
+  const box=$('.doc-analysis',panel),out=$('.doc-text',panel);box.textContent='Loading…';
+  try{const r=await fetch('/studio/links?'+new URLSearchParams({do:'analysis',c:out.dataset.client,p:out.dataset.project}),{redirect:'manual'});const d=await r.json();
+    if(d.error){box.textContent=d.error;return}
+    if(d.text===null){box.innerHTML='<p class="note">No analysis yet. Save one as <b>analysis.md</b> <a href="'+h(d.folder)+'" target="_blank" rel="noopener">in this Dropbox folder ↗</a> and it shows here.</p>';return}
+    box.innerHTML='<p class="note">Only you see this.'+(d.modified?' Saved '+h(day(d.modified))+'.':'')+(d.newer?' <span class="warn">The answers have changed since.</span>':'')+'</p><div class="cb-notes"></div>';
+    const target=$('.cb-notes',box);if(window.ClientBoard&&ClientBoard.notes)ClientBoard.notes(target,d.text);else{target.style.whiteSpace='pre-wrap';target.textContent=d.text}
+  }catch(e){box.textContent='Could not load the analysis. Try again.'}
+}
 // ---------- How it works: the same steps as the pages
 const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">1</span><span>An enquiry arrives under <b>Enquiries</b>. <b>Read</b> it here.</span></li>'

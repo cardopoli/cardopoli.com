@@ -179,5 +179,47 @@
     }).catch(function () { target.textContent = 'Could not draw the board. The text view still works.'; });
   }
 
-  window.ClientBoard = { render: render };
+  // Enrico's analysis.md: headings, lists, paragraphs, bold and web links only. Built as text nodes, so nothing in the
+  // file can run. A colour written as #a1b2c3 gets a small swatch.
+  function inline(target, text) {
+    var re = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>)]+)|(#[0-9a-f]{6})(?![0-9a-z])/gi, at = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > at) target.appendChild(document.createTextNode(text.slice(at, m.index)));
+      if (m[1]) inline(target.appendChild(el('strong')), m[1]);
+      else if (m[3]) target.appendChild(link(m[3], m[2]));
+      else if (m[4]) {
+        var url = m[4].replace(/[.,;:!?]+$/, '');
+        target.appendChild(link(url, url));
+        re.lastIndex = m.index + url.length;
+      } else {
+        var dot = el('span', 'cb-dot'); dot.style.background = m[5];
+        target.appendChild(dot); target.appendChild(document.createTextNode(m[5]));
+      }
+      at = re.lastIndex;
+    }
+    if (at < text.length) target.appendChild(document.createTextNode(text.slice(at)));
+  }
+
+  function notes(target, md) {
+    var box = null, last = null;
+    target.textContent = '';
+    frontMatter(md).body.split('\n').forEach(function (line) {
+      var m;
+      if (!line.trim()) { last = null; if (box && box.tagName === 'P') box = null; return; }
+      if ((m = line.match(/^(#{1,6})\s+(.+)$/))) {
+        inline(target.appendChild(el('h' + Math.min(5, m[1].length + 2))), m[2]);
+        box = last = null; return;
+      }
+      if ((m = line.match(/^\s*(?:([-*])|\d+[.)])\s+(.+)$/))) {
+        var tag = m[1] ? 'UL' : 'OL';
+        if (!box || box.tagName !== tag) box = target.appendChild(el(tag.toLowerCase()));
+        last = box.appendChild(el('li')); inline(last, m[2]); return;
+      }
+      if (last) { last.appendChild(document.createTextNode(' ')); inline(last, line.trim()); return; }
+      box = last = target.appendChild(el('p')); inline(last, line.trim());
+    });
+    if (!target.firstChild) target.appendChild(el('p', 'cb-empty', 'The analysis file is empty.'));
+  }
+
+  window.ClientBoard = { render: render, notes: notes };
 })();
