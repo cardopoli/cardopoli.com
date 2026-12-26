@@ -322,13 +322,13 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <li>On their page, <b>About them</b> › <b>Copy link</b>, and send it. Their answers arrive as profile.md; <b>View answers</b> lays them out. <b>Analysis</b>, beside it, shows your own analysis.md from the same folder; the client never sees it.</li></ol>
 <h3>Each job</h3><ol>
 <li><b>+ New project</b>: kind of work, the month, a name if you have one.</li>
-<li>The project shows its steps (Brief › In progress › Finished files) and one <b>Next</b> button: copy the brief link, or fill the brief in yourself on a call.</li>
+<li>The project has a row each for <b>Brief</b>, <b>Proposals</b> and <b>Finished files</b>. The orange button is the next thing to do: first copy the brief link, or fill the brief in yourself on a call.</li>
 <li>To offer a choice first, press <b>Add proposals</b> and put one text file per proposal (.md or .txt) in the folder it makes, with # and the title on the first line. Press <b>Proposals</b> on the project to read them all and <b>tick</b> the ones the client should see: the rest stay hidden. <b>Email these</b> opens an email with the link; it goes only when you press Send, to the client's sign-in address, with a copy to you. The client compares, chooses one and can comment; the answer shows on the project.</li>
-<li>Put the finished files in <b>Finished files in Dropbox</b>. Subfolders (Photos, Video…) become sections on their page.</li>
+<li><b>Add files</b> opens the finished files folder in Dropbox. Subfolders (Photos, Video…) become sections on their page.</li>
 <li><b>Copy files link</b> and send it. Adding or removing files later updates their page by itself.</li></ol>
 <h3>Good to know</h3><ul>
 <li><b>Sign-in</b> › <b>Change</b> adds or removes an email address. Removing stops access at once; every change is kept in Dropbox.</li>
-<li><b>Client view</b> shows their page as they see it. The dashed line marked "Only you see this" is yours alone.</li>
+<li><b>See as client</b> shows their page as they see it. The dashed line marked "Only you see this" is yours alone.</li>
 <li>Message wording and kinds of work: <b>Admin</b> (/admin/) › Settings › Client links.</li>
 <li>Don't rename a project folder after sending its links: the address comes from the folder name.</li></ul>
 </dialog>`;
@@ -382,19 +382,20 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 
 /* Client management: information, actions, then communication. */
 .line-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px}.line-card .what{flex:1 1 220px;min-width:0}.line-card .what b{display:block;font-weight:500}.line-card .what small{display:block;color:var(--dim);font-size:13px;margin-top:3px}.line-card .full{flex:1 1 100%}.line-card .full:empty{display:none}
-.row-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row-acts>a:not(.btn),.more a,.foot a{color:var(--dim);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row-acts>a:not(.btn),.foot a{color:var(--dim);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .warn{color:#a35f00;font-weight:500}.sec-row{display:flex;justify-content:space-between;align-items:center;margin:28px 0 12px}.sec-row .sec{margin:0}
 .project{padding:16px 18px}.proj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.proj-head h3{margin:0}
-.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:14px 0}.steps li{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}.steps li.done{color:var(--ok);border-color:currentColor}.steps li.now{color:var(--owner-panel,#fff);background:var(--ink);border-color:var(--ink)}
-.next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.next-label{font:500 11px/1 var(--cp-font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.next .note a{color:inherit}
-.more{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.job{margin-top:14px}.job-row{display:grid;grid-template-columns:130px 1fr auto;gap:4px 18px;align-items:center;min-height:36px;padding:12px 0;border-top:1px solid var(--line)}.job-row h4{font:500 15px/1.4 var(--cp-font);margin:0}.job-state{color:var(--dim);font-size:14px;overflow-wrap:anywhere}.job-state a{color:inherit;text-decoration:underline;text-underline-offset:3px}.job-acts{display:flex;gap:8px;justify-content:flex-end}
+.job-foot{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.job-foot a,.job-foot .linkish,.job-more summary{display:inline-flex;align-items:center;min-height:36px;color:var(--dim);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.job-foot :is(a,.linkish,summary):hover{color:var(--ink)}
+.job-more{margin-left:auto}#app .job-more summary{list-style:none;text-decoration:none;text-transform:none;letter-spacing:0;font:400 13px/1.4 var(--cp-font)}.job-more summary::-webkit-details-marker{display:none}.job-more summary::after{content:'▾';margin-left:6px}.job-more[open]{flex:1 1 100%;margin:0}.job-more[open] summary::after{content:'▴'}.job-more>div{display:flex;flex-wrap:wrap;gap:0 20px}
+@media(max-width:640px){.job-row{grid-template-columns:1fr auto}.job-state{grid-column:1/-1;grid-row:2}}
 .to{border:0;margin:0;min-width:0;padding:12px 0}.to legend{float:left;width:100%;padding:0;margin:0 0 6px;font-size:13px}.to legend+*{clear:both}.grid .to label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:36px;font-size:15px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}.to input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--ink)}.offer-mail .panel{margin:12px 0}.offer-mail textarea{width:100%;box-sizing:border-box}
-.st-wrap:has(>#app.wide){width:100%;max-width:1280px;box-sizing:border-box}#app.wide{max-width:1200px}.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:0 0 20px;align-items:start}.pv{border:1px solid var(--line);background:var(--owner-panel,#fff);min-width:0}.pv.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.st-wrap:has(>#app){width:100%;max-width:1280px;box-sizing:border-box}#app.wide{max-width:1200px}.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:0 0 20px;align-items:start}.pv{border:1px solid var(--line);background:var(--owner-panel,#fff);min-width:0}.pv.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .pv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:14px}.pv-top label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--dim)}.pv.on .pv-top label{color:var(--ink);font-weight:500}.pv-top input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink)}.pv-top a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:8px 0}
 .pv h2{font:500 19px/1.3 var(--cp-font);margin:16px 16px 0;overflow-wrap:anywhere}.pv .cb-notes{border:0;padding:10px 16px 16px;background:none}
 .pv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--ink);background:var(--owner-panel,#fff);padding:14px 16px}.pv-say{flex:1 1 260px;font-weight:500}.pv-say.bad{color:var(--bad)}#app.wide .project{padding:0;border:0}#app.wide .prop-answer{border:1px solid var(--line);padding:14px 16px;margin:0 0 16px}
 .prop-answer{padding:12px 0;border-top:1px solid var(--line)}.prop-answer b{font-weight:500}.prop-answer small{display:block;color:var(--dim);font-size:13px;margin-top:2px}.prop-answer p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.more a:hover,.foot a:hover{color:var(--ink)}
+.linkish{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}.linkish:hover,.foot a:hover{color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:28px 0}.foot .btn{margin-left:auto}
 .lead .row{border-top:1px solid var(--line)}.lead:first-child .row{border-top:0}.lead-board{padding:0 18px 16px}
 .past-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 18px;text-align:left;background:var(--owner-control,#fff);border:1px solid var(--line);border-radius:12px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}.past-toggle b{display:block;font-weight:500}.past-toggle small{display:block;color:var(--dim);font-size:12px;margin-top:2px}.past-toggle[aria-expanded=true] .go{transform:rotate(90deg)}
@@ -405,9 +406,9 @@ dialog h3{font:500 13px/1 var(--cp-font);letter-spacing:.08em;text-transform:upp
 .pc-profile .grid{margin:14px 0 8px}#prenbox .acc-row{margin-top:8px}.pc-job .pc-name{width:180px}.pc-private{margin:0 0 12px}.pc-notes{display:block;margin:0 0 4px}.pc-notes textarea{width:100%}
 .pc-job{padding:12px 14px}.pc-job.busy{opacity:.5}.pc-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.pc-job[data-path] .pc-strip{grid-template-columns:repeat(4,1fr)}.pc-strip .pc-img{border-radius:6px}.pc-name{width:200px}
 @media(max-width:640px){.pc-strip{grid-template-columns:repeat(3,1fr)}.pc-name{width:100%}}
-.cancel-link{margin-left:auto}.cancelled{margin-top:14px}.cancelled .acc-row{padding:8px 0;border-top:1px solid var(--line)}
+.cancelled{margin-top:14px}.cancelled .acc-row{padding:8px 0;border-top:1px solid var(--line)}
 .acc{display:grid;gap:8px;margin-top:6px}.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.acc-row input{flex:1 1 220px}
-@media(max-width:640px){.foot .btn{margin-left:0}.next .btn{flex:1 1 100%}}
+@media(max-width:640px){.foot .btn{margin-left:0}}
 .card.doc-panel{border:1px solid var(--owner-line,var(--line));padding:16px 18px}.card.line-card.doc-panel{padding:14px 18px}
 .crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px;margin:0 0 14px}.crumb [aria-current],.crumb>span[aria-hidden]{color:var(--dim)}
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;position:sticky;top:0;z-index:2;background:var(--owner-bg,#fff);padding:8px 0;border-bottom:1px solid var(--line)}.jump a{font-size:13px;padding:6px 10px;min-height:20px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}.jump a:hover{border-color:var(--ink)}
@@ -466,7 +467,7 @@ async function loadDocument(panel){
   try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const board=$('.doc-board',panel);board.textContent='Loading…';const r=await fetch('/studio/links?'+q,{redirect:'manual'});const data=await r.json();out.textContent=data.error||data.text||'Empty document.';
     if(data.text&&window.ClientBoard)ClientBoard.render(board,data.text,board.dataset.form);else board.textContent=data.error||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';$('.doc-board',panel).textContent=out.textContent;}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?(b.dataset.label||'View answers'):'Hide answers';if(!content.hidden){$('[data-doc-view=board]',panel).click();loadDocument(panel)}else markAnalysis(panel)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?(b.dataset.label||'View answers'):(b.dataset.hide||'Hide answers');if(!content.hidden){$('[data-doc-view=board]',panel).click();loadDocument(panel)}else markAnalysis(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
 // Board (read-only visual), the plain text of the same file, or Enrico's own analysis.md (never on the client's pages).
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-view]');if(!b)return;const panel=b.closest('.doc-panel'),view=b.dataset.docView;
@@ -489,8 +490,8 @@ const HOW='<div class="how"><div><h2>Once per client</h2><ol>'
  +'<li><span class="n">3</span><span><b>About them</b> › <b>Copy link</b> and send it. They fill it in once.</span></li></ol></div>'
  +'<div><h2>Every job</h2><ol start="4">'
  +'<li><span class="n">4</span><span><b>+ New project</b>. The name can wait.</span></li>'
- +'<li><span class="n">5</span><span>Each project shows <b>Next</b>: copy the brief link, or fill the brief in yourself on a call.</span></li>'
- +'<li><span class="n">6</span><span>Put the finished files in <b>Finished files in Dropbox</b>.</span></li>'
+ +'<li><span class="n">5</span><span>Send the brief link, or fill the brief in yourself on a call.</span></li>'
+ +'<li><span class="n">6</span><span><b>Add files</b> opens the folder for the finished work.</span></li>'
  +'<li><span class="n">7</span><span><b>Copy files link</b> and send it. Done.</span></li></ol></div></div>';
 
 // ---------- Clients
@@ -592,7 +593,7 @@ function newClient(lead,preset){const p=$('#ncp');const name=lead?nice(lead.who)
     if(r.error){m.className='note bad';m.textContent=r.error;return}if(r.accessError)alert('Client made, but the email was not saved: '+r.accessError);location.href='/studio/links#'+r.slug;location.reload()};
   p.scrollIntoView({block:'start',behavior:'smooth'})}
 
-// ---------- One client: sign-in, about them, projects. Each project: its steps and one Next button.
+// ---------- One client: sign-in, about them, projects. Each project: one row for each part of the job.
 async function client(s){app.className='';
   const c=L.clients.find(x=>x.slug===s);if(!c)return home();document.title=nice(c.name)+' · Clients';
   const crumb='<nav class="crumb" aria-label="Breadcrumb"><a href="#">‹ Clients</a><span aria-hidden="true">›</span><span aria-current="page">'+h(nice(c.name))+'</span></nav>';
@@ -605,9 +606,8 @@ async function client(s){app.className='';
   const ext=(href,label,cls)=>'<a class="btn small'+(cls?' '+cls:'')+'" href="'+h(href)+'" target="_blank" rel="noopener">'+h(label)+' ↗</a>';
   const tiny=(href,label)=>'<a href="'+h(href)+'" target="_blank" rel="noopener">'+h(label)+' ↗</a>';
   const copy=(text,label,cls)=>'<button class="btn small'+(cls?' '+cls:'')+'" data-copy="'+h(text)+'">'+h(label)+'</button>';
-  const steps=list=>'<ol class="steps">'+list.map(x=>'<li class="'+x[1]+'">'+(x[1]==='done'?'✓ ':'')+h(x[0])+'</li>').join('')+'</ol>';
   let o=crumb+'<div class="top"><div><h1>'+h(nice(c.name))+'</h1><p class="sub">'+(r.codeSet?'Code '+h(r.code):'No code yet')+' · '+r.projects.length+' project'+(r.projects.length===1?'':'s')+'</p></div>'
-   +'<div class="acts">'+ext(base,'Client view')+'<button class="btn" id="em">Write email</button></div></div><div id="emp"></div>';
+   +'<div class="acts">'+ext(base,'See as client')+'<button class="btn" id="em">Write email</button></div></div><div id="emp"></div>';
   if(!r.codeSet)o+='<div class="panel"><h3>Give '+h(who)+' a code</h3><p class="note" style="margin:0 0 12px">2-8 letters or numbers. It goes on every project number and invoice, e.g. RMAR.</p><div class="pacts" style="margin:0"><input class="f" id="code" maxlength="8" placeholder="e.g. RMAR" aria-label="Client code" style="width:160px"><button class="btn primary" id="savecode">Save code</button><span class="note" id="cmsg"></span></div></div>';
   // Sign-in
   const signin=email?(emails.length?'Signs in with '+h(emails.join(', ')):'<span class="warn">No email address yet, so '+h(who)+' can’t sign in</span>'):'Passcode <span class="badge">'+h(r.passcode)+'</span>';
@@ -622,19 +622,19 @@ async function client(s){app.className='';
   o+='<div class="sec-row"><h2 class="sec">Projects</h2>'+(r.codeSet?'<button class="btn small" id="np">+ New project</button>':'')+'</div><div id="npp"></div>';
   const live=r.projects.filter(p=>!p.cancelled),gone=r.projects.filter(p=>p.cancelled);
   o+=live.length?live.map(p=>{
-    const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,stage=!briefIn?0:!files?1:2,o=p.proposals||{},ans=o.answer,offering=o.folder&&stage===1&&!(ans&&ans.choice);
-    const list=o.files||[],open=cls=>'<a class="btn small'+cls+'" href="#'+h(s)+'/'+h(p.slug)+'">Proposals</a>',shown=!list.length?'None written yet.':'You have '+list.length+', '+h(who)+' can see '+(o.count||'none')+'.'+(o.sent?' Emailed '+h(day(o.sent.at))+'.':'');
-    const next=offering?[open(' primary'),o.count===null?'Could not check the proposals in Dropbox. Reload to try again.':shown]:[
-      [copy(plink+'/brief','Copy brief link','primary')+ext(path+'/brief','Fill in the brief yourself'),'Send '+h(who)+' the link, or fill it in yourself on a call.'],
-      [ext(p.dropbox+'/deliverables','Finished files in Dropbox','primary'),'Put the finished files there. They show on the client view straight away.'],
-      [copy(plink,'Copy files link','primary'),files+' finished file'+(files===1?'':'s')+'. Send '+h(who)+' the link.']][stage];
-    return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><div class="proj-head"><div><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span> <button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button></p></div>'+ext(path,'Client view')+'</div>'
-     +steps([['Brief',briefIn?'done':'now']].concat(o.folder?[['Proposals',offering?'now':ans&&ans.choice||stage===2?'done':'later']]:[],[['In progress',offering?'later':stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']]))
-     +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
-     +(o.folder&&!offering?'<div class="next">'+open('')+'<span class="note">'+shown+'</span></div>':'')
-     +(ans?answerBox(ans):'')
-     +'<p class="more">'+(o.folder?'':'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish')+(p.analysis?analysisBtn.replace('>Analysis','>Brief analysis').replace('btn small','linkish'):''):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!list.length?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
-     +answers(p.briefs,c,p.slug)+'</article>';
+    const path=base+'/'+p.slug,plink=L.origin+path,briefIn=p.briefs&&p.briefs.length,files=p.delivered||0,o=p.proposals||{},ans=o.answer,offering=briefIn&&!files&&o.folder&&!(ans&&ans.choice);
+    const list=o.files||[],done=ans&&ans.choice,now=!briefIn?'brief':offering?'proposals':'files',main=k=>k===now?'primary':'';
+    // One row for each part of the job: its name, where it stands, its button. The filled button is the next thing to do.
+    const row=(name,state,acts)=>'<div class="job-row"><h4>'+name+'</h4><div class="job-state">'+state+'</div><div class="job-acts">'+acts+'</div></div>';
+    const brief=p.briefs===null?row('Brief','<span class="warn">Could not check Dropbox. Reload to try again.</span>',''):briefIn?row('Brief','✓ Answered '+h(day(p.briefs[0].modified)),(p.analysis?analysisBtn:'')+viewBtn.replace('>View answers',' data-label="Read brief" data-hide="Hide brief">Read brief'))
+      :row('Brief','Not answered yet. '+tiny(path+'/brief','Fill it in yourself'),copy(plink+'/brief','Copy brief link',main('brief')));
+    const offer=o.folder?row('Proposals',o.count===null?'<span class="warn">Could not check Dropbox. Reload to try again.</span>':(done?'✓ '+h(who)+' chose: '+h(ans.title):!list.length?'None written yet':list.length+' written, '+(o.count||'none')+' shown to '+h(who)+(o.sent?', emailed '+h(day(o.sent.at)):'')),'<a class="btn small '+main('proposals')+'" href="#'+h(s)+'/'+h(p.slug)+'">Proposals</a>')
+      :row('Proposals','None','<button class="btn small" data-propose="'+h(p.folder)+'">Add proposals</button>');
+    const finished=row('Finished files',files?files+' file'+(files===1?'':'s')+' on '+h(who)+'’s page. '+tiny(p.dropbox+'/deliverables','Add more'):'None yet',files?copy(plink,'Copy files link',main('files')):ext(p.dropbox+'/deliverables','Add files',main('files')));
+    return '<article class="card project doc-panel" id="p-'+h(p.slug)+'"><h3>'+h(p.title)+'</h3><p class="sub">'+h(p.when)+' · <span class="project-number">'+h(p.folder)+'</span></p>'
+     +'<div class="job">'+brief+answers(p.briefs,c,p.slug)+offer+(ans&&(ans.comment||ans.changed||ans.unreadable||!done)?answerBox(ans):'')+finished+'</div>'
+     +'<div class="job-foot">'+tiny(path,'See as client')+tiny(p.dropbox,'Project in Dropbox')+'<details class="job-more"><summary>More</summary><div>'
+      +(briefIn?tiny(path+'/brief','Edit brief'):'')+'<button class="linkish" data-copy="'+h(p.folder)+'">Copy number</button>'+(!briefIn&&!files&&!list.length?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></div></details></div></article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
   o+='<p class="foot">'+tiny(r.dropbox,'Client folder in Dropbox')+'<button class="btn small" data-help>Help</button></p>';

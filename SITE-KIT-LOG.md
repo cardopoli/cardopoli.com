@@ -843,3 +843,7 @@ Tested with a pretend Dropbox and mail binding, no real email sent: new client-a
 ## 26 December 2026 - Enrico's own proposals page
 
 Enrico asked three times for a page to read the proposals on; the tick list only showed titles. Approved in chat. One clear Proposals button on each project opens `/studio/links#<client>/<project>`: every proposal in full, a tick for each (saves at once), Edit opens the file in Dropbox, and See as client, Copy link and Email these at the bottom. The tick list, email buttons and small proposals links left the project card. Still owner only: the full texts travel only in the owner's `do=client` answer, and tests check that an unticked proposal's words reach no client address, signed in or not. No new files or settings.
+
+## 26 December 2026 - Tidier project card
+
+Enrico said yes to the sketch. Each project now has one row each for Brief, Proposals and Finished files: what it is, where it stands, one button (a second only when a brief analysis exists). The filled button is the next thing to do. The step pills that looked like buttons, the Next line and "In progress" are gone; Edit brief, Copy number, Rename and Cancel are under More. "Client view" is now "See as client" everywhere on the Clients page. Fixed the empty gap under each project (the public site's `.more` rule was reaching it) and the page width, which shrank to fit its contents. Addresses, files and client pages unchanged.
