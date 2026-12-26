@@ -847,3 +847,7 @@ Enrico asked three times for a page to read the proposals on; the tick list only
 ## 26 December 2026 - Tidier project card
 
 Enrico said yes to the sketch. Each project now has one row each for Brief, Proposals and Finished files: what it is, where it stands, one button (a second only when a brief analysis exists). The filled button is the next thing to do. The step pills that looked like buttons, the Next line and "In progress" are gone; Edit brief, Copy number, Rename and Cancel are under More. "Client view" is now "See as client" everywhere on the Clients page. Fixed the empty gap under each project (the public site's `.more` rule was reaching it) and the page width, which shrank to fit its contents. Addresses, files and client pages unchanged.
+
+## 26 December 2026 - Introduction above the proposals, and price tables
+
+Enrico asked for proposals to open with a recap of the questionnaire and the client's positioning. `introduction.md` in the proposals folder now shows full width above the choices: hidden until ticked like the rest, shown only with at least one ticked proposal, never something a client can choose. Plain Markdown tables are drawn as tables (built as page elements, never as HTML from the file). Long proposals stack in one readable column. Tests cover the hidden and not-a-choice cases.

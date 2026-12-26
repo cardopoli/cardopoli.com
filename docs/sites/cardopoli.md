@@ -77,7 +77,8 @@ Mirrors Dropbox. Prefix `/studio/` (chosen by Enrico; client names can't sit at 
   `start` form with that service ticked. The form's sections follow the choice (`selector: needs`, sections with
   `when`). Answers go to `/04_CLIENTS/LEADS/_inbox/` (funnel setting `client: leads`).
 - Question wording is a stand-in (Claude's, from Enrico's list of services) - Enrico to rewrite in his words.
-- Proposals: optional `proposals/` folder per project, one `.md` or `.txt` file each (`# title` first). Shown at
+- Proposals: optional `proposals/` folder per project, one `.md` or `.txt` file each (`# title` first). `introduction.md`
+  shows above them, to read and not to choose. Plain Markdown tables work. Shown at
   `/studio/<client>/<project>/proposals`; answers are saved as `proposals-answer*.md` beside `brief.md`, newest counts.
   Enrico's own page, `/studio/links#<client>/<project>`, shows every proposal in full with a tick and an Edit link to
   Dropbox. Only ticked files show to the client (`proposals-offered.json`). Email these sends the link from this Worker's

@@ -200,11 +200,35 @@
     if (at < text.length) target.appendChild(document.createTextNode(text.slice(at)));
   }
 
+  // Plain Markdown tables: | a | b |, a |---|---| line, then the rows.
+  function isRow(line) { return /^\s*\|.*\|\s*$/.test(line || ''); }
+  function isRule(line) { return isRow(line) && /^[\s|:-]+$/.test(line) && line.indexOf('-') > -1; }
+  function cells(line) { return line.trim().slice(1, -1).split('|').map(function (c) { return c.trim(); }); }
+  function table(target, rows) {
+    var wrap = target.appendChild(el('div', 'cb-table')), t = wrap.appendChild(el('table')), body, wide = cells(rows[0]).length;
+    wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Table');
+    rows.forEach(function (row, i) {
+      if (i === 1) body = t.appendChild(el('tbody'));
+      var tr = (i ? body : t.appendChild(el('thead'))).appendChild(el('tr')), c = cells(row);
+      for (var k = 0; k < wide; k++) {
+        var cell = tr.appendChild(el(i ? 'td' : 'th'));
+        if (!i) cell.setAttribute('scope', 'col');
+        inline(cell, c[k] || '');
+      }
+    });
+  }
   function notes(target, md) {
     var box = null, last = null;
     target.textContent = '';
-    frontMatter(md).body.split('\n').forEach(function (line) {
+    var lines = frontMatter(md).body.split('\n'), skip = 0;
+    lines.forEach(function (line, at) {
       var m;
+      if (skip) { skip--; return; }
+      if (isRow(line) && isRule(lines[at + 1])) {
+        var rows = [line];
+        for (var n = at + 2; isRow(lines[n]); n++) rows.push(lines[n]);
+        skip = rows.length; table(target, rows); box = last = null; return;
+      }
       if (!line.trim()) { last = null; if (box && box.tagName === 'P') box = null; return; }
       if ((m = line.match(/^(#{1,6})\s+(.+)$/))) {
         inline(target.appendChild(el('h' + Math.min(5, m[1].length + 2))), m[2]);

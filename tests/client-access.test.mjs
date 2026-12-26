@@ -343,6 +343,16 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
   assert.deepEqual((await state()).files.map(x=>[x.text.length>0,x.on]),[[true,true],[true,false],[true,false]]);
   for(const c of [sessionCookie,''])for(const path of [p,'/studio/test','/studio/test/sample','/studio/test/sample/brief?saved=1','/studio/test/sample/f/2-second.md','/studio/test/sample/f/../proposals/2-second.md','/studio/test/sample/proposals/2-second.md','/studio/links?do=client&c=test','/studio/links?do=document&c=test&p=sample&name=2-second.md'])
    assert.doesNotMatch((await page(path,c)).replaceAll('2-second.md',''),/Second|Two &|Plain last/,path+c);
+  // introduction.md: hidden until ticked, then above the proposals; never a choice and never enough on its own
+  lists[proj+'/proposals'].push(file('introduction.md',T));texts[proj+'/proposals/introduction.md']='# Where you are\n\nRECAP';
+  assert.deepEqual((await state()).files.slice(0,2).map(x=>[x.file,x.intro,x.on]),[['introduction.md',true,false],['1-first.txt',false,true]]);
+  assert.doesNotMatch(await page(p),/RECAP|Where you are/);
+  await offer(['introduction.md']);assert.equal((await state()).count,0);assert.match(await page(p),/No proposals here yet/);assert.doesNotMatch(await page(p),/RECAP/);
+  assert.equal((await send({choice:'introduction.md',saved:T,comment:''})).status,404);
+  await offer(['introduction.md','1-first.txt']);assert.equal((await state()).count,1);
+  const both=await page(p);assert.match(both,/RECAP[\s\S]*Choose a proposal[\s\S]*First way/);assert.equal(both.match(/name="choice" value="[^"]/g).length,1);
+  assert.equal((await send({choice:'introduction.md',saved:T,comment:''})).status,409);
+  lists[proj+'/proposals'].pop();await offer(['1-first.txt']);
   assert.equal((await send({choice:'2-second.md',saved:T,comment:''})).status,409);
   assert.equal((await offer(['10-last.md','2-second.md','1-first.txt'])).status,200);
   // page: in number order, file text never becomes HTML, drafts stay private
