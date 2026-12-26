@@ -99,7 +99,7 @@ export async function links(request, env, url) {
       const [delivered, inside] = await Promise.all([listAll(env, p.path + '/deliverables'), listAll(env, p.path)]);
       const cancelled = !!inside && inside.some(e => e['.tag'] === 'file' && e.name === 'status.txt') && await projectStatus(env, p.path) === 'cancelled';
       return { folder: p.folder, slug: p.slug, title: p.title, when: p.when, mon: p.mon, yy: p.yy, nn: p.nn, dropbox: dbxLink(p.path),
-        kind: p.kind ? p.kind.code : '', name: p.name || '', briefs: documents(inside, 'brief'), proposals: await proposalState(env, p.path, inside), delivered: delivered ? delivered.length : null, cancelled };
+        kind: p.kind ? p.kind.code : '', name: p.name || '', briefs: documents(inside, 'brief'), analysis: !!inside && inside.some(e => e['.tag'] === 'file' && e.name.toLowerCase() === 'analysis.md'), proposals: await proposalState(env, p.path, inside), delivered: delivered ? delivered.length : null, cancelled };
     }));
     const signinMode=clientSigninMode(env,clientSlug(c.name));
     // Addresses that can sign in (owner page only). Missing or unreadable access.json means none.
@@ -304,7 +304,7 @@ const GUIDE = `<dialog id="help"><div class="hd"><h2>Help</h2><button class="btn
 <h3>New client</h3><ol>
 <li>An enquiry arrives under <b>Enquiries</b> (in Dropbox: 04_CLIENTS › LEADS › _inbox). <b>Read</b> opens it here.</li>
 <li><b>Make client</b>: full name, their email address (how they sign in) and a short code for project numbers and invoices.</li>
-<li>On their page, <b>About them</b> › <b>Copy link</b>, and send it. Their answers arrive as profile.md; <b>View answers</b> lays them out. <b>Analysis</b>, beside them, shows your own analysis.md from the same folder; the client never sees it.</li></ol>
+<li>On their page, <b>About them</b> › <b>Copy link</b>, and send it. Their answers arrive as profile.md; <b>View answers</b> lays them out. <b>Analysis</b>, beside it, shows your own analysis.md from the same folder; the client never sees it.</li></ol>
 <h3>Each job</h3><ol>
 <li><b>+ New project</b>: kind of work, the month, a name if you have one.</li>
 <li>The project shows its steps (Brief › In progress › Finished files) and one <b>Next</b> button: copy the brief link, or fill the brief in yourself on a call.</li>
@@ -435,17 +435,24 @@ function answers(docs,c,project){
   return '<div class="doc-content" hidden><div class="doc-bar"><label>Version <select class="f doc-select">'+options+'</select></label><span class="doc-views" role="group" aria-label="Show as"><button class="btn small on" data-doc-view="board" aria-pressed="true">Board</button><button class="btn small" data-doc-view="text" aria-pressed="false">Text</button><button class="btn small" data-doc-view="analysis" aria-pressed="false">Analysis</button></span></div><div class="doc-board" data-form="'+(project?'brief':'profile')+'"></div><pre class="doc-text" hidden data-client="'+h(c.slug)+'" data-project="'+h(project||'')+'"></pre><div class="doc-analysis" hidden></div></div>';
 }
 const viewBtn='<button class="btn small" data-doc-toggle aria-expanded="false">View answers</button>';
+// Straight to the analysis: opens the answers panel on it; pressed again, closes the panel.
+const analysisBtn='<button class="btn small" data-doc-analysis aria-expanded="false">Analysis</button>';
+const showsAnalysis=panel=>!$('.doc-content',panel).hidden&&!$('.doc-analysis',panel).hidden;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-analysis]');if(!b)return;const panel=b.closest('.doc-panel'),on=showsAnalysis(panel);
+  if(on||$('.doc-content',panel).hidden)$('[data-doc-toggle]',panel).click();
+  if(!on)$('[data-doc-view=analysis]',panel).click()});
 async function loadDocument(panel){
   const out=$('.doc-text',panel), select=$('.doc-select',panel);out.textContent='Loading…';
   try{const q=new URLSearchParams({do:'document',c:out.dataset.client,p:out.dataset.project,name:select.value});const board=$('.doc-board',panel);board.textContent='Loading…';const r=await fetch('/studio/links?'+q,{redirect:'manual'});const data=await r.json();out.textContent=data.error||data.text||'Empty document.';
     if(data.text&&window.ClientBoard)ClientBoard.render(board,data.text,board.dataset.form);else board.textContent=data.error||'Empty document.';}catch(e){out.textContent='Could not load the document. Try again.';$('.doc-board',panel).textContent=out.textContent;}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?(b.dataset.label||'View answers'):'Hide answers';if(!content.hidden)loadDocument(panel)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-toggle]');if(!b)return;const panel=b.closest('.doc-panel'),content=$('.doc-content',panel);content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));b.textContent=content.hidden?(b.dataset.label||'View answers'):'Hide answers';if(!content.hidden){$('[data-doc-view=board]',panel).click();loadDocument(panel)}else markAnalysis(panel)});
 document.addEventListener('change',e=>{if(e.target.matches('.doc-select'))loadDocument(e.target.closest('.doc-panel'))});
 // Board (read-only visual), the plain text of the same file, or Enrico's own analysis.md (never on the client's pages).
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc-view]');if(!b)return;const panel=b.closest('.doc-panel'),view=b.dataset.docView;
   $('.doc-board',panel).hidden=view!=='board';$('.doc-text',panel).hidden=view!=='text';$('.doc-analysis',panel).hidden=view!=='analysis';$('.doc-select',panel).disabled=view==='analysis';
-  $$('[data-doc-view]',panel).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(view==='analysis')loadAnalysis(panel)});
+  $$('[data-doc-view]',panel).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});markAnalysis(panel);if(view==='analysis')loadAnalysis(panel)});
+function markAnalysis(panel){const b=$('[data-doc-analysis]',panel);if(b)b.setAttribute('aria-expanded',String(showsAnalysis(panel)))}
 async function loadAnalysis(panel){
   const box=$('.doc-analysis',panel),out=$('.doc-text',panel);box.textContent='Loading…';
   try{const r=await fetch('/studio/links?'+new URLSearchParams({do:'analysis',c:out.dataset.client,p:out.dataset.project}),{redirect:'manual'});const d=await r.json();
@@ -590,7 +597,7 @@ async function client(s){
   // About them
   const about=r.profile&&r.profile.length;
   o+='<section class="card line-card doc-panel"><div class="what"><b>About '+h(who)+'</b><small>'+(r.profile===null?'Could not check Dropbox':about?'✓ Answered '+day(r.profile[0].modified):'Not answered yet: send the link')+'</small></div><div class="row-acts">'
-   +(about?viewBtn:copy(link+'/profile','Copy link','primary'))+tiny(base+'/profile','Form')+'</div><div class="full">'+answers(r.profile,c,'')+'</div></section>';
+   +(about?viewBtn+analysisBtn:copy(link+'/profile','Copy link','primary'))+tiny(base+'/profile','Form')+'</div><div class="full">'+answers(r.profile,c,'')+'</div></section>';
   // Projects
   o+='<div class="sec-row"><h2 class="sec">Projects</h2>'+(r.codeSet?'<button class="btn small" id="np">+ New project</button>':'')+'</div><div id="npp"></div>';
   const live=r.projects.filter(p=>!p.cancelled),gone=r.projects.filter(p=>p.cancelled);
@@ -605,7 +612,7 @@ async function client(s){
      +steps([['Brief',briefIn?'done':'now']].concat(o.folder?[['Proposals',offering?'now':ans&&ans.choice||stage===2?'done':'later']]:[],[['In progress',offering?'later':stage===1?'now':stage>1?'done':'later'],['Finished files',stage===2?'now':'later']]))
      +'<div class="next"><span class="next-label">Next</span>'+next[0]+'<span class="note">'+next[1]+'</span></div>'
      +(ans?'<div class="prop-answer"><b>'+(ans.unreadable?'Could not read the answer to the proposals':ans.choice?'Chose: '+h(ans.title):'Proposals: comment, none chosen yet')+'</b><small>'+h([day(ans.at),ans.by==='owner'?'sent from your browser':''].filter(Boolean).join(' · '))+(ans.changed?' <span class="warn">That proposal has changed since.</span>':'')+'</small>'+(ans.comment?'<p>'+h(ans.comment)+'</p>':'')+'</div>':'')
-     +'<p class="more">'+(o.count?tiny(path+'/proposals','Proposals ('+o.count+')'):'')+(o.folder?(offering&&!o.count?'':tiny(propFolder,'Proposals in Dropbox')):'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish'):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!o.count?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
+     +'<p class="more">'+(o.count?tiny(path+'/proposals','Proposals ('+o.count+')'):'')+(o.folder?(offering&&!o.count?'':tiny(propFolder,'Proposals in Dropbox')):'<button class="linkish" data-propose="'+h(p.folder)+'">Add proposals</button>')+(briefIn?viewBtn.replace('>View answers',' data-label="Brief answers">Brief answers').replace('btn small','linkish')+(p.analysis?analysisBtn.replace('>Analysis','>Brief analysis').replace('btn small','linkish'):''):'')+(briefIn?tiny(path+'/brief','Edit brief'):'')+tiny(p.dropbox,'Project in Dropbox')+(stage===0&&!files&&!o.count?'<button class="linkish" data-rename="'+h(p.folder)+'">Rename project</button>':'')+'<button class="linkish cancel-link" data-cancel="'+h(p.folder)+'" data-title="'+h(p.title)+'">Cancel project</button></p>'
      +answers(p.briefs,c,p.slug)+'</article>';
   }).join(''):'<p class="empty">No projects'+(gone.length?' on the go':' yet')+'.'+(r.codeSet?' Press + New project.':' Give this client a code first.')+'</p>';
   if(gone.length)o+='<details class="share-doc cancelled"><summary>Cancelled ('+gone.length+')</summary>'+gone.map(p=>'<div class="acc-row"><span><b>'+h(p.title)+'</b> <span class="project-number">'+h(p.folder)+'</span></span><button class="btn small" data-restore="'+h(p.folder)+'">Restore</button></div>').join('')+'<p class="note">Cancelled projects are hidden from '+h(who)+' and their links stop opening. Everything stays in Dropbox; the number stays used.</p></details>';
