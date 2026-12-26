@@ -1,9 +1,11 @@
 // Proposals (26 Dec 2026): /studio/<client>/<project>/proposals
 //
 // Each .md or .txt file in <project>/proposals/ is one proposal, in file-name order. The first "# heading" is its title
-// (otherwise the file name). The client reads them side by side, chooses one, or none yet, and can add a comment.
+// (otherwise the file name). Only the ones Enrico ticks on the Clients page show to the client: the list is
+// proposals-offered.json in the project folder, and no list means nothing shows. The client reads them side by side, chooses one, or none yet, and can add a comment.
 // Every answer is a new file in the project folder, proposals-answer.md then proposals-answer-<stamp>.md. The newest
-// one counts; nothing is overwritten. Nobody can reach the files directly, only through this page after signing in.
+// one counts; nothing is overwritten. sendProposals emails the link when Enrico presses Send, and keeps a copy as
+// proposals-email-<stamp>.md. Nobody can reach the files directly, only through this page after signing in.
 
 import { alert } from './inbox.js';
 import { settings, projects, findClient, listAll, readText, writeText } from './projects.js';
@@ -26,6 +28,17 @@ async function proposalFiles(env, projectPath, inside) {
     .map(e => ({ file: e.name, path: projectPath + '/' + folder.name + '/' + e.name, modified: e.server_modified || '', size: e.size || 0 }));
 }
 
+// The ticked files. A missing or unreadable list offers nothing: better hidden than shown by mistake.
+async function offeredNames(env, projectPath, inside) {
+  if (!inside || !inside.some(e => e['.tag'] === 'file' && e.name === 'proposals-offered.json')) return [];
+  const text = await readText(env, projectPath + '/proposals-offered.json');
+  try { const j = JSON.parse(text); return Array.isArray(j?.files) ? j.files.filter(f => typeof f === 'string') : []; } catch { return []; }
+}
+async function offeredFiles(env, projectPath, inside) {
+  const [files, names] = await Promise.all([proposalFiles(env, projectPath, inside), offeredNames(env, projectPath, inside)]);
+  return files && files.filter(f => names.includes(f.file));
+}
+
 function parseProposal(file, raw) {
   const body = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '').trim();
   const m = body.match(/^#\s+(.+)(?:\n|$)/);
@@ -33,28 +46,82 @@ function parseProposal(file, raw) {
   return { title: oneLine(m ? m[1].replace(/\*\*/g, '') : fallback), text: (m ? body.slice(m[0].length) : body).trim() };
 }
 
+const frontMatter = (text, k) => { const m = text.match(new RegExp('^' + k + ': (".*")$', 'm')); try { return m ? String(JSON.parse(m[1])) : ''; } catch { return ''; } };
+const newest = files => files.sort((a, b) => String(b.server_modified).localeCompare(String(a.server_modified)) || b.name.localeCompare(a.name))[0];
+const isEmail = e => e['.tag'] === 'file' && /^proposals-email-.+\.md$/.test(e.name);
+
 async function latestAnswer(env, projectPath, inside) {
-  const files = (inside || []).filter(isAnswer)
-    .sort((a, b) => String(b.server_modified).localeCompare(String(a.server_modified)) || b.name.localeCompare(a.name));
-  if (!files.length) return null;
-  const text = await readText(env, projectPath + '/' + files[0].name);
-  if (text === null) return { unreadable: true, choice: '', title: '', comment: '', at: files[0].server_modified || '' };
-  const field = k => { const m = text.match(new RegExp('^' + k + ': (".*")$', 'm')); try { return m ? String(JSON.parse(m[1])) : ''; } catch { return ''; } };
+  const last = newest((inside || []).filter(isAnswer));
+  if (!last) return null;
+  const text = await readText(env, projectPath + '/' + last.name);
+  if (text === null) return { unreadable: true, choice: '', title: '', comment: '', at: last.server_modified || '' };
+  const field = k => frontMatter(text, k);
   const mark = '\n**Comment**\n\n', at = text.indexOf(mark);
   return { choice: field('choice'), title: field('choice_title'), saved: field('proposal_saved'), by: field('sent_by'),
-    at: field('date') || files[0].server_modified || '', comment: at < 0 ? '' : text.slice(at + mark.length).trim() };
+    at: field('date') || last.server_modified || '', comment: at < 0 ? '' : text.slice(at + mark.length).trim() };
 }
 
-// For the project steps, on the client's pages and on the Clients page: is there a folder, how many, what was answered.
-export async function proposalState(env, projectPath, inside) {
+// For the project steps: is there a folder, how many are offered, what was answered. owner = true (Clients page only)
+// adds every proposal's title with its tick, and when the last email went out.
+export async function proposalState(env, projectPath, inside, owner = false) {
   const folder = !!inside && inside.some(e => e['.tag'] === 'folder' && e.name.toLowerCase() === 'proposals');
   if (!folder) return { folder: false, count: 0, answer: null };
-  const [files, answer] = await Promise.all([proposalFiles(env, projectPath, inside), latestAnswer(env, projectPath, inside)]);
+  const [files, names, answer] = await Promise.all([proposalFiles(env, projectPath, inside), offeredNames(env, projectPath, inside), latestAnswer(env, projectPath, inside)]);
   if (answer?.choice && files) {
     const now = files.find(f => f.file === answer.choice);
     answer.changed = !now || (!!answer.saved && now.modified !== answer.saved);
   }
-  return { folder: true, count: files ? files.length : null, answer };
+  const state = { folder: true, count: files ? files.filter(f => names.includes(f.file)).length : null, answer };
+  if (!owner) return state;
+  const mail = newest(inside.filter(isEmail));
+  const [texts, sent] = await Promise.all([Promise.all((files || []).map(f => f.size > MAX_TEXT ? null : readText(env, f.path))), mail ? readText(env, projectPath + '/' + mail.name) : null]);
+  state.files = (files || []).map((f, i) => ({ file: f.file, title: parseProposal(f.file, texts[i] || '').title, on: names.includes(f.file), tooLong: f.size > MAX_TEXT }));
+  state.sent = mail ? { at: frontMatter(sent || '', 'date') || mail.server_modified || '', to: frontMatter(sent || '', 'to') } : null;
+  return state;
+}
+
+// Owner only (src/links.js checks). Save which proposals the client sees.
+export async function offerProposals(env, projectPath, wanted) {
+  const inside = await listAll(env, projectPath), files = await proposalFiles(env, projectPath, inside);
+  if (!files) return { error: 'Could not check the proposals in Dropbox. Try again.' };
+  if (!Array.isArray(wanted) || wanted.some(w => !files.some(f => f.file === w))) return { error: 'The proposals in Dropbox have changed. Reload and tick them again.' };
+  const names = files.map(f => f.file).filter(f => wanted.includes(f));
+  const r = await writeText(env, projectPath + '/proposals-offered.json', JSON.stringify({ version: 1, files: names, updated: new Date().toISOString() }, null, 2) + '\n', true);
+  return r.ok ? { ok: true, count: names.length } : { error: 'It could not be saved. Try again.' };
+}
+
+// Owner only. One plain email, from ALERT_FROM, only to addresses that can sign in to this client's page. mail = { to,
+// subject, message, files } as Enrico saw them; link = the page it must contain. It uses this site's own EMAIL binding:
+// client sign-in codes go through website-services and are not involved.
+export async function sendProposals(env, projectPath, mail, link, allowed) {
+  const to = Array.isArray(mail.to) ? [...new Set(mail.to.map(String))] : [];
+  const subject = oneLine(mail.subject || ''), message = String(mail.message || '').replace(/\r\n?/g, '\n').trim();
+  if (!env.EMAIL) return { error: 'The site cannot send email at the moment. Nothing was sent.' };
+  if (!to.length || to.length > 10 || to.some(a => !allowed.includes(a))) return { error: 'Choose an address that can sign in to this page. Nothing was sent.' };
+  if (!subject || subject.length > 200) return { error: 'Write a subject, up to 200 characters. Nothing was sent.' };
+  if (message.length > 10000) return { error: 'The message is too long. Nothing was sent.' };
+  if (!message.split(/\s+/).some(w => w.replace(/^[<("']+|[>)"'.,;:!?]+$/g, '') === link)) return { error: 'The message has lost its link, so nothing was sent. Put it back: ' + link };
+  const inside = await listAll(env, projectPath), offered = await offeredFiles(env, projectPath, inside);
+  if (!offered) return { error: 'Could not check the proposals in Dropbox. Nothing was sent.' };
+  if (!offered.length) return { error: 'Tick at least one proposal first. Nothing was sent.' };
+  if (!Array.isArray(mail.files) || mail.files.length !== offered.length || offered.some(f => !mail.files.includes(f.file))) return { error: 'The ticked proposals have changed. Reload and check them. Nothing was sent.' };
+  const last = newest(inside.filter(isEmail));
+  if (last && Date.now() - Date.parse(last.server_modified) < 60000) return { error: 'An email went out less than a minute ago. Wait a moment if you want to send another.' };
+  const from = env.ALERT_FROM || 'info@cardopoli.com', copy = env.ALERT_TO && !to.includes(env.ALERT_TO.toLowerCase()) ? env.ALERT_TO : '';
+  try {
+    await env.EMAIL.send({ from: { email: from, name: 'cardopoli' }, to, ...(copy ? { bcc: [copy] } : {}), subject, text: message });
+  } catch (e) {
+    const code = String(e?.code || '');
+    console.log('proposals email not confirmed', /^E_[A-Z_]+$/.test(code) ? code : 'unknown');
+    if (code === 'E_RECIPIENT_PLAN_RESTRICTED') return { error: 'Cloudflare only lets the site write to verified addresses on the current plan. Nothing was sent.' };
+    if (code === 'E_RECIPIENT_SUPPRESSED') return { error: 'Cloudflare has blocked this address after an earlier email bounced. Nothing was sent.' };
+    if (code === 'E_DAILY_LIMIT_EXCEEDED' || code === 'E_RATE_LIMIT_EXCEEDED') return { error: 'The sending limit is reached. Nothing was sent: try again later.' };
+    return { error: 'The email was not confirmed. Before sending again, check whether a copy reached you.' };
+  }
+  const now = new Date().toISOString(), q = JSON.stringify;
+  const record = ['---', `to: ${q(to.join(', '))}`, `subject: ${q(subject)}`, `proposals: ${q(offered.map(f => f.file).join(', '))}`, `date: ${q(now)}`, '---', '', message, ''].join('\n');
+  const saved = await writeText(env, `${projectPath}/proposals-email-${now.slice(0, 19).replace(/[:T]/g, '-')}.md`, record, false).catch(() => null);
+  return { ok: true, ...(saved?.ok ? {} : { warning: 'The email was sent, but its date could not be saved in Dropbox.' }) };
 }
 
 const STYLE = `<style>
@@ -91,7 +158,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();const c=f.querySelector
 // The page. Sign-in, the project and the cancelled check have already happened (src/worker.js, src/studio.js).
 export async function proposalsPage(env, { base, proj, ownerStrip }) {
   const inside = await listAll(env, proj.path);
-  const files = await proposalFiles(env, proj.path, inside);
+  const files = await offeredFiles(env, proj.path, inside);
   const home = `${base}/${encodeURIComponent(proj.slug)}`;
   const head = `<div class="st-head"><nav class="st-crumb" aria-label="Breadcrumb"><a href="${base}">‹ Your projects</a><span aria-hidden="true"> › </span><a href="${home}">${esc(proj.title)}</a><span aria-hidden="true"> › </span><span aria-current="page">Proposals</span></nav><h1>Proposals</h1><p class="st-meta">${esc(proj.title)} · ${esc(proj.when)}</p>${ownerStrip}</div>`;
   const failed = () => { const r = page('Proposals', head + '<p class="st-empty">The proposals could not be loaded. Reload to try again.</p>'); return new Response(r.body, { status: 502, headers: r.headers }); };
@@ -104,7 +171,7 @@ export async function proposalsPage(env, { base, proj, ownerStrip }) {
   const chosen = answer?.choice ? list.find(p => p.file === answer.choice) : null;
   const done = !answer ? '' : answer.unreadable ? '<div class="pp-done"><p>Your last answer is saved but could not be shown just now.</p></div>'
     : `<div class="pp-done" role="status"><p><b>${answer.choice ? 'You chose: ' + esc(answer.title) : 'Comment sent'}</b>${answer.at ? ' · ' + esc(day(answer.at)) : ''}</p>${
-      answer.choice && (!chosen || answer.saved && chosen.modified !== answer.saved) ? '<p>This proposal has changed since you chose it.</p>' : ''}${
+      answer.choice && !chosen ? '<p>This proposal is no longer on offer.</p>' : answer.choice && answer.saved && chosen.modified !== answer.saved ? '<p>This proposal has changed since you chose it.</p>' : ''}${
       answer.comment ? `<p class="pp-said">${esc(answer.comment)}</p>` : ''}<p>You can change your answer below.</p></div>`;
   const cards = list.map((p, i) => `<article class="pp-card"><h2><span class="pp-n">Proposal ${i + 1}</span>${esc(p.title)}</h2><div class="pp-text">${esc(p.text)}</div>
     <label class="pp-pick"><input type="radio" name="choice" value="${esc(p.file)}" data-saved="${esc(p.modified)}" aria-label="Choose proposal ${i + 1}: ${esc(p.title)}"${chosen === p ? ' checked' : ''}>Choose this one</label></article>`).join('');
@@ -144,7 +211,7 @@ export async function answerProposals(request, env, scope, who) {
   const proj = folder && projects(await listAll(env, folder.path_display) || [], kinds).find(p => p.slug === scope.project);
   if (!proj) return json({ error: 'Project not found' }, 404);
   const inside = await listAll(env, proj.path);
-  const files = await proposalFiles(env, proj.path, inside);
+  const files = await offeredFiles(env, proj.path, inside);
   if (!files) return json({ error: 'It could not be sent just now. Try again.' }, 502);
   if (!files.length) return json({ error: 'There are no proposals here' }, 404);
   let picked = null;

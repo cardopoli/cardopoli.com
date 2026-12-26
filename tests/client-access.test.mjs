@@ -313,6 +313,7 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
  const mails=[],folders=[];f.env.WEBSITE_MAIL={available:async()=>true,sendLead:async m=>{mails.push(m);return {accepted:true}}};
  let clock=0;const fallback=f.fetcher;
  f.fetcher=async(url,init)=>{const u=String(url);
+  if(u.endsWith('/upload')&&/offered\.json"/.test(init.headers['dropbox-api-arg'])){const a=JSON.parse(init.headers['dropbox-api-arg']);assert.equal(a.mode,'overwrite');if(!texts[a.path])lists[proj].push(file('proposals-offered.json',T));texts[a.path]=new TextDecoder().decode(init.body);return Response.json({});}
   if(u.endsWith('/list_folder')){const l=lists[JSON.parse(init.body).path];if(l)return Response.json({entries:l,has_more:false});}
   if(u.endsWith('/create_folder_v2')){folders.push(JSON.parse(init.body).path);return Response.json({});}
   if(u.endsWith('/files/download')){const t=texts[JSON.parse(init.headers['dropbox-api-arg']).path];if(t!==undefined)return new Response(t);}
@@ -324,6 +325,7 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
  const state=async()=>(await (await worker.fetch(get('/studio/links?do=client&c=test',own),f.env)).json()).projects[0].proposals;
  await mocked(f,async()=>{
   assert.doesNotMatch(await page('/studio/test/sample'),/Proposals/);assert.deepEqual(await state(),{folder:false,count:0,answer:null});
+  const offer=(files,c=own)=>worker.fetch(jsonPost('/studio/links?do=offer',{client:'test',project:'PRO-TEST-SAMPLE_DEC26_01',files},c),f.env);
   assert.equal((await send({choice:'',comment:'hi'})).status,404);
   // the owner makes the folder; nobody else can
   const make=c=>worker.fetch(jsonPost('/studio/links?do=proposals',{client:'test',project:'PRO-TEST-SAMPLE_DEC26_01'},c),f.env);
@@ -331,6 +333,14 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
   lists[proj].push(dir('proposals',proj+'/proposals'));
   assert.match(await page(p),/No proposals here yet/);
   lists[proj+'/proposals'].push(file('10-last.md',T),file('2-second.md',T),file('1-first.txt',T),file('.hidden.md',T),file('price.pdf',T));
+  // nothing shows until the owner ticks it; a client cannot tick
+  assert.match(await page(p),/No proposals here yet/);assert.doesNotMatch(await page('/studio/test/sample'),/Proposals/);assert.equal((await send({choice:'1-first.txt',saved:T,comment:''})).status,404);
+  assert.deepEqual((await state()).files.map(x=>[x.title,x.on]),[['First way',false],['Second <b>',false],['last',false]]);
+  await offer(['1-first.txt'],sessionCookie);assert.equal(texts[proj+'/proposals-offered.json'],undefined);
+  assert.equal((await offer(['../working/draft.md'])).status,400);assert.equal((await offer(['1-first.txt'])).status,200);
+  assert.match(await page(p),/First way/);assert.doesNotMatch(await page(p),/Second/);
+  assert.equal((await send({choice:'2-second.md',saved:T,comment:''})).status,409);
+  assert.equal((await offer(['10-last.md','2-second.md','1-first.txt'])).status,200);
   // page: in number order, file text never becomes HTML, drafts stay private
   const html=await page(p);assert.deepEqual([...html.matchAll(/Proposal \d<\/span>([^<]*)/g)].map(m=>m[1]),['First way','Second &lt;b&gt;','last']);
   assert.ok(html.includes('&lt;script&gt;bad()'));assert.doesNotMatch(html,/<script>bad|SECRET DRAFT|hidden\.md|price\.pdf|Only you see this/);
@@ -358,4 +368,32 @@ test('proposals: signed-in client compares, chooses and comments; every answer k
   forgetCancelled();lists[proj].push(file('status.txt',T));f.statuses.set(proj+'/status.txt','cancelled\n');
   assert.equal((await worker.fetch(get(p,sessionCookie),f.env)).status,404);assert.equal((await send(pick)).status,404);
  });forgetCancelled();
+});
+
+test('proposals email: owner only, only to sign-in addresses, only what is ticked, once',async()=>{
+ forgetCancelled();const f=fixture();const base='/04_CLIENTS/TEST',proj=base+'/PRO-TEST-SAMPLE_DEC26_01',T='2026-12-26T10:00:00Z',link=site+'/studio/test/sample/proposals';
+ const file=(name,at=T)=>({'.tag':'file',name,size:40,server_modified:at}),dir=(name,path)=>({'.tag':'folder',name,path_display:path});
+ const lists={[base]:[dir('PRO-TEST-SAMPLE_DEC26_01',proj),file('access.json')],[proj]:[file('brief.md'),dir('proposals',proj+'/proposals'),file('proposals-offered.json')],[proj+'/proposals']:[file('1-a.md'),file('2-b.md')]};
+ const texts={[proj+'/proposals/1-a.md']:'# A',[proj+'/proposals/2-b.md']:'# B',[proj+'/proposals-offered.json']:JSON.stringify({files:['2-b.md']})};
+ const sent=[];let fail=null,saveOK=true;f.env.ALERT_TO='studio@example.test';f.env.EMAIL={send:async m=>{if(fail)throw Object.assign(Error('x'),{code:fail});sent.push(m)}};
+ const fallback=f.fetcher;f.fetcher=async(url,init)=>{const u=String(url);
+  if(u.endsWith('/list_folder')){const l=lists[JSON.parse(init.body).path];if(l)return Response.json({entries:l,has_more:false});}
+  if(u.endsWith('/files/download')){const t=texts[JSON.parse(init.headers['dropbox-api-arg']).path];if(t!==undefined)return new Response(t);}
+  if(u.endsWith('/upload')){if(!saveOK)return new Response('',{status:500});const a=JSON.parse(init.headers['dropbox-api-arg']);assert.equal(a.mode,'add');texts[a.path]=new TextDecoder().decode(init.body);lists[proj].push(file(a.path.split('/').pop(),new Date().toISOString()));return Response.json({});}
+  return fallback(url,init);};
+ const own='cp_links='+await hash(owner),good={client:'test',project:'PRO-TEST-SAMPLE_DEC26_01',to:[email],subject:'Hello\nBcc: x@example.test',message:'Here: '+link+'.',files:['2-b.md']};
+ const go=(over={},c=own,origin=site)=>worker.fetch(new Request(site+'/studio/links?do=offer-send',{method:'POST',headers:{origin,cookie:c,'content-type':'application/json'},body:JSON.stringify({...good,...over})}),f.env);
+ await mocked(f,async()=>{
+  for(const c of ['',sessionCookie])assert.match(await (await go({},c)).text(),/lk-login/);
+  assert.equal((await go({},own,'https://elsewhere.test')).status,403);
+  for(const over of [{to:[]},{to:['stranger@example.test']},{to:[email,'stranger@example.test']},{subject:' '},{message:'No link'},{message:'x '+link+'-other'},{files:['1-a.md']},{files:['1-a.md','2-b.md']},{project:'nothing'}]){const r=await go(over);assert.ok(r.status>=400,JSON.stringify(over));assert.ok((await r.json()).error);}
+  f.env.CLIENT_SIGNIN_MODE='passcode';assert.equal((await go()).status,400);f.env.CLIENT_SIGNIN_MODE='email';
+  fail='E_RECIPIENT_PLAN_RESTRICTED';assert.match((await (await go()).json()).error,/Nothing was sent/);fail='E_INTERNAL_SERVER_ERROR';assert.match((await (await go()).json()).error,/not confirmed/);fail=null;
+  assert.equal(sent.length,0);assert.ok(!Object.keys(texts).some(k=>/proposals-email/.test(k)));
+  assert.deepEqual(await (await go()).json(),{ok:true});
+  assert.deepEqual(sent,[{from:{email:'info@cardopoli.com',name:'cardopoli'},to:[email],bcc:['studio@example.test'],subject:'Hello Bcc: x@example.test',text:'Here: '+link+'.'}]);
+  const s=(await (await worker.fetch(get('/studio/links?do=client&c=test',own),f.env)).json()).projects[0].proposals;assert.equal(s.sent.to,email);assert.equal(s.count,1);
+  assert.match((await (await go()).json()).error,/less than a minute/);assert.equal(sent.length,1);
+  lists[proj].pop();saveOK=false;assert.match((await (await go()).json()).warning,/was sent/);assert.equal(sent.length,2);
+ });
 });

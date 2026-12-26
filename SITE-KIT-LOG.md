@@ -833,3 +833,9 @@ Tested with made-up proposals: a new client-access test plus the Studio, inbox a
 ## 26 December 2026 - Clients page: Analysis in one click
 
 Enrico said yes: an Analysis button sits beside View answers and opens the panel straight on analysis.md; pressed again, it closes. A project shows Brief analysis beside Brief answers only when its folder has an analysis.md. View answers now always opens on the board. Still owner only (src/links.js, same owner check). Undo: revert this commit.
+
+## 26 December 2026 - Choose which proposals a client sees, and email them from the site
+
+Enrico said yes to "the site sends it". Each proposal on the Clients page has a tick box. Only ticked ones show to the client or can be chosen; the list is proposals-offered.json in the project folder, saved at each tick. This replaces "a file shows as soon as it is in proposals/": with no list, nothing shows.
+Email these opens an email (address, subject, message) and asks to confirm. It goes from ALERT_FROM (info@cardopoli.com) through this Worker's own EMAIL binding, only to addresses that can sign in to that client's page, with a blind copy to ALERT_TO. website-services and sign-in codes are not involved, but Cloudflare's daily sending limit is shared. Refused if the link is missing, the ticks changed, the client uses a passcode, the request comes from another site, or an email went out in the last minute. No automatic sending or resending. A copy with the date is kept as proposals-email-<date and time>.md. Wording: Admin > Settings > Client links > Messages > Proposals email (optional); empty means only the link.
+Tested with a pretend Dropbox and mail binding, no real email sent: new client-access test, Studio, inbox and mail tests, browser check at 1100 and 390 px. Still to do: Enrico sends the first real one to their own address from the TEST client. Undo: revert this commit; every file in proposals/ then shows again, so check those folders first.
